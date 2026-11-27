@@ -260,27 +260,55 @@ SCENES = [("s1", 3.0), ("s2", 2.0), ("s3", 3.0), ("s4", 2.5), ("s5", 2.5),
 
 STATE = {}
 
+HOOK1 = "Mommy, stop scroll ✋"
+TYPE_START, TYPE_DUR = 0.05, 0.6
+ZOOM_START = 0.75
+FLY_START = 1.1
+
 def gen_s1():
     fr = still("IMG_6681.MOV", 11.0)
     top = vgrad(820, 0.7, 0.0)
-    l1 = text_img("Mommy, stop scroll ✋", F("Caveat[wght].ttf", 92, 700), BROWN)
+    f1 = F("PlayfairDisplay-Italic[wght].ttf", 66, 600)
+    full1 = text_img(HOOK1, f1, BROWN)
+    cursor = Image.new("RGBA", (5, 62), BROWN)
     l2 = text_img("FIRST TIME", F("PlayfairDisplay-Italic[wght].ttf", 140, 900), BROWN)
-    l3 = text_img("dalam sejarah, Eufy buat combo 🤍", F("PlayfairDisplay-Italic[wght].ttf", 58, 600), BROWN)
+    f3 = F("Caveat[wght].ttf", 74, 700)
+    words = "dalam sejarah, Eufy buat combo 🤍".split(" ")
+    wimgs = [text_img(w, f3, BROWN) for w in words]
+    space = f3.getlength(" ") - 12
+    line3_w = sum(im.width for im in wimgs) + space * (len(wimgs) - 1)
+    chars = [c for c in HOOK1 if c != "\ufe0f"]
     n = int(3.0 * FPS)
     for i in range(n):
         t = i / FPS
-        z = 1.12 - 0.12 * ease_out(t / 3.0)          # pull-in
+        z = 1.12 - 0.12 * ease_out(t / 3.0)          # background pull-in
         base = view(fr, z, 0.5, 0.55)
         base.alpha_composite(top, (0, 0))
-        wp = ease_in_out(prog(t, 0.0, 0.4))           # handwriting wipe
-        if wp > 0:
-            crop = l1.crop((0, 0, max(1, int(l1.width * wp)), l1.height))
-            put(base, crop, W / 2 - l1.width / 2, 300, 1.0, anchor="l")
-        p2 = prog(t, 0.35, 0.4)                        # FIRST TIME pop
+        # 1) typing
+        k = int(len(chars) * prog(t, TYPE_START, TYPE_DUR))
+        x0 = W / 2 - full1.width / 2
+        if k > 0:
+            part = text_img("".join(chars[:k]), f1, BROWN)
+            put(base, part, x0, 300, 1.0, anchor="l")
+            cx = x0 + part.width - 4
+        else:
+            cx = x0 + 6
+        if t < TYPE_START + TYPE_DUR + 0.45 and (int(t * 6) % 2 == 0 or k < len(chars)):
+            put(base, cursor, cx, 302, 1.0, anchor="l")
+        # 2) zoom-in slam
+        p2 = prog(t, ZOOM_START, 0.28)
         if p2 > 0:
-            put(base, l2, W / 2, 445, clamp(p2 * 3), 0.6 + 0.4 * ease_back(p2, 2.2))
-        pp = ease_out(prog(t, 0.7, 0.35))
-        put(base, l3, W / 2, 575 + 22 * (1 - pp), pp)
+            sc = 2.6 - 1.6 * ease_out(p2)
+            shake = 6 * math.sin(t * 90) * (1 - prog(t, ZOOM_START + 0.28, 0.15)) if p2 >= 1 else 0
+            put(base, l2, W / 2 + shake, 445, clamp(p2 * 2.5), sc)
+        # 3) flying words
+        x = W / 2 - line3_w / 2
+        for j, im in enumerate(wimgs):
+            pp = prog(t, FLY_START + 0.09 * j, 0.35)
+            if pp > 0:
+                e = ease_back(pp, 1.6)
+                put(base, im, x, 585 + 90 * (1 - e), clamp(pp * 2), anchor="l")
+            x += im.width + space
         STATE["cover"] = base
         yield base
 
@@ -495,8 +523,12 @@ def build_audio(path, total):
     buf = np.zeros(int(total * SR) + SR)
     def add(t, s):
         o = int(t * SR); buf[o:o + len(s)] += s[:len(buf) - o]
-    add(0.0, sfx_whoosh(0.35, 0.18))
-    add(0.38, sfx_pop(380, 900, 0.12, 0.4))       # FIRST TIME
+    for c in range(19):                            # typing ticks
+        add(0.05 + 0.6 * c / 19, sfx_tik(0.07))
+    add(0.75, sfx_whoosh(0.25, 0.2))
+    add(1.0, sfx_pop(260, 600, 0.14, 0.45))       # FIRST TIME slam
+    for j in range(6):
+        add(1.1 + 0.09 * j, sfx_pop(900, 1500, 0.05, 0.08))
     add(2.95, sfx_whoosh(0.4, 0.22))              # into S2
     add(5.7, sfx_click(0.35))                     # lid
     add(8.45, sfx_pop(450, 1000, 0.1, 0.32))      # punch-in
