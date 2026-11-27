@@ -106,11 +106,25 @@ def pill(content, padx=34, pady=14, fill=CREAM + (232,), shadow=True):
     im.alpha_composite(content, (m + padx, m + pady))
     return im
 
+def shadowed(img, pad=24):
+    """Plain text with a soft dark shadow (no background box)."""
+    w, h = img.width + pad * 2, img.height + pad * 2
+    a = Image.new("L", (w, h), 0)
+    a.paste(img.getchannel("A"), (pad, pad))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for blur, strength, dy in ((12, 0.7, 3), (4, 0.9, 2), (1.5, 1.6, 1)):
+        m = a.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(min(255, v * strength)))
+        layer = Image.new("RGBA", (w, h), (30, 22, 16, 0))
+        layer.putalpha(m)
+        out.alpha_composite(layer, (0, dy))
+    out.alpha_composite(img, (pad, pad))
+    return out
+
 def caption(text):
-    return pill(text_img(text, F("Poppins-SemiBold.ttf", 46), BROWN))
+    return shadowed(text_img(text, F("Poppins-SemiBold.ttf", 50), WHITE))
 
 def tag(text):
-    return pill(text_img(text, F("PlayfairDisplay-Italic[wght].ttf", 60, 700), BROWN), padx=38, pady=10)
+    return shadowed(text_img(text, F("PlayfairDisplay-Italic[wght].ttf", 64, 700), WHITE))
 
 # ---------------------------------------------------------------- compositing
 def put(base, img, cx, cy, alpha=1.0, scale=1.0, rot=0.0, anchor="c"):
@@ -432,8 +446,7 @@ def gen_s10():
     std = text_img("SAVE THE DATE", F("PlayfairDisplay-Italic[wght].ttf", 92, 800), BROWN)
     promo = text_img("PROMO COMBO", F("Poppins-Bold.ttf", 56), BROWN, tracking=6)
     prod = text_img("Eufy S1 Pro + Bottle Washer", F("Poppins-Medium.ttf", 40), BROWN)
-    fol = pill(text_img("🔔 Follow Wani, jangan miss!", F("Poppins-SemiBold.ttf", 42), WHITE),
-               fill=BROWN[:3] + (235,))
+    fol = text_img("🔔 Follow Wani, jangan miss!", F("Poppins-SemiBold.ttf", 44), BROWN)
     cal_nov, cal_dec = calendar("NOV", "30"), calendar("DEC", "1")
     wash = Image.new("RGBA", (W, H), CREAM + (110,))
     stars = [(250, 760, 22, 0.0), (840, 720, 16, 0.4), (810, 1080, 26, 0.8), (270, 1050, 14, 1.2),
