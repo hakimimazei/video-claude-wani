@@ -269,8 +269,8 @@ def calendar(month, day, flip_scale=1.0):
 
 # ---------------------------------------------------------------- scenes
 # (name, duration)
-SCENES = [("s1", 3.0), ("s2", 2.0), ("s3", 2.5), ("s4", 2.5), ("s5", 2.5),
-          ("s6", 1.5), ("s7", 4.5), ("s8", 2.0), ("s8b", 3.0), ("s9", 2.0), ("s10", 4.5)]
+SCENES = [("s1", 3.0), ("s2", 2.5), ("s3", 3.0), ("s4", 2.5), ("s5", 2.5),
+          ("s6", 1.5), ("s7", 5.0), ("s8", 2.5), ("s8b", 3.5), ("s9", 3.0), ("s10", 6.0)]
 DUR = dict(SCENES)
 START = {}
 _acc = 0.0
@@ -333,10 +333,11 @@ def gen_s1():
 
 def gen_s2():
     cap = caption("Wani nak share combo ni 🤍")
-    for i, fr in enumerate(clip("IMG_6681.MOV", 0.0, 2.0, speed=1.2)):
+    D = DUR["s2"]
+    for i, fr in enumerate(clip("IMG_6681.MOV", 0.0, D, speed=1.2)):
         t = i / FPS
         base = view(fr, 1.04)
-        anim_caption(base, cap, t, 2.0, start=0.3)
+        anim_caption(base, cap, t, D, start=0.3)
         xf = 1 - ease_in_out(prog(t, 0.0, 0.3))
         if xf > 0:
             put(base, STATE["cover"], W / 2, H / 2, xf)
@@ -433,16 +434,16 @@ def gen_s8():
         t = i / FPS
         base = view(fr, 1.04 + 0.05 * t / D)
         put(base, tg, W / 2, 290, ease_out(prog(t, 0, 0.2)))
-        k = 0 if t < 0.5 else (1 if t < 0.85 else 2)
-        st = (0.1, 0.5, 0.85)[k]
+        k = 0 if t < 0.6 else (1 if t < 1.05 else 2)
+        st = (0.15, 0.6, 1.05)[k]
         pp = prog(t, st, 0.25)
         s = 1.0 + 0.08 * (1 - ease_out(pp)) if k else 1.0
-        a = ease_out(prog(t, 0.1, 0.25))
+        a = ease_out(prog(t, 0.15, 0.25))
         put(base, caps[k], W / 2, 1330, a, s)
         yield base
 
-SPRAY_A = (0.3, 1.3)      # front shot: machine running, display counting
-SPRAY_B = (21.0, 1.7)     # close-up: water spraying behind the lid
+SPRAY_A = (0.3, 1.5)      # front shot: machine running, display counting
+SPRAY_B = (21.0, 2.0)     # close-up: water spraying behind the lid
 
 def gen_s8b():
     tg = tag("Eufy Bottle Washer")
@@ -575,8 +576,14 @@ def sfx_water(dur=3.0, vol=0.09):
     env = np.minimum(1, np.arange(n) / (0.2 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.3 * SR))
     return vol * y / np.abs(y).max() * env
 
+MUSIC = True
+
 def build_audio(path, total):
     buf = np.zeros(int(total * SR) + SR)
+    if MUSIC:
+        from music import lofi_track
+        m = lofi_track(total, drums_in=START["s2"])
+        buf[:len(m)] += 0.30 * m
     def add(t, s):
         o = int(t * SR); buf[o:o + len(s)] += s[:len(buf) - o]
     for c in range(19):                            # typing ticks
@@ -595,7 +602,7 @@ def build_audio(path, total):
     for k in range(len(POP_TIMES)):
         add(pop0 + 0.2 * k, sfx_tik(0.22 + 0.01 * k))
     add(pop0 + 0.2 * len(POP_TIMES), sfx_ding(1760, 1.2, 0.26))   # basket full
-    for st in (0.1, 0.5, 0.85):
+    for st in (0.15, 0.6, 1.05):
         add(S["s8"] + st, sfx_pop(650, 1250, 0.08, 0.28))
     add(S["s8b"], sfx_water(DUR["s8b"], 0.1))              # water
     add(S["s8b"] + SPRAY_A[1], sfx_pop(420, 900, 0.1, 0.25))
@@ -606,7 +613,7 @@ def build_audio(path, total):
     add(S["s10"] + 1.6, sfx_sparkle())
     add(S["s10"] + 2.6, sfx_pop(600, 1200, 0.09, 0.25))    # follow
     buf = buf[:int(total * SR)]
-    buf = np.clip(buf, -0.98, 0.98)
+    buf = np.tanh(buf * 2.2) * 0.88 if MUSIC else np.clip(buf, -0.9, 0.9)   # loudness + soft limiter
     st = (np.stack([buf, buf], 1) * 32767).astype(np.int16)
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
@@ -614,7 +621,10 @@ def build_audio(path, total):
 # ---------------------------------------------------------------- main
 def main():
     global FOOT
+    global MUSIC
     FOOT, out = sys.argv[1], sys.argv[2]
+    if "--no-music" in sys.argv:
+        MUSIC = False
     preview = None
     if "--preview" in sys.argv:
         preview = [float(x) for x in sys.argv[sys.argv.index("--preview") + 1].split(",")]
