@@ -269,8 +269,13 @@ def calendar(month, day, flip_scale=1.0):
 
 # ---------------------------------------------------------------- scenes
 # (name, duration)
-SCENES = [("s1", 3.0), ("s2", 2.0), ("s3", 3.0), ("s4", 2.5), ("s5", 2.5),
-          ("s6", 1.5), ("s7", 5.0), ("s8", 2.5), ("s9", 3.0), ("s10", 5.0)]
+SCENES = [("s1", 3.0), ("s2", 2.0), ("s3", 2.5), ("s4", 2.5), ("s5", 2.5),
+          ("s6", 1.5), ("s7", 4.5), ("s8", 2.0), ("s8b", 3.0), ("s9", 2.0), ("s10", 4.5)]
+DUR = dict(SCENES)
+START = {}
+_acc = 0.0
+for _n, _d in SCENES:
+    START[_n] = _acc; _acc += _d
 
 STATE = {}
 
@@ -339,11 +344,12 @@ def gen_s2():
 
 def gen_s3():
     tg, cap = tag("Eufy S1 Pro"), caption("🔋 Ada charging case")
-    for i, fr in enumerate(clip("IMG_6684.MOV", 1.0, 3.0)):
+    D = DUR["s3"]
+    for i, fr in enumerate(clip("IMG_6684.MOV", 1.5, D)):
         t = i / FPS
-        base = view(fr, 1.0 + 0.1 * ease_in_out(t / 3.0), 0.5, 0.55)
-        anim_tag(base, tg, t, 3.0, cy=290)
-        anim_caption(base, cap, t, 3.0, start=0.4)
+        base = view(fr, 1.0 + 0.1 * ease_in_out(t / D), 0.5, 0.55)
+        anim_tag(base, tg, t, D, cy=290)
+        anim_caption(base, cap, t, D, start=0.3)
         yield base
 
 def gen_s4():
@@ -403,7 +409,8 @@ def gen_s7():
     for k, p in enumerate(pops):
         seq += [(p, j) for j in range(6)]
     seq += [(f, "h%d" % j) for j, f in enumerate(hold)]
-    seq = seq[:int(5.0 * FPS)]
+    D = DUR["s7"]
+    seq = seq[:int(D * FPS)]
     for i, (fr, mark) in enumerate(seq):
         t = i / FPS
         z = 1.05
@@ -413,32 +420,59 @@ def gen_s7():
             j = int(mark[1:])
             z += 0.07 * ease_out(j / 30)
         base = view(fr, z, 0.5, 0.45)
-        anim_tag(base, tg, t, 5.0, cy=290)
-        anim_caption(base, cap, t, 5.0, start=0.2)
+        anim_tag(base, tg, t, D, cy=290)
+        anim_caption(base, cap, t, D, start=0.2)
         yield base
 
 def gen_s8():
+    D = DUR["s8"]
     tg = tag("Eufy Bottle Washer")
     words = ["Wash", " · Sterilise", " · Dry"]
     caps = [caption("".join(words[:k + 1])) for k in range(3)]
-    for i, fr in enumerate(clip("IMG_6501.mov", 84.0, 2.5)):
+    for i, fr in enumerate(clip("IMG_6501.mov", 84.0, D)):
         t = i / FPS
-        base = view(fr, 1.04 + 0.05 * t / 2.5)
-        put(base, tg, W / 2, 290, ease_out(prog(t, 0, 0.2)) * (1 - prog(t, 2.28, 0.2)))
-        k = 0 if t < 0.6 else (1 if t < 1.05 else 2)
-        st = (0.15, 0.6, 1.05)[k]
+        base = view(fr, 1.04 + 0.05 * t / D)
+        put(base, tg, W / 2, 290, ease_out(prog(t, 0, 0.2)))
+        k = 0 if t < 0.5 else (1 if t < 0.85 else 2)
+        st = (0.1, 0.5, 0.85)[k]
         pp = prog(t, st, 0.25)
         s = 1.0 + 0.08 * (1 - ease_out(pp)) if k else 1.0
-        a = ease_out(prog(t, 0.15, 0.25)) * (1 - prog(t, 2.28, 0.2))
+        a = ease_out(prog(t, 0.1, 0.25))
         put(base, caps[k], W / 2, 1330, a, s)
+        yield base
+
+SPRAY_A = (0.3, 1.3)      # front shot: machine running, display counting
+SPRAY_B = (21.0, 1.7)     # close-up: water spraying behind the lid
+
+def gen_s8b():
+    tg = tag("Eufy Bottle Washer")
+    capw = caption("Wash · Sterilise · Dry")
+    cap = caption("Tengok air dia memancut 💦")
+    D = DUR["s8b"]
+    shot_a = list(clip("SPRAY.mov", *SPRAY_A))
+    shot_b = list(clip("SPRAY.mov", *SPRAY_B))
+    na = len(shot_a)
+    for i, fr in enumerate(shot_a + shot_b):
+        t = i / FPS
+        if i < na:
+            base = view(fr, 1.0 + 0.06 * t / SPRAY_A[1], 0.5, 0.4)
+        else:
+            tb = (i - na) / FPS
+            z = 1.0 + 0.12 * (1 - ease_out(tb / 0.25)) + 0.08 * tb / SPRAY_B[1]   # punch-in cut
+            base = view(fr, z, 0.5, 0.4)
+        put(base, tg, W / 2, 290, 1 - prog(t, D - 0.22, 0.2))
+        # carry "Wash · Sterilise · Dry" briefly, then switch caption
+        put(base, capw, W / 2, 1330, 1 - prog(t, 0.25, 0.2))
+        anim_caption(base, cap, t, D, start=0.35)
         yield base
 
 def gen_s9():
     cap = caption("Combo kegemaran Wani ✨")
-    for i, fr in enumerate(clip("IMG_6681.MOV", 9.5, 3.0)):
+    D = DUR["s9"]
+    for i, fr in enumerate(clip("IMG_6681.MOV", 10.0, D)):
         t = i / FPS
-        base = view(fr, 1.0 + 0.12 * ease_in_out(t / 3.0), 0.5, 0.56)
-        anim_caption(base, cap, t, 3.0, start=0.2)
+        base = view(fr, 1.0 + 0.1 * ease_in_out(t / D), 0.5, 0.56)
+        anim_caption(base, cap, t, D, start=0.15)
         STATE["s9_last"] = base
         yield base
 
@@ -452,19 +486,20 @@ def gen_s10():
     stars = [(250, 760, 22, 0.0), (840, 720, 16, 0.4), (810, 1080, 26, 0.8), (270, 1050, 14, 1.2),
              (180, 900, 12, 0.6), (900, 900, 12, 1.0)]
     star_imgs = {r: star(r, (255, 255, 255, 255)) for _, _, r, _ in stars}
-    for i, fr in enumerate(clip("IMG_6682.MOV", 0.0, 5.0)):
+    D = DUR["s10"]
+    for i, fr in enumerate(clip("IMG_6682.MOV", 0.0, D)):
         t = i / FPS
         small = cv2.resize(fr, (BW // 6, BH // 6), interpolation=cv2.INTER_AREA)
         small = cv2.GaussianBlur(small, (0, 0), 6)
         bg = cv2.resize(small, (BW, BH), interpolation=cv2.INTER_LINEAR)
-        base = view(bg, 1.0 + 0.08 * t / 5.0)
+        base = view(bg, 1.0 + 0.08 * t / D)
         base.alpha_composite(wash)
         # crossfade from s9
         xf = 1 - prog(t, 0, 0.35)
         if xf > 0:
             prev = STATE["s9_last"].copy()
             put(base, prev, W / 2, H / 2, xf)
-        pz = 1.0 + 0.04 * ease_in_out(t / 5.0)   # gentle pull-in on the whole layout
+        pz = 1.0 + 0.04 * ease_in_out(t / D)   # gentle pull-in on the whole layout
         a = ease_out(prog(t, 0.2, 0.5))
         put(base, std, W / 2, 560 - 20 * (1 - a), a, pz * (0.92 + 0.08 * a))
         pc = prog(t, 0.6, 0.45)
@@ -490,7 +525,7 @@ def gen_s10():
         yield base
 
 GENS = {"s1": gen_s1, "s2": gen_s2, "s3": gen_s3, "s4": gen_s4, "s5": gen_s5, "s6": gen_s6,
-        "s7": gen_s7, "s8": gen_s8, "s9": gen_s9, "s10": gen_s10}
+        "s7": gen_s7, "s8": gen_s8, "s8b": gen_s8b, "s9": gen_s9, "s10": gen_s10}
 
 # ---------------------------------------------------------------- audio (synth SFX)
 SR = 44100
@@ -532,6 +567,14 @@ def sfx_sparkle(vol=0.16):
         o = int(k * 0.07 * SR); out[o:o + len(d)] += d
     return out
 
+def sfx_water(dur=3.0, vol=0.09):
+    n = int(dur * SR); rng = np.random.default_rng(3)
+    x = rng.standard_normal(n)
+    y = np.convolve(x, np.ones(6) / 6, mode="same")          # soft hiss
+    y = y - np.convolve(y, np.ones(200) / 200, mode="same")  # remove rumble
+    env = np.minimum(1, np.arange(n) / (0.2 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.3 * SR))
+    return vol * y / np.abs(y).max() * env
+
 def build_audio(path, total):
     buf = np.zeros(int(total * SR) + SR)
     def add(t, s):
@@ -543,20 +586,25 @@ def build_audio(path, total):
     for j in range(6):
         add(1.1 + 0.09 * j, sfx_pop(900, 1500, 0.05, 0.08))
     add(2.95, sfx_whoosh(0.4, 0.22))              # into S2
-    add(5.7, sfx_click(0.35))                     # lid
-    add(8.45, sfx_pop(450, 1000, 0.1, 0.32))      # punch-in
-    add(10.8, sfx_pop(700, 1500, 0.1, 0.3))       # phone icon
-    add(12.85, sfx_whoosh(0.4, 0.4))              # whip pan
+    S = START
+    add(S["s3"] + 0.3, sfx_click(0.35))                    # lid
+    add(S["s4"] + 0.45, sfx_pop(450, 1000, 0.1, 0.32))     # punch-in
+    add(S["s5"] + 0.3, sfx_pop(700, 1500, 0.1, 0.3))       # phone icon
+    add(S["s6"] - 0.15, sfx_whoosh(0.4, 0.4))              # whip pan
+    pop0 = S["s7"] + 1.5
     for k in range(len(POP_TIMES)):
-        add(16.0 + 0.2 * k, sfx_tik(0.22 + 0.01 * k))
-    add(18.0, sfx_ding(1760, 1.2, 0.26))          # basket full
-    for st in (19.65, 20.1, 20.55):
-        add(st, sfx_pop(650, 1250, 0.08, 0.28))
-    add(24.85, sfx_whoosh(0.4, 0.22))
-    add(25.6, sfx_pop(400, 900, 0.1, 0.3))        # calendar in
-    add(26.43, sfx_ding(1568, 1.6, 0.32))         # 1 DEC
-    add(26.6, sfx_sparkle())
-    add(27.6, sfx_pop(600, 1200, 0.09, 0.25))     # follow pill
+        add(pop0 + 0.2 * k, sfx_tik(0.22 + 0.01 * k))
+    add(pop0 + 0.2 * len(POP_TIMES), sfx_ding(1760, 1.2, 0.26))   # basket full
+    for st in (0.1, 0.5, 0.85):
+        add(S["s8"] + st, sfx_pop(650, 1250, 0.08, 0.28))
+    add(S["s8b"], sfx_water(DUR["s8b"], 0.1))              # water
+    add(S["s8b"] + SPRAY_A[1], sfx_pop(420, 900, 0.1, 0.25))
+    add(S["s9"] - 0.1, sfx_whoosh(0.35, 0.18))
+    add(S["s10"] - 0.15, sfx_whoosh(0.4, 0.22))
+    add(S["s10"] + 0.6, sfx_pop(400, 900, 0.1, 0.3))       # calendar in
+    add(S["s10"] + 1.43, sfx_ding(1568, 1.6, 0.32))        # 1 DEC
+    add(S["s10"] + 1.6, sfx_sparkle())
+    add(S["s10"] + 2.6, sfx_pop(600, 1200, 0.09, 0.25))    # follow
     buf = buf[:int(total * SR)]
     buf = np.clip(buf, -0.98, 0.98)
     st = (np.stack([buf, buf], 1) * 32767).astype(np.int16)
