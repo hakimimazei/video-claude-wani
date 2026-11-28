@@ -9,20 +9,20 @@ import numpy as np
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Mali-Bold.ttf")
 W, H, FPS = 1080, 1920, 30
 
 # (clip, start, duration, caption line1, caption line2)
 SHOTS = [
-    ("IMG_6710", 0.2, 3.0, "mandi jadi lebih seronok", ""),
-    ("IMG_6707", 0.0, 3.0, "carrie junior hair & body wash", ""),
-    ("IMG_6708", 10.5, 4.5, "satu pam je", ""),
-    ("IMG_6708", 3.5, 3.0, "buih lembut untuk si kecil", ""),
-    ("IMG_6709", 0.0, 4.0, "formula double milk", ""),
-    ("IMG_6708", 30.0, 3.0, "anak happy, mak pun happy", ""),
-    ("IMG_6710", 5.0, 3.0, "siap ada free toy", ""),
-    ("IMG_6708", 16.0, 3.0, "rambut & badan, satu botol je", ""),
-    ("IMG_6707", 6.2, 3.5, "dapatkan sekarang", ""),
+    ("IMG_6710", 0.2, 3.0, "Dulu anak I susah nak mandi...", "Sekarang dia yang ajak mandi tauu"),
+    ("IMG_6707", 0.0, 3.0, "Ni lah dia Carrie Junior", "Hair & Body Wash"),
+    ("IMG_6708", 10.5, 4.5, "Pam sikit je dah cukup", "Buih dia banyak gilaa"),
+    ("IMG_6708", 3.5, 3.0, "Lembut je kat kulit si kecil", "Bau dia wangi susu sangat"),
+    ("IMG_6709", 0.0, 4.0, "Formula Double Milk", "Lepas mandi kulit lembut je"),
+    ("IMG_6708", 30.0, 3.0, "Tengok tu happy je dia", "Mak pun happy laa"),
+    ("IMG_6710", 5.0, 3.0, "Siap dapat FREE TOY", "Anak mesti suka!"),
+    ("IMG_6708", 16.0, 3.0, "Rambut dengan badan", "Satu botol je, jimat!"),
+    ("IMG_6707", 6.2, 3.5, "Cepat grab sebelum habis", "Tekan beg kuning kat bawah tu"),
 ]
 TOTAL = sum(s[2] for s in SHOTS)
 assert abs(TOTAL - 30.0) < 1e-6, TOTAL
@@ -33,16 +33,17 @@ def esc(t):
 
 
 def caption_filters(l1, l2, dur):
-    # Small, subtle single-line caption: thin white text, soft shadow, gentle fade in/out
-    text = " ".join(x for x in (l1, l2) if x)
-    if not text:
-        return []
-    alpha = f"if(lt(t,0.4),t/0.4,if(gt(t,{dur - 0.3}),max(0,({dur}-t)/0.3),1))"
-    return [
-        f"drawtext=fontfile={FONT}:text='{esc(text)}':fontsize=42:fontcolor=white@0.95:"
-        f"shadowcolor=black@0.45:shadowx=0:shadowy=2:"
-        f"x=(w-text_w)/2:y=230:alpha='{alpha}'"
-    ]
+    # TikTok-style caption: casual rounded font, white with thin dark outline, 2 lines, upper third
+    f = []
+    for i, line in enumerate((l1, l2)):
+        if not line:
+            continue
+        f.append(
+            f"drawtext=fontfile={FONT}:text='{esc(line)}':fontsize=54:fontcolor=white:"
+            f"borderw=3:bordercolor=black@0.85:shadowcolor=black@0.35:shadowx=0:shadowy=3:"
+            f"x=(w-text_w)/2:y={330 + i * 66}"
+        )
+    return f
 
 
 segs = []
