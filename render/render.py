@@ -143,7 +143,7 @@ def glow_text(img, color=(150, 110, 90), blur=14, strength=1.3, pad=40):
     return out
 
 def label_box(text):
-    t = text_img(text, F("Poppins-Bold.ttf", 60), (17, 17, 17, 255))
+    t = text_img(text, F("Poppins-Bold.ttf", 46), (17, 17, 17, 255))
     padx, pady, m = 34, 12, 20
     w, h = t.width + padx * 2, t.height + pady * 2
     im = Image.new("RGBA", (w + m * 2, h + m * 2), (0, 0, 0, 0))
@@ -320,14 +320,14 @@ STATE = {}
 def gen_s1():
     fr = still("IMG_6681.MOV", 11.0)
     top = vgrad(760, 0.35, 0.0, (60, 45, 35))           # slight darken so white text pops
-    f1 = F("DMSerifDisplay-Regular.ttf", 84)
-    f2 = F("DMSerifDisplay-Regular.ttf", 104)
+    f1 = F("DMSerifDisplay-Regular.ttf", 64)
+    f2 = F("DMSerifDisplay-Regular.ttf", 80)
     l1 = glow_text(text_img("Mommy, stop scroll!", f1, WHITE))
     l2 = glow_text(text_img("First time dalam sejarah", f2, WHITE))
     if l2.width > W - 20:
         l2 = l2.resize((W - 20, int(l2.height * (W - 20) / l2.width)), Image.LANCZOS)
     box = label_box("Eufy buat COMBO 🤍")
-    cur = cursor_icon(58)
+    cur = cursor_icon(46)
     n = int(3.0 * FPS)
     for i in range(n):
         t = i / FPS
@@ -342,9 +342,9 @@ def gen_s1():
         p2 = prog(t, 0.4, 0.3)
         if p2 > 0:
             shake = 5 * math.sin(t * 90) * (1 - prog(t, 0.7, 0.15)) if p2 >= 1 else 0
-            put(base, l2, W / 2 + shake, 405, clamp(p2 * 2.5), 2.2 - 1.2 * ease_out(p2))
+            put(base, l2, W / 2 + shake, 385, clamp(p2 * 2.5), 2.2 - 1.2 * ease_out(p2))
         # label box pops, cursor glides in and taps it
-        bx, by = W / 2, 540
+        bx, by = W / 2, 505
         pb = prog(t, 0.85, 0.35)
         tap = prog(t, 1.55, 0.12) - prog(t, 1.67, 0.12)  # 0 -> 1 -> 0 press
         if pb > 0:
@@ -352,7 +352,7 @@ def gen_s1():
         pc = prog(t, 1.05, 0.5)
         if pc > 0:
             e = ease_out(pc)
-            tipx, tipy = bx + box.width / 2 - 95, by + box.height / 2 - 34
+            tipx, tipy = bx + box.width / 2 - 80, by + box.height / 2 - 30
             cx = tipx + cur.width / 2 - 4 + 260 * (1 - e)
             cy = tipy + cur.height / 2 - 4 + 220 * (1 - e)
             put(base, cur, cx, cy, clamp(pc * 3), 1 - 0.12 * tap)
