@@ -9,20 +9,20 @@ import numpy as np
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 W, H, FPS = 1080, 1920, 30
 
 # (clip, start, duration, caption line1, caption line2)
 SHOTS = [
-    ("IMG_6710", 0.2, 3.0, "Mandi jadi lebih", "SERONOK!"),
-    ("IMG_6707", 0.0, 3.0, "Carrie Junior", "Hair & Body Wash"),
-    ("IMG_6708", 10.5, 4.5, "Satu pam je...", ""),
-    ("IMG_6708", 3.5, 3.0, "Buih lembut", "untuk si kecil"),
-    ("IMG_6709", 0.0, 4.0, "Formula", "Double Milk"),
-    ("IMG_6708", 30.0, 3.0, "Anak happy,", "mak pun happy"),
-    ("IMG_6710", 5.0, 3.0, "Siap ada", "FREE TOY!"),
-    ("IMG_6708", 16.0, 3.0, "Rambut & badan", "satu botol je"),
-    ("IMG_6707", 6.2, 3.5, "Dapatkan", "SEKARANG!"),
+    ("IMG_6710", 0.2, 3.0, "mandi jadi lebih seronok", ""),
+    ("IMG_6707", 0.0, 3.0, "carrie junior hair & body wash", ""),
+    ("IMG_6708", 10.5, 4.5, "satu pam je", ""),
+    ("IMG_6708", 3.5, 3.0, "buih lembut untuk si kecil", ""),
+    ("IMG_6709", 0.0, 4.0, "formula double milk", ""),
+    ("IMG_6708", 30.0, 3.0, "anak happy, mak pun happy", ""),
+    ("IMG_6710", 5.0, 3.0, "siap ada free toy", ""),
+    ("IMG_6708", 16.0, 3.0, "rambut & badan, satu botol je", ""),
+    ("IMG_6707", 6.2, 3.5, "dapatkan sekarang", ""),
 ]
 TOTAL = sum(s[2] for s in SHOTS)
 assert abs(TOTAL - 30.0) < 1e-6, TOTAL
@@ -33,21 +33,16 @@ def esc(t):
 
 
 def caption_filters(l1, l2, dur):
-    # pop-in alpha over first 0.25s
-    alpha = "if(lt(t,0.25),t/0.25,1)"
-    f = []
-    y1 = 300
-    if l1:
-        f.append(
-            f"drawtext=fontfile={FONT}:text='{esc(l1)}':fontsize=78:fontcolor=white:"
-            f"box=1:boxcolor=0x5B2A9E@0.92:boxborderw=26:x=(w-text_w)/2:y={y1}:alpha='{alpha}'"
-        )
-    if l2:
-        f.append(
-            f"drawtext=fontfile={FONT}:text='{esc(l2)}':fontsize=96:fontcolor=0x5B2A9E:"
-            f"box=1:boxcolor=0xFFD21F@0.97:boxborderw=26:x=(w-text_w)/2:y={y1 + 150}:alpha='{alpha}'"
-        )
-    return f
+    # Small, subtle single-line caption: thin white text, soft shadow, gentle fade in/out
+    text = " ".join(x for x in (l1, l2) if x)
+    if not text:
+        return []
+    alpha = f"if(lt(t,0.4),t/0.4,if(gt(t,{dur - 0.3}),max(0,({dur}-t)/0.3),1))"
+    return [
+        f"drawtext=fontfile={FONT}:text='{esc(text)}':fontsize=42:fontcolor=white@0.95:"
+        f"shadowcolor=black@0.45:shadowx=0:shadowy=2:"
+        f"x=(w-text_w)/2:y=230:alpha='{alpha}'"
+    ]
 
 
 segs = []
