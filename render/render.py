@@ -31,11 +31,11 @@ def prog(t, start, dur): return clamp((t - start) / dur)
 # ---------------------------------------------------------------- fonts / text
 _fcache = {}
 def F(name, size, wght=None):
-    key = (name, size, wght)
+    key = (name, size, tuple(wght) if isinstance(wght, list) else wght)
     if key not in _fcache:
         f = ImageFont.truetype(os.path.join(FONTS, name), size)
         if wght is not None:
-            f.set_variation_by_axes([wght])
+            f.set_variation_by_axes(list(wght) if isinstance(wght, (list, tuple)) else [wght])
         _fcache[key] = f
     return _fcache[key]
 
@@ -53,7 +53,7 @@ def emoji_img(ch, h):
 
 def is_emoji(ch): return ord(ch) >= 0x2600 and ch != "️"
 
-def text_img(text, font, color, tracking=0):
+def text_img(text, font, color, tracking=0, stroke=0, stroke_fill=(0, 0, 0, 255)):
     """RGBA image of a single line; supports colour emoji and letter tracking."""
     asc, desc = font.getmetrics()
     lh = asc + desc
@@ -76,7 +76,7 @@ def text_img(text, font, color, tracking=0):
             widths.append(sum(font.getlength(c) + tracking for c in s) - tracking)
         else:
             widths.append(font.getlength(s))
-    pad = 6
+    pad = 6 + stroke
     im = Image.new("RGBA", (int(sum(widths)) + pad * 2, lh + pad * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     x = pad
@@ -90,7 +90,7 @@ def text_img(text, font, color, tracking=0):
                 x += font.getlength(c) + tracking
             x -= sum(font.getlength(c) + tracking for c in s)
         else:
-            d.text((x, pad), s, font=font, fill=color)
+            d.text((x, pad), s, font=font, fill=color, stroke_width=stroke, stroke_fill=stroke_fill)
         x += w
     return im
 
@@ -120,11 +120,49 @@ def shadowed(img, pad=24):
     out.alpha_composite(img, (pad, pad))
     return out
 
+CAP_FONT = "Fraunces[SOFT,WONK,opsz,wght].ttf"   # stand-in for Larken (paid font)
+
 def caption(text):
-    return shadowed(text_img(text, F("Poppins-SemiBold.ttf", 50), WHITE))
+    return text_img(text, F(CAP_FONT, 54, [48, 650, 100, 0]), WHITE, stroke=3)
 
 def tag(text):
-    return shadowed(text_img(text, F("PlayfairDisplay-Italic[wght].ttf", 64, 700), WHITE))
+    return text_img(text, F(CAP_FONT, 66, [72, 700, 100, 0]), WHITE, stroke=3)
+
+def glow_text(img, color=(150, 110, 90), blur=14, strength=1.3, pad=40):
+    """White text with soft coloured glow behind it (hook style)."""
+    w, h = img.width + pad * 2, img.height + pad * 2
+    a = Image.new("L", (w, h), 0)
+    a.paste(img.getchannel("A"), (pad, pad))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for bl, st in ((blur, strength), (4, 0.8)):
+        m = a.filter(ImageFilter.GaussianBlur(bl)).point(lambda v: int(min(255, v * st)))
+        layer = Image.new("RGBA", (w, h), color + (0,))
+        layer.putalpha(m)
+        out.alpha_composite(layer)
+    out.alpha_composite(img, (pad, pad))
+    return out
+
+def label_box(text):
+    t = text_img(text, F("Poppins-Bold.ttf", 60), (17, 17, 17, 255))
+    padx, pady, m = 34, 12, 20
+    w, h = t.width + padx * 2, t.height + pady * 2
+    im = Image.new("RGBA", (w + m * 2, h + m * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((m, m + 5, m + w, m + h + 5), 16, fill=(40, 30, 20, 70))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(8)))
+    ImageDraw.Draw(im).rounded_rectangle((m, m, m + w, m + h), 16, fill=WHITE)
+    im.alpha_composite(t, (m + padx, m + pady))
+    return im
+
+def cursor_icon(size=56):
+    im = Image.new("RGBA", (size + 8, size + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    s = size / 56
+    pts = [(4, 4), (4, 46), (15, 36), (23, 54), (31, 50), (23, 33), (38, 33)]
+    pts = [(x * s + 2, y * s + 2) for x, y in pts]
+    d.polygon(pts, fill=WHITE, outline=(17, 17, 17, 255))
+    d.line(pts + [pts[0]], fill=(17, 17, 17, 255), width=max(2, int(3 * s)))
+    return im
 
 # ---------------------------------------------------------------- compositing
 def put(base, img, cx, cy, alpha=1.0, scale=1.0, rot=0.0, anchor="c"):
@@ -279,55 +317,45 @@ for _n, _d in SCENES:
 
 STATE = {}
 
-HOOK1 = "Mommy, stop scroll ✋"
-TYPE_START, TYPE_DUR = 0.05, 0.6
-ZOOM_START = 0.75
-FLY_START = 1.1
-
 def gen_s1():
     fr = still("IMG_6681.MOV", 11.0)
-    top = vgrad(820, 0.7, 0.0)
-    f1 = F("PlayfairDisplay-Italic[wght].ttf", 66, 600)
-    full1 = text_img(HOOK1, f1, BROWN)
-    cursor = Image.new("RGBA", (5, 62), BROWN)
-    l2 = text_img("FIRST TIME", F("PlayfairDisplay-Italic[wght].ttf", 140, 900), BROWN)
-    f3 = F("Caveat[wght].ttf", 74, 700)
-    words = "dalam sejarah, Eufy buat combo 🤍".split(" ")
-    wimgs = [text_img(w, f3, BROWN) for w in words]
-    space = f3.getlength(" ") - 12
-    line3_w = sum(im.width for im in wimgs) + space * (len(wimgs) - 1)
-    chars = [c for c in HOOK1 if c != "\ufe0f"]
+    top = vgrad(760, 0.35, 0.0, (60, 45, 35))           # slight darken so white text pops
+    f1 = F("DMSerifDisplay-Regular.ttf", 84)
+    f2 = F("DMSerifDisplay-Regular.ttf", 104)
+    l1 = glow_text(text_img("Mommy, stop scroll!", f1, WHITE))
+    l2 = glow_text(text_img("First time dalam sejarah", f2, WHITE))
+    if l2.width > W - 20:
+        l2 = l2.resize((W - 20, int(l2.height * (W - 20) / l2.width)), Image.LANCZOS)
+    box = label_box("Eufy buat COMBO 🤍")
+    cur = cursor_icon(58)
     n = int(3.0 * FPS)
     for i in range(n):
         t = i / FPS
-        z = 1.12 - 0.12 * ease_out(t / 3.0)          # background pull-in
+        z = 1.12 - 0.12 * ease_out(t / 3.0)              # background pull-in
         base = view(fr, z, 0.5, 0.55)
         base.alpha_composite(top, (0, 0))
-        # 1) typing
-        k = int(len(chars) * prog(t, TYPE_START, TYPE_DUR))
-        x0 = W / 2 - full1.width / 2
-        if k > 0:
-            part = text_img("".join(chars[:k]), f1, BROWN)
-            put(base, part, x0, 300, 1.0, anchor="l")
-            cx = x0 + part.width - 4
-        else:
-            cx = x0 + 6
-        if t < TYPE_START + TYPE_DUR + 0.45 and (int(t * 6) % 2 == 0 or k < len(chars)):
-            put(base, cursor, cx, 302, 1.0, anchor="l")
-        # 2) zoom-in slam
-        p2 = prog(t, ZOOM_START, 0.28)
+        # line 1: zoom-in from big, fades in
+        p1 = prog(t, 0.0, 0.35)
+        if p1 > 0:
+            put(base, l1, W / 2, 300, clamp(p1 * 2.5), 1.6 - 0.6 * ease_out(p1))
+        # line 2: zoom-in slam
+        p2 = prog(t, 0.4, 0.3)
         if p2 > 0:
-            sc = 2.6 - 1.6 * ease_out(p2)
-            shake = 6 * math.sin(t * 90) * (1 - prog(t, ZOOM_START + 0.28, 0.15)) if p2 >= 1 else 0
-            put(base, l2, W / 2 + shake, 445, clamp(p2 * 2.5), sc)
-        # 3) flying words
-        x = W / 2 - line3_w / 2
-        for j, im in enumerate(wimgs):
-            pp = prog(t, FLY_START + 0.09 * j, 0.35)
-            if pp > 0:
-                e = ease_back(pp, 1.6)
-                put(base, im, x, 585 + 90 * (1 - e), clamp(pp * 2), anchor="l")
-            x += im.width + space
+            shake = 5 * math.sin(t * 90) * (1 - prog(t, 0.7, 0.15)) if p2 >= 1 else 0
+            put(base, l2, W / 2 + shake, 405, clamp(p2 * 2.5), 2.2 - 1.2 * ease_out(p2))
+        # label box pops, cursor glides in and taps it
+        bx, by = W / 2, 540
+        pb = prog(t, 0.85, 0.35)
+        tap = prog(t, 1.55, 0.12) - prog(t, 1.67, 0.12)  # 0 -> 1 -> 0 press
+        if pb > 0:
+            put(base, box, bx, by, clamp(pb * 3), ease_back(pb, 2.0) * (1 - 0.05 * tap))
+        pc = prog(t, 1.05, 0.5)
+        if pc > 0:
+            e = ease_out(pc)
+            tipx, tipy = bx + box.width / 2 - 95, by + box.height / 2 - 34
+            cx = tipx + cur.width / 2 - 4 + 260 * (1 - e)
+            cy = tipy + cur.height / 2 - 4 + 220 * (1 - e)
+            put(base, cur, cx, cy, clamp(pc * 3), 1 - 0.12 * tap)
         STATE["cover"] = base
         yield base
 
@@ -586,12 +614,11 @@ def build_audio(path, total):
         buf[:len(m)] += 0.30 * m
     def add(t, s):
         o = int(t * SR); buf[o:o + len(s)] += s[:len(buf) - o]
-    for c in range(19):                            # typing ticks
-        add(0.05 + 0.6 * c / 19, sfx_tik(0.07))
-    add(0.75, sfx_whoosh(0.25, 0.2))
-    add(1.0, sfx_pop(260, 600, 0.14, 0.45))       # FIRST TIME slam
-    for j in range(6):
-        add(1.1 + 0.09 * j, sfx_pop(900, 1500, 0.05, 0.08))
+    add(0.0, sfx_whoosh(0.3, 0.15))
+    add(0.12, sfx_pop(300, 700, 0.1, 0.3))          # line 1
+    add(0.55, sfx_pop(240, 560, 0.14, 0.45))        # line 2 slam
+    add(0.95, sfx_pop(650, 1300, 0.08, 0.28))       # label box
+    add(1.6, sfx_click(0.4))                        # cursor tap
     add(2.95, sfx_whoosh(0.4, 0.22))              # into S2
     S = START
     add(S["s3"] + 0.3, sfx_click(0.35))                    # lid
