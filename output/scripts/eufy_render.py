@@ -400,6 +400,7 @@ def landmarks(out_u8):
     res = LMK.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=crop))
     if not res.face_landmarks: _ema['p'] = None; return None
     p = np.array([[l.x * S + x0, l.y * S + y0] for l in res.face_landmarks[0]], np.float32)
+    _ema['raw'] = p.copy()
     if _ema['p'] is not None and np.abs(p - _ema['p']).mean() < 25: p = 0.45 * p + 0.55 * _ema['p']
     _ema['p'] = p; return p
 
@@ -433,11 +434,21 @@ def beauty(out, r):
     res = res * (1 - gk) + lifted * gk
     res = 255 - (255 - res) * (1 - 0.22 * gk * (bloom / 255))  # screen bloom
     # 3) lipstick (subtle rose)
-    lips = poly(LIPS_OUT); lips = np.clip(lips - poly(LIPS_IN), 0, 1)
-    lips = cv2.GaussianBlur(lips, (0, 0), 1.6)[..., None]
+    pr = _ema['raw']
+    def rpoly(idx):
+        m = np.zeros((h, w), np.float32)
+        cv2.fillPoly(m, [np.round(pr[idx] - off).astype(np.int32)], 1.0, lineType=cv2.LINE_AA); return m
+    lips = np.clip(rpoly(LIPS_OUT) - rpoly(LIPS_IN), 0, 1)
+    lips = cv2.erode(lips, np.ones((3, 3), np.uint8))
+    # only tint pixels that are actually lip-coloured (redder than surrounding skin)
+    rg = res[..., 0] - res[..., 1]
+    ring = np.clip(cv2.dilate(rpoly(LIPS_OUT), np.ones((25, 25), np.uint8)) - cv2.dilate(rpoly(LIPS_OUT), np.ones((7, 7), np.uint8)), 0, 1)
+    skin_rg = np.median(rg[ring > 0.5]) if (ring > 0.5).any() else 20
+    gate = np.clip((rg - skin_rg - 4) / 10, 0, 1)
+    lips = cv2.GaussianBlur(lips * gate, (0, 0), 1.0)[..., None]
     lum = (res * np.array([0.3, 0.55, 0.15], np.float32)).sum(-1, keepdims=True)
     rose = np.clip(lum * np.array([1.32, 0.66, 0.78], np.float32) + np.array([8, -4, 0], np.float32), 0, 255)
-    res = res * (1 - 0.58 * lips) + rose * (0.58 * lips)
+    res = res * (1 - 0.55 * lips) + rose * (0.55 * lips)
     # 4) focus: crisp eyes
     eyes = poly(EYE_L); poly(EYE_R, 1.0, eyes)
     eyes = cv2.GaussianBlur(cv2.dilate(eyes, np.ones((9, 9), np.uint8)), (0, 0), 3)[..., None]
