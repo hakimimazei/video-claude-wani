@@ -399,6 +399,8 @@ EYE_L = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246]
 EYE_R = [263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]
 BROW_L = [70,63,105,66,107,55,65,52,53,46]; BROW_R = [300,293,334,296,336,285,295,282,283,276]
 _ema = {'p': None}
+import os
+LIPCOL, LIPADD = [float(v) for v in os.environ.get('LIPCOL','1.30,0.74,0.80').split(',')], [float(v) for v in os.environ.get('LIPADD','8,0,4').split(',')]
 
 def landmarks(out_u8):
     cx, cy, S = 530, 760, 640  # face anchor stays near here in face shots
@@ -463,7 +465,7 @@ def beauty(out, r):
     gate = np.clip((rg - skin_rg - 4) / 10, 0, 1)
     lips = cv2.GaussianBlur(lips * gate, (0, 0), 1.0)[..., None]
     lum = (res * np.array([0.3, 0.55, 0.15], np.float32)).sum(-1, keepdims=True)
-    rose = np.clip(lum * np.array([1.36, 0.78, 0.66], np.float32) + np.array([10, 0, -4], np.float32), 0, 255)
+    rose = np.clip(lum * np.array(LIPCOL, np.float32) + np.array(LIPADD, np.float32), 0, 255)
     res = res * (1 - 0.55 * lips) + rose * (0.55 * lips)
     # 4) focus: crisp eyes
     eyes = poly(EYE_L); poly(EYE_R, 1.0, eyes)
