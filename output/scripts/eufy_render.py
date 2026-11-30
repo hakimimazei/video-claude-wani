@@ -128,7 +128,15 @@ def small_caption(s, sz=36):
 # ---------------- overlay elements ----------------
 def to_np(im): return np.asarray(im, dtype=np.uint8)
 E = {}
-E['head'] = to_np(headline([[('t', '2 barang Eufy yang')], [('t', 'tak menyesal beli '), ('e', '✨')]]))
+def hook_line(parts, fill, sz=76):
+    f = ImageFont.truetype(D + '/fonts/BagelFatOne-Regular.ttf', sz)
+    l = text_line(parts, f, fill, stroke=6, stroke_fill=(92, 24, 52))
+    a_ = l.split()[3]; sh = Image.new('RGBA', (l.width, l.height + 8), (0, 0, 0, 0))
+    sol = Image.new('RGBA', l.size, (92, 24, 52, 255)); sol.putalpha(a_); sh.alpha_composite(sol, (0, 7))
+    sh.alpha_composite(l, (0, 0))
+    return with_shadow(sh, blur=8, off=(0, 6), alpha=90)
+E['head1'] = to_np(hook_line([('t', '2 barang Eufy yang')], (255, 255, 255)))
+E['head2'] = to_np(hook_line([('t', 'tak menyesal beli '), ('e', '✨')], (255, 132, 178)))
 E['bw'] = to_np(headline([[('t', 'Eufy Bottle Washer')]], 62))
 E['s1'] = to_np(headline([[('t', 'Eufy S1 Pro')]], 62))
 E['date1'] = to_np(headline([[('e', '📌'), ('t', ' 1 DISEMBER')]], 70))
@@ -175,7 +183,10 @@ def pop(t, tin, tout, dur_in=0.35, dur_out=0.22):
 # times below are RAW timestamps
 def draw_overlays(F, r):
     # headline hook
-    s, a = pop(r, 14.32, 17.2, 0.4); paste(F, E['head'], 540, 300 - 30 * (1 - a), s, a)
+    s, a = pop(r, 14.32, 17.2, 0.4); paste(F, E['head1'], 540, 255 - 30 * (1 - a), s, a, angle=10 * (1 - s))
+    wob = 2.5 * math.sin((r - 14.9) * 5) if r > 14.9 else 0
+    s, a = pop(r, 14.62, 17.2, 0.45); paste(F, E['head2'], 540, 340 - 30 * (1 - a), s * (1 + 0.012 * wob), a,
+                                            angle=-10 * (1 - s) + wob * 0.6)
     # product labels (during close-ups)
     s, a = pop(r, 17.85, 19.25); paste(F, E['bw'], 540, 330 + 40 * (1 - a), s, a)
     s, a = pop(r, 19.7, 21.0); paste(F, E['s1'], 540, 330 + 40 * (1 - a), s, a)
@@ -361,12 +372,85 @@ def process(src, r):
     # soft vignette
     out *= VIG
     np.clip(out, 0, 255, out)
+    if not (17.65 <= r < 21.1): beauty(out, r)
+    np.clip(out, 0, 255, out)
     wf = white_fade(r)
     if wf > 0: out = out * (1 - wf) + 255 * wf
     draw_overlays(out, r)
     return out
 
-vy, vx = np.mgrid[0:OH, 0:OW].astype(np.float32)
+# ---------------- face beauty filter ----------------
+import mediapipe as mp
+from mediapipe.tasks.python import vision, BaseOptions
+LMK = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+    base_options=BaseOptions(model_asset_path=D + '/face_landmarker.task'), num_faces=1,
+    min_face_detection_confidence=0.5))
+FACE_OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]
+LIPS_OUT = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185]
+LIPS_IN = [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191]
+EYE_L = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246]
+EYE_R = [263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]
+BROW_L = [70,63,105,66,107,55,65,52,53,46]; BROW_R = [300,293,334,296,336,285,295,282,283,276]
+_ema = {'p': None}
+
+def landmarks(out_u8):
+    cx, cy, S = 530, 760, 640  # face anchor stays near here in face shots
+    x0, y0 = cx - S // 2, cy - S // 2
+    crop = np.ascontiguousarray(out_u8[y0:y0 + S, x0:x0 + S])
+    res = LMK.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=crop))
+    if not res.face_landmarks: _ema['p'] = None; return None
+    p = np.array([[l.x * S + x0, l.y * S + y0] for l in res.face_landmarks[0]], np.float32)
+    if _ema['p'] is not None and np.abs(p - _ema['p']).mean() < 25: p = 0.45 * p + 0.55 * _ema['p']
+    _ema['p'] = p; return p
+
+def beauty(out, r):
+    """out float32 RGB 0..255 (modified in place)"""
+    p = landmarks(np.clip(out, 0, 255).astype(np.uint8))
+    if p is None: return
+    oval = p[FACE_OVAL]; x0, y0 = np.maximum(oval.min(0) - 60, 0).astype(int); x1, y1 = np.minimum(oval.max(0) + 60, [OW, OH]).astype(int)
+    if x1 - x0 < 40 or y1 - y0 < 40: return
+    roi = out[y0:y1, x0:x1]; off = np.array([x0, y0], np.float32)
+    h, w = roi.shape[:2]
+    def poly(idx, val=1.0, m=None):
+        m = np.zeros((h, w), np.float32) if m is None else m
+        cv2.fillPoly(m, [np.round(p[idx] - off).astype(np.int32)], val, lineType=cv2.LINE_AA); return m
+    face = poly(FACE_OVAL)
+    fs = max(4, int((x1 - x0) * 0.025))
+    face = cv2.GaussianBlur(cv2.erode(face, np.ones((fs, fs), np.uint8)), (0, 0), fs * 1.2)
+    feat = np.zeros((h, w), np.float32)
+    for idx in (EYE_L, EYE_R, LIPS_OUT, BROW_L, BROW_R): poly(idx, 1.0, feat)
+    feat = cv2.GaussianBlur(cv2.dilate(feat, np.ones((7, 7), np.uint8)), (0, 0), 3)
+    skin = face * (1 - feat)
+    u8 = np.clip(roi, 0, 255).astype(np.uint8)
+    # 1) smooth skin (keep a little texture)
+    sm = cv2.bilateralFilter(u8, 0, 28, max(3, fs * 0.8)).astype(np.float32)
+    k = (0.72 * skin)[..., None]
+    res = roi * (1 - k) + sm * k
+    # 2) glow: lift + warm + soft bloom on face
+    bloom = cv2.GaussianBlur(res, (0, 0), fs * 2.5)
+    gk = (face)[..., None]
+    lifted = res * np.array([1.07, 1.055, 1.04], np.float32) + 8
+    res = res * (1 - gk) + lifted * gk
+    res = 255 - (255 - res) * (1 - 0.22 * gk * (bloom / 255))  # screen bloom
+    # 3) lipstick (subtle rose)
+    lips = poly(LIPS_OUT); lips = np.clip(lips - poly(LIPS_IN), 0, 1)
+    lips = cv2.GaussianBlur(lips, (0, 0), 1.6)[..., None]
+    lum = (res * np.array([0.3, 0.55, 0.15], np.float32)).sum(-1, keepdims=True)
+    rose = np.clip(lum * np.array([1.32, 0.66, 0.78], np.float32) + np.array([8, -4, 0], np.float32), 0, 255)
+    res = res * (1 - 0.58 * lips) + rose * (0.58 * lips)
+    # 4) focus: crisp eyes
+    eyes = poly(EYE_L); poly(EYE_R, 1.0, eyes)
+    eyes = cv2.GaussianBlur(cv2.dilate(eyes, np.ones((9, 9), np.uint8)), (0, 0), 3)[..., None]
+    sharp = res + 0.6 * (res - cv2.GaussianBlur(res, (0, 0), 2))
+    res = res * (1 - eyes) + sharp * eyes
+    out[y0:y1, x0:x1] = res
+    # spotlight around face
+    c = oval.mean(0); rad = (x1 - x0) * 1.6
+    sp = np.exp(-(((SPX - c[0]) ** 2 + (SPY - c[1]) ** 2) / (rad * rad)))
+    out *= (0.975 + 0.06 * sp)[..., None]
+
+SPY, SPX = np.mgrid[0:OH, 0:OW].astype(np.float32)
+vy, vx = SPY, SPX
 VIG = (1 - 0.10 * np.clip((((vx - 540) / 620) ** 2 + ((vy - 900) / 1150) ** 2) - 0.25, 0, 1))[..., None]
 
 if __name__ == '__main__':
