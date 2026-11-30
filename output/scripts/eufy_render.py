@@ -433,15 +433,19 @@ def beauty(out, r):
     skin = face * (1 - feat)
     u8 = np.clip(roi, 0, 255).astype(np.uint8)
     # 1) smooth skin (keep a little texture)
-    sm = cv2.bilateralFilter(u8, 0, 28, max(3, fs * 0.8)).astype(np.float32)
-    k = (0.72 * skin)[..., None]
-    res = roi * (1 - k) + sm * k
+    sm = cv2.bilateralFilter(u8, 0, 22, max(3, fs * 0.6)).astype(np.float32)
+    detail = roi - cv2.GaussianBlur(roi, (0, 0), 1.2)      # keep fine skin texture
+    k = (0.50 * skin)[..., None]
+    res = roi * (1 - k) + (sm + 0.8 * detail) * k
     # 2) glow: lift + warm + soft bloom on face
     bloom = cv2.GaussianBlur(res, (0, 0), fs * 2.5)
     gk = (face)[..., None]
-    lifted = res * np.array([1.065, 1.035, 1.035], np.float32) + 8
+    lifted = res * np.array([1.04, 1.025, 1.03], np.float32) + 4
     res = res * (1 - gk) + lifted * gk
-    res = 255 - (255 - res) * (1 - 0.22 * gk * (bloom / 255))  # screen bloom
+    # clarity: restore face contrast + crisp detail (no haze)
+    mean = cv2.GaussianBlur(res, (0, 0), fs * 3)
+    res = res + 0.12 * gk * (res - mean)
+    res = res + 0.30 * gk * (res - cv2.GaussianBlur(res, (0, 0), 1.4))
     # 2b) soft rosy cheeks
     fw = (x1 - x0 - 120)
     blush = np.zeros((h, w), np.float32)
