@@ -145,7 +145,14 @@ E['live'] = to_np(pill([('t', 'LIVE @tnnursyazwani')], 30))
 E['survey'] = to_np(headline([[('t', 'Dah lama survey? '), ('e', '👀')]], 62))
 E['cal'] = to_np(calendar_card())
 E['bell'] = to_np(emoji_img('🔔', 84))
-E['disc'] = to_np(small_caption('*Harga & promo tertakluk semasa live', 26))
+def serif_disc(lines, sz=30):
+    f = ImageFont.truetype(D + '/fonts/Merriweather.ttf', sz); f.set_variation_by_axes([700, 100, 18])
+    ims = [text_line([('t', l)], f, (255, 255, 255), stroke=3, stroke_fill=(0, 0, 0)) for l in lines]
+    W = max(i.width for i in ims); H = sum(i.height - 8 for i in ims) + 8
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); y = 0
+    for i in ims: out.alpha_composite(i, ((W - i.width) // 2, y)); y += i.height - 8
+    return out
+E['disc'] = to_np(serif_disc(['Disclaimer: Harga', 'mungkin berbeza selepas', 'promosi tamat']))
 B1 = [[('e', '🎁'), ('t', '  Free gift')], [('e', '🎟️'), ('t', '  Voucher')], [('e', '⚡'), ('t', '  Flash sale')]]
 B2 = [[('e', '⚡'), ('t', '  Flash sale 15 minit')], [('e', '💸'), ('t', '  Harga murah')],
       [('e', '🎁'), ('t', '  Free gift')], [('e', '🎉'), ('t', '  Join giveaway')]]
@@ -236,7 +243,7 @@ def draw_overlays(F, r):
         paste(F, E['live'], 540, cy + 240, sl, al)
     # disclaimer
     s, a = pop(r, 21.15, 99, 0.3)
-    paste(F, E['disc'], 1040 - E['disc'].shape[1] / 2, 1640, 1.0, a * 0.9)
+    paste(F, E['disc'], 1050 - E['disc'].shape[1] / 2, 1640, 1.0, a)
 
 # ---------------- camera ----------------
 FACE = np.array([265., 394.])
@@ -283,10 +290,11 @@ def white_fade(r):
 # ---------------- grade + background ----------------
 def make_lut():
     x = np.arange(256) / 255.0
-    base = x ** 0.86
-    base = base + 0.06 * np.sin(np.pi * base) * (base - 0.35)  # gentle contrast
+    base = x ** 0.80
+    base = base + 0.05 * (1 - base) ** 2.5          # lift shadows
+    base = base + 0.04 * np.sin(np.pi * base) * (base - 0.45)  # soft contrast
     out = []
-    for g, lift in ((1.04, 0.012), (1.025, 0.008), (0.985, 0.0)):
+    for g, lift in ((1.02, 0.008), (1.03, 0.012), (1.05, 0.022)):
         out.append(np.clip((base * g + lift) * 255, 0, 255).astype(np.uint8))
     return out
 LUT = make_lut()
@@ -294,7 +302,7 @@ LUT = make_lut()
 def grade(img):  # img uint8 RGB
     o = np.stack([cv2.LUT(img[..., k], LUT[k]) for k in range(3)], -1)
     hsv = cv2.cvtColor(o, cv2.COLOR_RGB2HSV)
-    hsv[..., 1] = cv2.LUT(hsv[..., 1], np.clip(np.arange(256) * 1.08, 0, 255).astype(np.uint8))
+    hsv[..., 1] = cv2.LUT(hsv[..., 1], np.clip(np.arange(256) * 1.10, 0, 255).astype(np.uint8))
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
 
 # light pattern in 540x960 coords
@@ -324,10 +332,7 @@ WALL[:800, :120] = 1; WALL[:800, 525:] = 1
 WALL = cv2.GaussianBlur(WALL, (0, 0), 12)
 
 def light_map(r):
-    dx, dy = 5 * math.sin(r * 0.9), 3 * math.sin(r * 0.6 + 1)
-    M = np.float32([[1, 0, 80 + dx], [0, 1, 60 + dy]])
-    lf = cv2.warpAffine(leaf, M, (540, 960), flags=cv2.WARP_INVERSE_MAP | cv2.INTER_LINEAR)
-    return beam * (1 - 0.7 * lf), glow
+    return SOFT, glow
 
 def person_mask(small, plate):  # 270x480 uint8 RGB both
     d = np.abs(small.astype(np.int16) - plate.astype(np.int16)).max(-1)
@@ -344,7 +349,9 @@ def read_frame_at(t, scale=(SW, SH)):
     return np.frombuffer(p.stdout, np.uint8).reshape(scale[1], scale[0], 3)
 
 PLATE = cv2.resize(read_frame_at(52.8), (270, 480), interpolation=cv2.INTER_AREA)
-TINT = np.array([1.0, 0.86, 0.62], np.float32)
+TINT = np.array([1.0, 1.0, 1.0], np.float32)
+SOFT = (np.exp(-(((xx - 470) / 260) ** 2 + ((yy - 120) / 330) ** 2)) +
+        0.6 * np.exp(-(((xx - 40) / 200) ** 2 + ((yy - 200) / 300) ** 2))).astype(np.float32)
 
 def process(src, r):
     """src uint8 2160x3840 RGB -> output float32 1080x1920"""
@@ -367,9 +374,9 @@ def process(src, r):
                            borderMode=cv2.BORDER_REPLICATE)
     lay_o = cv2.resize(lay_o, (OW, OH), interpolation=cv2.INTER_LINEAR)
     b, g = lay_o[..., 0:1], lay_o[..., 1:2]
-    out *= (1 + 0.20 * b * TINT + 0.07 * g)
-    out = 255 - (255 - out) * (1 - 0.10 * b)  # airy glow
-    # soft vignette
+    out *= (1 + 0.10 * b * TINT + 0.06 * g)
+    out = 255 - (255 - out) * (1 - 0.18 * b - 0.08 * g)  # airy clean white
+    out += 0.45 * (out - cv2.GaussianBlur(out, (0, 0), 1.3))  # crisp
     out *= VIG
     np.clip(out, 0, 255, out)
     if not (17.65 <= r < 21.1): beauty(out, r)
@@ -430,9 +437,18 @@ def beauty(out, r):
     # 2) glow: lift + warm + soft bloom on face
     bloom = cv2.GaussianBlur(res, (0, 0), fs * 2.5)
     gk = (face)[..., None]
-    lifted = res * np.array([1.07, 1.055, 1.04], np.float32) + 8
+    lifted = res * np.array([1.065, 1.035, 1.035], np.float32) + 8
     res = res * (1 - gk) + lifted * gk
     res = 255 - (255 - res) * (1 - 0.22 * gk * (bloom / 255))  # screen bloom
+    # 2b) soft rosy cheeks
+    fw = (x1 - x0 - 120)
+    blush = np.zeros((h, w), np.float32)
+    for ci in (50, 280):
+        cc = np.round(p[ci] - off).astype(int)
+        cv2.circle(blush, tuple(cc), max(3, int(fw * 0.13)), 1.0, -1, lineType=cv2.LINE_AA)
+    blush = cv2.GaussianBlur(blush, (0, 0), max(2, fw * 0.08)) * skin
+    bk = (0.16 * blush)[..., None]
+    res = res * (1 - bk) + (res * np.array([1.0, 0.80, 0.82], np.float32) + np.array([12, 0, 4], np.float32)) * bk
     # 3) lipstick (subtle rose)
     pr = _ema['raw']
     def rpoly(idx):
@@ -447,7 +463,7 @@ def beauty(out, r):
     gate = np.clip((rg - skin_rg - 4) / 10, 0, 1)
     lips = cv2.GaussianBlur(lips * gate, (0, 0), 1.0)[..., None]
     lum = (res * np.array([0.3, 0.55, 0.15], np.float32)).sum(-1, keepdims=True)
-    rose = np.clip(lum * np.array([1.32, 0.66, 0.78], np.float32) + np.array([8, -4, 0], np.float32), 0, 255)
+    rose = np.clip(lum * np.array([1.36, 0.78, 0.66], np.float32) + np.array([10, 0, -4], np.float32), 0, 255)
     res = res * (1 - 0.55 * lips) + rose * (0.55 * lips)
     # 4) focus: crisp eyes
     eyes = poly(EYE_L); poly(EYE_R, 1.0, eyes)
