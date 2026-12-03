@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f4ece6}
+.t{font-family:Inter;font-weight:700;font-size:64px;fill:#3a2c28;letter-spacing:1px}
+.s{font-family:Inter;font-weight:700;font-size:34px;fill:#3a2c28;letter-spacing:4px}
+</style></head><body>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="52%" r="70%"><stop offset="0" stop-color="#fbf6f2"/><stop offset="1" stop-color="#e9d9cf"/></radialGradient>
+ <linearGradient id="motor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3e1"/></linearGradient>
+ <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe9f3" stop-opacity=".85"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#e7e2ee" stop-opacity=".7"/></linearGradient>
+ <linearGradient id="milk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2c6"/></linearGradient>
+ <linearGradient id="sil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ddd3ea"/><stop offset="1" stop-color="#efe9f6"/></linearGradient>
+ <clipPath id="cupclip"><path d="M300 900 L300 1420 Q300 1500 380 1500 L700 1500 Q800 1500 820 1400 L850 900Z"/></clipPath>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="30" stdDeviation="35" flood-color="#7a5a4a" flood-opacity=".22"/></filter>
+ <radialGradient id="glow"><stop offset="0" stop-color="#f6b8b0" stop-opacity=".55"/><stop offset="1" stop-color="#f6b8b0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1080" height="1920" fill="url(#bg)"/>
+<circle cx="560" cy="1030" r="560" fill="url(#glow)"/>
+<g id="pump" filter="url(#sh)">
+ <!-- transparent cup -->
+ <path d="M300 900 L300 1420 Q300 1500 380 1500 L700 1500 Q800 1500 820 1400 L850 900Z" fill="url(#cup)" stroke="#d8d0e0" stroke-width="4"/>
+ <g clip-path="url(#cupclip)">
+  <rect id="milkr" x="280" y="1400" width="600" height="200" fill="url(#milk)"/>
+  <path id="milks" d="" fill="#fffaf0"/>
+ </g>
+ <!-- flange tunnel (silicone) entering from left -->
+ <path d="M300 1020 L450 1050 L450 1180 L300 1210Z" fill="url(#sil)" opacity=".85"/>
+ <path d="M450 1050 L450 1180" stroke="#cbbfdc" stroke-width="4"/>
+ <!-- silicone rim on flat back side -->
+ <rect x="255" y="610" width="55" height="900" rx="27" fill="#e6def0" opacity=".9" stroke="#d4c9e2" stroke-width="3"/>
+ <!-- motor housing -->
+ <path d="M300 600 Q300 560 360 560 L640 560 Q860 580 860 800 L860 900 L300 900Z" fill="url(#motor)" stroke="#d3d7d5" stroke-width="4"/>
+ <rect x="380" y="760" width="120" height="50" rx="25" fill="#f2f4f3" stroke="#cfd4d2" stroke-width="3"/>
+ <circle cx="560" cy="785" r="10" fill="#9aa3a0"/>
+ <path d="M300 900 L860 900" stroke="#cfd4d2" stroke-width="5"/>
+ <!-- suction chamber -->
+ <path d="M450 900 L680 900 L680 1150 Q680 1215 615 1215 L515 1215 Q450 1215 450 1150Z" fill="#efe8f6" fill-opacity=".75" stroke="#c8bcdc" stroke-width="5"/>
+ <path id="membrane" d="" fill="#d9cdea" stroke="#a996c6" stroke-width="6"/>
+ <path id="valve" d="" fill="#ffffff" stroke="#a996c6" stroke-width="5"/>
+ <g id="drops"></g>
+ <g id="arrows"></g>
+</g>
+<text id="title" class="t" x="540" y="380" text-anchor="middle">Bionic Suction</text>
+<!-- rhythm line -->
+<g transform="translate(190 1650)"><path id="wave" d="" fill="none" stroke="#e7958b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle id="wdot" r="11" fill="#fff" stroke="#e7958b" stroke-width="5"/></g>
+<text class="s" x="540" y="1790" text-anchor="middle">ARLEY Z10</text>
+</svg>
+<script>
+const T=1.94, P=0.38; // pulse period (s)
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+// suction amount 0..1: quick pull, slower release (suckle-like)
+function suck(t){const p=(t%P)/P; return p<0.35? Math.sin(p/0.35*Math.PI/2) : Math.pow(Math.cos((p-0.35)/0.65*Math.PI/2),2);}
+window.render=function(t){
+ const s=suck(t);
+ // membrane: anchored at 420..740 under motor (y=900); bulges up into motor when sucking
+ const my=1010-95*s;
+ document.getElementById('membrane').setAttribute('d',`M455 905 L675 905 Q675 ${my-20} 565 ${my} Q455 ${my-20} 455 905Z`);
+ // valve: flap below tunnel exit, opens (rotates) when releasing (s low)
+ const open=(1-s)*34;
+ const vx=565, vy=1212;
+ document.getElementById('valve').setAttribute('d',`M${vx-40} ${vy} L${vx+40} ${vy} L${vx+12+open*0.6} ${vy+70} L${vx-12-open*0.6} ${vy+70}Z`);
+ // milk level rises
+ const lvl=1420-45*(t/T);
+ document.getElementById('milkr').setAttribute('y',lvl);
+ // drops: one per pulse, falling from valve
+ const drops=document.getElementById('drops'); drops.innerHTML='';
+ for(let k=0;k<6;k++){const t0=k*P+0.22*P; const dt=t-t0; if(dt<0||dt>0.45)continue;
+   const y=vy+100+ (lvl-vy-100)*Math.min(1,(dt/0.45)**2);
+   const r=17; const e=document.createElementNS('http://www.w3.org/2000/svg','path');
+   e.setAttribute('d',`M${vx} ${y-r*1.8} Q${vx+r} ${y-r*0.2} ${vx} ${y+r} Q${vx-r} ${y-r*0.2} ${vx} ${y-r*1.8}Z`);
+   e.setAttribute('fill','#fff6e6'); e.setAttribute('stroke','#e9d7b6'); e.setAttribute('stroke-width','3'); drops.appendChild(e);}
+ // airflow arrows into tunnel + upward to membrane while sucking
+ const ar=document.getElementById('arrows'); ar.innerHTML='';
+ const mk=(x,y,ang,op)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');
+   e.setAttribute('d','M-16 -13 L8 0 L-16 13');e.setAttribute('fill','none');e.setAttribute('stroke','#e07f74');e.setAttribute('stroke-width','8');
+   e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-linejoin','round');e.setAttribute('opacity',op);
+   e.setAttribute('transform',`translate(${x} ${y}) rotate(${ang})`);ar.appendChild(e);};
+ for(let i=0;i<3;i++){const ph=((t/P)*1+i/3)%1; mk(140+ph*290,1115,0,s*(1-ph)*0.95);}
+ mk(565,my+60,-90,s*0.9);mk(565,my+110,-90,s*0.6);
+ // whole pump subtle pulse + intro
+ const intro=0.9+0.1*ease(t/0.3);
+ document.getElementById('pump').setAttribute('transform',`translate(560 1030) scale(${intro*(1-0.008*s)}) translate(-560 -1030)`);
+ const ti=document.getElementById('title'); const pop=0.9+0.1*ease(t/0.15);
+ ti.setAttribute('opacity',Math.min(1,t/0.12)); ti.setAttribute('transform',`translate(540 380) scale(${pop}) translate(-540 -380)`);
+ // rhythm wave (700px wide), scrolling
+ let d='';for(let x=0;x<=700;x+=6){const tt=t-(700-x)/700*1.2; const v=tt<0?0:suck(tt); d+=(x?'L':'M')+x+' '+(-v*70);}
+ document.getElementById('wave').setAttribute('d',d);
+ const w=document.getElementById('wdot'); w.setAttribute('cx',700); w.setAttribute('cy',-s*70);
+}
+render(0);
+</script></body></html>
