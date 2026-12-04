@@ -98,6 +98,12 @@ def layer_at(plan, t):
 def fx_zoom(plan, t):
     """Small stylistic zooms: 'bounce' = bouncing-ball pulse at each peak; 'slow' = gentle push-in."""
     for z in plan.get("zoom_fx", []):
+        if z["type"] == "pulse":
+            (a, b), (c, d) = z["in"], z["out"]
+            if not (a <= t < d): continue
+            p = 1 if b <= t < c else ((t - a) / (b - a) if t < b else 1 - (t - c) / (d - c))
+            p = p * p * (3 - 2 * p)  # smooth in/out, no overshoot
+            return z["center"][0], z["center"][1], 1 + z["amount"] * p
         if not (z["start"] <= t < z["end"]): continue
         cx, cy = z["center"]
         if z["type"] == "bounce":
