@@ -4,11 +4,18 @@ import json, math, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F = lambda n, s: ImageFont.truetype(os.path.join(ROOT, "assets/fonts", n), s)
+from functools import lru_cache
+F = lru_cache(None)(lambda n, s: ImageFont.truetype(os.path.join(ROOT, "assets/fonts", n), s))
+@lru_cache(None)
+def load_img(path):
+    k = Image.open(os.path.join(ROOT, path)).convert("RGBA")
+    k = k.crop(k.getbbox()); r = 720 / k.height
+    return k.resize((int(k.width * r), 720), Image.LANCZOS)
 EMOJI = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
 W, H = 1080, 1920
 YELLOW, WHITE, BROWN, RED = (255, 214, 0), (255, 255, 255), (74, 44, 30), (230, 30, 50)
 
+@lru_cache(None)
 def emoji(ch, size):
     im = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((70, 70), ch, font=EMOJI, embedded_color=True, anchor="mm")
@@ -54,27 +61,25 @@ def caption_layer(c, t):
     y = 190
     for i, line in enumerate(c["lines"]):
         fill = YELLOW if i == 1 else WHITE
-        im = text_block(line, F("LuckiestGuy.ttf", 72 if i == 0 else 84), fill, stroke=9,
+        im = text_block(line, F("LuckiestGuy.ttf", 54 if i == 0 else 63), fill, stroke=7,
                         stroke_fill=RED if cta else BROWN)
         if im.width > W - 80:
             r = (W - 80) / im.width; im = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
         im = im.resize((max(1, int(im.width * pop)), max(1, int(im.height * pop))), Image.LANCZOS)
         out.alpha_composite(im, (int(W / 2 - im.width / 2), int(y)))
-        y += im.height - 22
+        y += im.height - 18
     stickers = []
     if "sticker" in c: stickers = [(c["sticker"], c["start"])]
     stickers += [tuple(s) for s in c.get("stickers_timed", [])]
-    pos = [(40, 480), (W - 220, 480), (60, 720)] if len(stickers) > 1 else [(W - 200, 170)]
+    pos = [(40, 480), (W - 220, 480), (60, 720)] if len(stickers) > 1 else [(W - 210, 175)]
     for (ch, st), (x, yy) in zip(stickers, pos):
         if t < st: continue
         s = min(1, (t - st) / 0.2)
-        e = emoji(ch, int(120 * (1 + 0.2 * math.sin(s * math.pi))) + 1).rotate(-10 + 20 * (stickers.index((ch, st)) % 2), expand=True)
+        e = emoji(ch, int(95 * (1 + 0.2 * math.sin(s * math.pi))) + 1).rotate(-10 + 20 * (stickers.index((ch, st)) % 2), expand=True)
         out.alpha_composite(e, (int(x), yy))
     img = c.get("image")
     if img and img["start"] <= t < img["end"]:
-        k = Image.open(os.path.join(ROOT, img["file"])).convert("RGBA")
-        k = k.crop(k.getbbox()); r = 720 / k.height
-        k = k.resize((int(k.width * r), 720), Image.LANCZOS)
+        k = load_img(img["file"])
         it = t - img["start"]; p = min(1, it / 0.35)
         p = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2  # overshoot slide-in
         x = int(W - k.width - 30 + (1 - p) * 600)

@@ -2,7 +2,7 @@
 
 Mockup sahaja, video belum render. Edit `edit/plan.json` untuk ubah.
 
-Perubahan v2: semua emoji/gambar dibuang kecuali troli 🛒; caption dikecilkan (~60%); hook dikecilkan sikit;
+Perubahan v2: semua emoji/gambar dibuang kecuali troli 🛒; caption dikecilkan (v3: 75% dari v2); hook dikecilkan sikit;
 zoom ke logo halal pada kotak (3.6–5.4s); gambar kebaya sebenar (AI) slide masuk masa "kebaya raya".
 
 | Masa | Caption | Extra |
