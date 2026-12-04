@@ -1,0 +1,18 @@
+{
+  "source": "02640a08d209418a855ab0bcdf195f9a.mov (Drive)",
+  "flip_horizontal": true,
+  "hook": {"start": 0.0, "end": 3.0, "lines": ["HALAL", "KE TIDAK?"], "style": "hook", "anim": "fly"},
+  "captions": [
+    {"start": 3.0,  "end": 5.6,  "lines": ["CONFIRM", "HALAL!"], "sticker": "✅", "note": "zoom-in ke logo halal pada kotak"},
+    {"start": 11.0, "end": 13.0, "lines": ["HALAL &", "SELAMAT"], "sticker": "🛡️"},
+    {"start": 14.4, "end": 16.8, "lines": ["KENYANG", "LEBIH LAMA"], "sticker": "😋"},
+    {"start": 17.5, "end": 21.6, "lines": ["CONVENIENT", "BENTUK POUCH"], "sticker": "👜"},
+    {"start": 21.9, "end": 23.4, "lines": ["CAMPUR", "AIR KOSONG"], "sticker": "💧"},
+    {"start": 23.4, "end": 26.8, "lines": ["CAMPUR SUSU", "LAGI LEMAK!"], "sticker": "🥛"},
+    {"start": 27.3, "end": 30.3, "lines": ["SHAKE &", "SIAP MINUM"], "sticker": "🥤"},
+    {"start": 30.9, "end": 34.5, "lines": ["TEKSTUR MACAM", "ICE CREAM"], "sticker": "🍦"},
+    {"start": 35.5, "end": 38.2, "lines": ["CHIA SEED", "CEREAL • OAT"], "stickers_timed": [["🌱", 35.6], ["🥣", 36.6], ["🌾", 37.3]]},
+    {"start": 41.1, "end": 47.0, "lines": ["WAJIB STAND BY", "UNTUK RAYA!"], "sticker": "👗"},
+    {"start": 47.6, "end": 49.8, "lines": ["TEKAN", "BEG KUNING"], "sticker": "🛒", "style": "cta"}
+  ]
+}
