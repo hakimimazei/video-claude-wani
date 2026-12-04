@@ -31,12 +31,12 @@ def text_block(text, font, fill, stroke=14, stroke_fill=BROWN, shadow=True):
 def hook_layer(t, dur=3.0):
     """HALAL / KE TIDAK? flying in from opposite sides with overshoot, then a wobble."""
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    a = text_block("HALAL", F("LuckiestGuy.ttf", 230), YELLOW, stroke=18)
-    b = text_block("KE TIDAK?", F("LuckiestGuy.ttf", 150), WHITE, stroke=16, stroke_fill=RED)
+    a = text_block("HALAL", F("LuckiestGuy.ttf", 190), YELLOW, stroke=15)
+    b = text_block("KE TIDAK?", F("LuckiestGuy.ttf", 120), WHITE, stroke=13, stroke_fill=RED)
     def ease_back(x):  # overshoot
         c1, c3 = 1.9, 2.9
         x = max(0, min(1, x)); return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
-    for im, y, start, side, ang in [(a, 230, 0.0, -1, -6), (b, 470, 0.25, 1, 4)]:
+    for im, y, start, side, ang in [(a, 200, 0.0, -1, -6), (b, 400, 0.25, 1, 4)]:
         p = ease_back((t - start) / 0.45)
         if t < start: continue
         wob = math.sin((t - start) * 9) * 3 if t > start + 0.45 else 0
@@ -44,10 +44,6 @@ def hook_layer(t, dur=3.0):
         rim = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS).rotate(ang + wob, expand=True, resample=Image.BICUBIC)
         x = W / 2 - rim.width / 2 + side * (1 - p) * 1100
         out.alpha_composite(rim, (int(x), int(y - rim.height / 2 + 60)))
-    if t > 0.7:  # question-mark emoji pops
-        s = min(1, (t - 0.7) / 0.2)
-        e = emoji("🤔", int(170 * s) + 1)
-        out.alpha_composite(e, (850, 40))
     return out
 
 def caption_layer(c, t):
@@ -58,26 +54,32 @@ def caption_layer(c, t):
     y = 190
     for i, line in enumerate(c["lines"]):
         fill = YELLOW if i == 1 else WHITE
-        im = text_block(line, F("LuckiestGuy.ttf", 120 if i == 0 else 135), fill, stroke=14,
+        im = text_block(line, F("LuckiestGuy.ttf", 72 if i == 0 else 84), fill, stroke=9,
                         stroke_fill=RED if cta else BROWN)
         if im.width > W - 80:
             r = (W - 80) / im.width; im = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
         im = im.resize((max(1, int(im.width * pop)), max(1, int(im.height * pop))), Image.LANCZOS)
         out.alpha_composite(im, (int(W / 2 - im.width / 2), int(y)))
-        y += im.height - 25
+        y += im.height - 22
     stickers = []
     if "sticker" in c: stickers = [(c["sticker"], c["start"])]
     stickers += [tuple(s) for s in c.get("stickers_timed", [])]
-    pos = [(40, 480), (W - 220, 480), (60, 720)] if len(stickers) > 1 else [(W - 230, 40)]
+    pos = [(40, 480), (W - 220, 480), (60, 720)] if len(stickers) > 1 else [(W - 200, 170)]
     for (ch, st), (x, yy) in zip(stickers, pos):
         if t < st: continue
         s = min(1, (t - st) / 0.2)
-        e = emoji(ch, int(170 * (1 + 0.2 * math.sin(s * math.pi))) + 1).rotate(-10 + 20 * (stickers.index((ch, st)) % 2), expand=True)
+        e = emoji(ch, int(120 * (1 + 0.2 * math.sin(s * math.pi))) + 1).rotate(-10 + 20 * (stickers.index((ch, st)) % 2), expand=True)
         out.alpha_composite(e, (int(x), yy))
-    if cta:
-        arrow = emoji("👇", 200)
-        bounce = int(abs(math.sin(lt * 6)) * 30)
-        out.alpha_composite(arrow, (90, 1500 + bounce))
+    img = c.get("image")
+    if img and img["start"] <= t < img["end"]:
+        k = Image.open(os.path.join(ROOT, img["file"])).convert("RGBA")
+        k = k.crop(k.getbbox()); r = 720 / k.height
+        k = k.resize((int(k.width * r), 720), Image.LANCZOS)
+        it = t - img["start"]; p = min(1, it / 0.35)
+        p = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2  # overshoot slide-in
+        x = int(W - k.width - 30 + (1 - p) * 600)
+        k = k.rotate(4 * math.sin(it * 2.5), expand=True, resample=Image.BICUBIC)
+        out.alpha_composite(k, (x, 560))
     return out
 
 def layer_at(plan, t):
@@ -87,3 +89,25 @@ def layer_at(plan, t):
         if c["start"] <= t < c["end"]:
             return caption_layer(c, t)
     return None
+
+def zoom_at(plan, t):
+    """(cx, cy, scale) for the halal-logo punch-in, or None. Smooth ramp in/out, centre tracks the logo."""
+    z = plan.get("halal_zoom")
+    if not z or not (z["start"] <= t < z["end"]): return None
+    tr = z["track"]
+    for (t0, x0, y0), (t1, x1, y1) in zip(tr, tr[1:]):
+        if t0 <= t <= t1:
+            f = (t - t0) / (t1 - t0); cx, cy = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f; break
+    else: cx, cy = tr[-1][1:]
+    r = min(1, (t - z["start"]) / z["ramp"], (z["end"] - t) / z["ramp"])
+    r = r * r * (3 - 2 * r)
+    s = 1 + (z["scale"] - 1) * r
+    # blend centre from frame centre toward logo so the punch-in feels natural
+    cx = W / 2 + (cx - W / 2) * r; cy = H / 2 + (cy - H / 2) * r
+    return cx, cy, s
+
+def apply_zoom(im, z):
+    cx, cy, s = z
+    w, h = W / s, H / s
+    x0 = max(0, min(W - w, cx - w / 2)); y0 = max(0, min(H - h, cy - h / 2))
+    return im.crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W, H), Image.LANCZOS)

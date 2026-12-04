@@ -2,7 +2,7 @@
 import json, os, subprocess, sys, io
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-from overlay import layer_at, W, H
+from overlay import layer_at, zoom_at, apply_zoom, W, H
 SRC, OUT = sys.argv[1], sys.argv[2]
 plan = json.load(open(os.path.join(os.path.dirname(__file__), "plan.json")))
 def frame(t):
@@ -10,11 +10,13 @@ def frame(t):
     b = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t}", "-i", SRC, "-frames:v", "1", "-vf", vf + "scale=1080:1920",
                         "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True).stdout
     im = Image.open(io.BytesIO(b)).convert("RGBA")
+    z = zoom_at(plan, t)
+    if z: im = apply_zoom(im, z)
     l = layer_at(plan, t)
     return Image.alpha_composite(im, l) if l else im
 os.makedirs(OUT, exist_ok=True)
-times = [2.4] + [round(min(c["end"] - 0.1, c["start"] + 0.9), 2) for c in plan["captions"]]
-times[9] = 37.6  # chia/cereal/oat: show all three stickers
+times = [2.4, 3.3, 4.2, 5.0] + [round(min(c["end"] - 0.1, c["start"] + 0.9), 2) for c in plan["captions"][1:]]
+times[-2] = 43.0  # kebaya fully in
 thumbs = []
 for i, t in enumerate(times):
     im = frame(t).convert("RGB"); im.save(f"{OUT}/still_{i:02d}_{t:05.2f}s.jpg", quality=85)
