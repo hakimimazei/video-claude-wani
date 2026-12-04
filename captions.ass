@@ -1,0 +1,58 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Montserrat ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,4,5,0,0,0,1
+Style: Prod,Playfair Display ExtraBold Italic,150,&H00EEF8FF,&H00EEF8FF,&H0018243B,&H96000000,0,0,0,0,100,100,0,0,1,7,5,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.32,0:00:03.75,Cap,,0,0,0,,{\an5\fs92\move(384,610,384,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}TAK
+Dialogue: 0,0:00:01.44,0:00:03.75,Cap,,0,0,0,,{\an5\fs92\move(621,610,621,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}SEMPAT
+Dialogue: 0,0:00:01.78,0:00:03.75,Cap,,0,0,0,,{\an5\fs92\move(375,710,375,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}NAK
+Dialogue: 0,0:00:01.96,0:00:03.75,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(628,710,628,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}MAKAN?
+Dialogue: 0,0:00:03.78,0:00:06.85,Prod,,0,0,0,,{\an5\fs150\move(540,610,540,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}BabyRun
+Dialogue: 0,0:00:04.38,0:00:06.85,Prod,,0,0,0,,{\an5\fs93\move(434,741,434,601,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}Protein
+Dialogue: 0,0:00:04.88,0:00:06.85,Prod,,0,0,0,,{\an5\fs93\move(668,741,668,601,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}Shake
+Dialogue: 0,0:00:07.16,0:00:10.15,Cap,,0,0,0,,{\an5\fs92\move(540,605,540,465,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}SANGAT
+Dialogue: 0,0:00:07.76,0:00:10.15,Cap,,0,0,0,,{\an5\fs101\1c&H004DD8FF&\move(540,710,540,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}CONVENIENT
+Dialogue: 0,0:00:10.40,0:00:13.60,Cap,,0,0,0,,{\an5\fs92\move(390,610,390,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}BAWA
+Dialogue: 0,0:00:10.74,0:00:13.60,Cap,,0,0,0,,{\an5\fs92\move(573,610,573,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}KE
+Dialogue: 0,0:00:10.80,0:00:13.60,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(723,610,723,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}OFIS
+Dialogue: 0,0:00:11.54,0:00:13.60,Cap,,0,0,0,,{\an5\fs92\move(391,710,391,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}&
+Dialogue: 0,0:00:11.94,0:00:13.60,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(575,710,575,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}TRAVEL
+Dialogue: 0,0:00:16.45,0:00:18.10,Cap,,0,0,0,,{\an5\fs92\move(372,610,372,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}BOLEH
+Dialogue: 0,0:00:16.72,0:00:18.10,Cap,,0,0,0,,{\an5\fs92\move(674,610,674,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}CAMPUR
+Dialogue: 0,0:00:17.42,0:00:18.10,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(375,710,375,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}AIR
+Dialogue: 0,0:00:17.62,0:00:18.10,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(612,710,612,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}KOSONG
+Dialogue: 0,0:00:18.96,0:00:21.15,Cap,,0,0,0,,{\an5\fs92\move(408,610,408,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}LAGI
+Dialogue: 0,0:00:19.20,0:00:21.15,Cap,,0,0,0,,{\an5\fs92\move(634,610,634,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}SEDAP
+Dialogue: 0,0:00:19.72,0:00:21.15,Cap,,0,0,0,,{\an5\fs92\move(434,710,434,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}DENGAN
+Dialogue: 0,0:00:20.14,0:00:21.15,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(706,710,706,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}SUSU
+Dialogue: 0,0:00:23.48,0:00:25.70,Cap,,0,0,0,,{\an5\fs92\move(540,610,540,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}TEXTURE
+Dialogue: 0,0:00:23.86,0:00:25.70,Cap,,0,0,0,,{\an5\fs92\move(378,710,378,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}MACAM
+Dialogue: 0,0:00:24.28,0:00:25.70,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(690,710,690,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}AISKRIM
+Dialogue: 0,0:00:27.54,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\1c&H004DD8FF&\move(214,610,214,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}OAT
+Dialogue: 0,0:00:27.84,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\move(302,610,302,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}•
+Dialogue: 0,0:00:27.94,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\1c&H004DD8FF&\move(403,610,403,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}CHIA
+Dialogue: 0,0:00:28.34,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\1c&H004DD8FF&\move(568,610,568,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}SEED
+Dialogue: 0,0:00:28.64,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\move(672,610,672,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}•
+Dialogue: 0,0:00:28.76,0:00:31.70,Cap,,0,0,0,,{\an5\fs74\1c&H004DD8FF&\move(813,610,813,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}CEREAL
+Dialogue: 0,0:00:30.38,0:00:31.70,Cap,,0,0,0,,{\an5\fs92\move(308,700,308,560,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}KENYANG
+Dialogue: 0,0:00:30.66,0:00:31.70,Cap,,0,0,0,,{\an5\fs92\move(610,700,610,560,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}LEBIH
+Dialogue: 0,0:00:31.04,0:00:31.70,Cap,,0,0,0,,{\an5\fs92\move(842,700,842,560,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}LAMA
+Dialogue: 0,0:00:32.60,0:00:35.00,Cap,,0,0,0,,{\an5\fs92\move(447,610,447,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}CUMA
+Dialogue: 0,0:00:33.12,0:00:35.00,Cap,,0,0,0,,{\an5\fs138\1c&H004DD8FF&\move(659,610,659,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}159
+Dialogue: 0,0:00:33.49,0:00:35.00,Cap,,0,0,0,,{\an5\fs92\move(540,735,540,595,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}KALORI
+Dialogue: 0,0:00:36.18,0:00:37.55,Cap,,0,0,0,,{\an5\fs92\move(320,660,320,520,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}PUAS
+Dialogue: 0,0:00:36.54,0:00:37.55,Cap,,0,0,0,,{\an5\fs92\move(462,660,462,520,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}&
+Dialogue: 0,0:00:36.90,0:00:37.55,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(683,660,683,520,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}KENYANG
+Dialogue: 0,0:00:45.26,0:00:47.95,Cap,,0,0,0,,{\an5\fs92\move(350,610,350,470,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}WAJIB
+Dialogue: 0,0:00:45.58,0:00:47.95,Cap,,0,0,0,,{\an5\fs92\1c&H004DD8FF&\move(671,610,671,470,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}STAND BY
+Dialogue: 0,0:00:46.26,0:00:47.95,Cap,,0,0,0,,{\an5\fs92\move(384,710,384,570,0,300)\frz14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}DI
+Dialogue: 0,0:00:46.50,0:00:47.95,Cap,,0,0,0,,{\an5\fs92\move(589,710,589,570,0,300)\frz-14\fscx150\fscy150\blur3\t(0,210,\frz0\fscx92\fscy92\blur0)\t(210,300,\fscx100\fscy100)\fad(140,160)}RUMAH!
