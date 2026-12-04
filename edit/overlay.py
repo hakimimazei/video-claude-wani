@@ -95,7 +95,30 @@ def layer_at(plan, t):
             return caption_layer(c, t)
     return None
 
+def fx_zoom(plan, t):
+    """Small stylistic zooms: 'bounce' = bouncing-ball pulse at each peak; 'slow' = gentle push-in."""
+    for z in plan.get("zoom_fx", []):
+        if not (z["start"] <= t < z["end"]): continue
+        cx, cy = z["center"]
+        if z["type"] == "bounce":
+            s = 0.0
+            for tp in z["peaks"]:
+                dt = t - tp
+                if -0.08 <= dt < 0: s = max(s, (dt + 0.08) / 0.08)
+                elif dt >= 0: s = max(s, math.exp(-3.2 * dt) * abs(math.cos(dt * 7.5)))
+            # ease out to 1.0 at window end so there is no jump
+            s *= min(1, (z["end"] - t) / 0.25)
+            return cx, cy, 1 + z["amount"] * s
+        if z["type"] == "slow":
+            d = z["end"] - z["start"] - z["out"]
+            p = min(1, (t - z["start"]) / d); p = p * p * (3 - 2 * p)
+            if t > z["start"] + d: p = 1 - (t - z["start"] - d) / z["out"]; p = p * p * (3 - 2 * p)
+            return cx, cy, 1 + z["amount"] * p
+    return None
+
 def zoom_at(plan, t):
+    f = fx_zoom(plan, t)
+    if f: return f
     """(cx, cy, scale) for the halal-logo punch-in, or None. Smooth ramp in/out, centre tracks the logo."""
     z = plan.get("halal_zoom")
     if not z or not (z["start"] <= t < z["end"]): return None
