@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from overlay import layer_at, zoom_at, apply_zoom, W, H
 SRC, OUT = sys.argv[1], sys.argv[2]
 plan = json.load(open(os.path.join(os.path.dirname(__file__), "plan.json")))
+if "--no-flip" in sys.argv: plan["flip_horizontal"] = False
 FPS = 30
 vf = ("hflip," if plan["flip_horizontal"] else "") + f"scale={W}:{H},fps={FPS}"
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", SRC, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)

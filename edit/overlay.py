@@ -104,6 +104,7 @@ def zoom_at(plan, t):
         if t0 <= t <= t1:
             f = (t - t0) / (t1 - t0); cx, cy = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f; break
     else: cx, cy = tr[-1][1:]
+    if not plan.get("flip_horizontal", False): cx = W - cx  # track was measured on the flipped frame
     r = min(1, (t - z["start"]) / z["ramp"], (z["end"] - t) / z["ramp"])
     r = r * r * (3 - 2 * r)
     s = 1 + (z["scale"] - 1) * r
