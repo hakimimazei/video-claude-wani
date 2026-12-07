@@ -36,12 +36,13 @@ CAPTIONS = [  # (start, end, text) main-point captions in the standard font
 TITLE = (0.25, 4.10, "YOOTREE Y5")
 XMAS = (8.15, 10.35, "Christmas Edition")
 BOOM = (15.20, 17.15, 15.98)            # start, end, moment of the "boom" ("de bom")
-COVER_SHOWS = [(21.50, 24.80), (47.60, 50.20)]   # each time "nursing cover" is said
+COVER_SHOWS = [(21.50, 23.50), (47.60, 49.60)]   # each time "nursing cover" is said
 CHECKLIST_END = 44.70
-CHECK_ROWS = [  # row of pieces; each piece = (appear_time, text, has_tick)
-    [(25.58, "Hardcase bag", True), (25.95, " — premium", False)],
-    [(29.26, "FTM", True), (36.36, " — suction gentle", False)],
-    [(39.04, "Slim", False), (41.38, " · Silent", False), (42.16, " · Bateri tahan lama", False)],
+CHECK_ROWS = [  # (row_start, row_end, pieces); each piece = (appear_time, text, has_tick)
+    (25.58, 29.10, [(25.58, "Hardcase bag", True), (25.58, " — premium", False)]),
+    (29.26, 31.76, [(29.26, "FTM", True)]),                       # ~2.5s only
+    (36.36, 38.95, [(36.36, "Suction gentle", True)]),
+    (39.04, CHECKLIST_END, [(39.04, "Slim", False), (41.38, " · Silent", False), (42.16, " · Bateri tahan lama", False)]),
 ]
 
 # ---------------------------------------------------------------- helpers ---
@@ -56,7 +57,7 @@ def ease_out(x):
 def fade(t, a, b, d=0.18):
     return min(ease_out((t - a) / d), ease_out((b - t) / d))
 
-def text_layer(txt, fnt, fill, stroke=0, stroke_fill=(0, 0, 0), shadow=None, pad=40):
+def text_layer(txt, fnt, fill, stroke=0, stroke_fill=(0, 0, 0), shadow=None, pad=40, blur=4):
     l, t_, r, b = fnt.getbbox(txt, stroke_width=stroke)
     w, h = r - l + pad * 2, b - t_ + pad * 2
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -65,7 +66,7 @@ def text_layer(txt, fnt, fill, stroke=0, stroke_fill=(0, 0, 0), shadow=None, pad
         sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(sh).text((pad - l + shadow[0], pad - t_ + shadow[1]), txt, font=fnt,
                                 fill=shadow[2], stroke_width=stroke, stroke_fill=shadow[2])
-        im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(4)))
+        im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(blur)) if blur else sh)
         d = ImageDraw.Draw(im)
     d.text((pad - l, pad - t_), txt, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
     return im
@@ -103,26 +104,23 @@ def draw_title(cv, t):
     a, b, txt = TITLE
     if not a <= t <= b:
         return
-    im = cached("title", lambda: text_layer(txt, F_TITLE(118), PINK, 8, "white",
-                                            shadow=(0, 10, (120, 0, 50, 170))))
-    drop = ease_out_back((t - a) / 0.5, 2.2)
+    im = cached("title", lambda: text_layer(txt, F_TITLE(118), (255, 70, 140), 9, "white",
+                                            shadow=(0, 8, (150, 20, 80, 255)), blur=0))
+    drop = ease_out_back((t - a) / 0.5, 2.2)          # IN: drop from top with bounce
     y = -150 + (330 + 150) * drop
-    paste_center(cv, im, W / 2, y, alpha=fade(t, a, b, 0.12))
-    # small underline tag
+    k = (t - (b - 0.35)) / 0.35                         # OUT: pop up a bit, then shrink away
+    if k > 0:
+        k = min(k, 1)
+        sc = 1 + 0.15 * math.sin(k * math.pi) - k
+        paste_center(cv, im, W / 2, y - 60 * k, scale=max(sc, 0.0), rot=-8 * k)
+    else:
+        paste_center(cv, im, W / 2, y)
 
 def draw_xmas(cv, t):
     a, b, txt = XMAS
     if not a <= t <= b:
         return
     al = fade(t, a, b)
-    # falling snow / sparkles around the text
-    rnd = random.Random(7)
-    for i in range(38):
-        x0, sp, ph, r = rnd.uniform(60, W - 60), rnd.uniform(160, 320), rnd.uniform(0, 2), rnd.uniform(4, 11)
-        y = 150 + ((t - a) * sp + ph * 200) % 600
-        x = x0 + 18 * math.sin((t - a) * 2 + ph * 3)
-        c = (255, 255, 255, int(230 * al)) if i % 3 else (*GOLD, int(230 * al))
-        ImageDraw.Draw(cv).ellipse((x - r, y - r, x + r, y + r), fill=c)
     im = cached("xmas", lambda: text_layer(txt, F_XMAS(118), RED, 8, "white",
                                            shadow=(6, 10, (*GREEN, 255))))
     wob = 2.5 * math.sin((t - a) * 5)
@@ -227,7 +225,7 @@ def draw_cover(cv, t):
             k = t - a
             rot = 5 * math.sin(k * 2 * math.pi * 0.55)          # gentle sway
             bob = 12 * math.sin(k * 2 * math.pi * 0.8)           # float up/down
-            paste_center(cv, card, 770, 540 + bob, scale=0.95 * pop(t, a, 0.4), rot=rot, alpha=fade(t, a, b, 0.25))
+            paste_center(cv, card, 790, 520 + bob, scale=0.75 * pop(t, a, 0.4), rot=rot, alpha=fade(t, a, b, 0.25))
 
 def tick_icon(sz):
     im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
@@ -241,9 +239,7 @@ def draw_checklist(cv, t):
     fnt = F_CAP(46)
     tick = cached("tick", lambda: tick_icon(50))
     cy = 1480
-    for ri, row in enumerate(CHECK_ROWS):
-        a = row[0][0]
-        b = CHECK_ROWS[ri + 1][0][0] - 0.05 if ri + 1 < len(CHECK_ROWS) else CHECKLIST_END
+    for a, b, row in CHECK_ROWS:
         if not a <= t <= b:
             continue
         al = fade(t, a, b, 0.15)
