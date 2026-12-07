@@ -32,7 +32,6 @@ GOLD = (255, 205, 60)
 # ---------------------------------------------------------------- timeline ---
 # Timings come from word-level transcription of the voice-over (seconds).
 CAPTIONS = [  # (start, end, text) main-point captions in the standard font
-    (5.30, 7.80, "Packaging SUMPAH LAWA!"),
 ]
 TITLE = (0.25, 4.10, "YOOTREE Y5")
 XMAS = (8.15, 10.35, "Christmas Edition")
@@ -96,7 +95,7 @@ def cached(key, fn):
 def draw_caption(cv, t):
     for a, b, txt in CAPTIONS:
         if a <= t <= b:
-            im = cached(("cap", txt), lambda: text_layer(txt, F_CAP(72), "white", 9, (20, 20, 20),
+            im = cached(("cap", txt), lambda: text_layer(txt, F_CAP(58), "white", 9, (20, 20, 20),
                                                         shadow=(0, 6, (0, 0, 0, 160))))
             paste_center(cv, im, W / 2, 1500, scale=pop(t, a), alpha=fade(t, a, b))
 
@@ -104,14 +103,12 @@ def draw_title(cv, t):
     a, b, txt = TITLE
     if not a <= t <= b:
         return
-    im = cached("title", lambda: text_layer(txt, F_TITLE(150), PINK, 10, "white",
+    im = cached("title", lambda: text_layer(txt, F_TITLE(118), PINK, 8, "white",
                                             shadow=(0, 10, (120, 0, 50, 170))))
     drop = ease_out_back((t - a) / 0.5, 2.2)
     y = -150 + (330 + 150) * drop
     paste_center(cv, im, W / 2, y, alpha=fade(t, a, b, 0.12))
     # small underline tag
-    tag = cached("title_tag", lambda: text_layer("Breast Pump Review", F_CAP(42), "white", 6, PINK))
-    paste_center(cv, tag, W / 2, y + 120, scale=pop(t, a + 0.35), alpha=fade(t, a + 0.35, b))
 
 def draw_xmas(cv, t):
     a, b, txt = XMAS
@@ -126,7 +123,7 @@ def draw_xmas(cv, t):
         x = x0 + 18 * math.sin((t - a) * 2 + ph * 3)
         c = (255, 255, 255, int(230 * al)) if i % 3 else (*GOLD, int(230 * al))
         ImageDraw.Draw(cv).ellipse((x - r, y - r, x + r, y + r), fill=c)
-    im = cached("xmas", lambda: text_layer(txt, F_XMAS(150), RED, 10, "white",
+    im = cached("xmas", lambda: text_layer(txt, F_XMAS(118), RED, 8, "white",
                                            shadow=(6, 10, (*GREEN, 255))))
     wob = 2.5 * math.sin((t - a) * 5)
     paste_center(cv, im, W / 2, 420, scale=pop(t, a, 0.35), rot=wob, alpha=al)
@@ -152,7 +149,7 @@ def draw_boom(cv, t):
     al = fade(t, a, b, 0.12)
     cy = 400
     # "TERTARIK!" lead-in
-    im = cached("tertarik", lambda: text_layer("TERTARIK!", F_BOOM(110), "white", 8, (30, 30, 30)))
+    im = cached("tertarik", lambda: text_layer("TERTARIK!", F_BOOM(90), "white", 7, (30, 30, 30)))
     if t < tb:
         paste_center(cv, im, W / 2, cy, scale=pop(t, a, 0.2), rot=-4, alpha=al)
         return
@@ -176,12 +173,12 @@ def draw_boom(cv, t):
         col = [GOLD, (255, 120, 40), RED, (255, 255, 255)][i % 4]
         d.ellipse((x - r, y - r, x + r, y + r), fill=(*col, int(255 * al)))
     # explosion bursts (two layers)
-    b1 = cached("burst1", lambda: starburst(330, 210, 16, (255, 120, 30, 255), "white", 10))
-    b2 = cached("burst2", lambda: starburst(250, 160, 14, (*GOLD, 255)))
+    b1 = cached("burst1", lambda: starburst(270, 170, 16, (255, 120, 30, 255), "white", 10))
+    b2 = cached("burst2", lambda: starburst(205, 130, 14, (*GOLD, 255)))
     s = ease_out_back(k / 0.3, 2.5)
     paste_center(cv, b1, W / 2, cy, scale=s, rot=k * 25, alpha=al)
     paste_center(cv, b2, W / 2, cy, scale=s, rot=-k * 35, alpha=al)
-    boom = cached("boom", lambda: text_layer("DABOOM!", F_BOOM(190), "white", 12, RED,
+    boom = cached("boom", lambda: text_layer("DABOOM!", F_BOOM(150), "white", 10, RED,
                                              shadow=(0, 12, (90, 0, 0, 220))))
     paste_center(cv, boom, W / 2, cy, scale=ease_out_back(k / 0.25, 3) * (1 + 0.03 * math.sin(k * 30)),
                  rot=-6, alpha=al)
@@ -240,39 +237,33 @@ def tick_icon(sz):
     return im
 
 def draw_checklist(cv, t):
-    first = CHECK_ROWS[0][0][0]
-    if not first <= t <= CHECKLIST_END:
-        return
-    al = fade(t, first, CHECKLIST_END, 0.25)
-    fnt = F_CAP(50)
-    tick = cached("tick", lambda: tick_icon(56))
-    y0, rh = 1340, 112
+    """One row on screen at a time; each row is replaced by the next. Plain text, no background."""
+    fnt = F_CAP(46)
+    tick = cached("tick", lambda: tick_icon(50))
+    cy = 1480
     for ri, row in enumerate(CHECK_ROWS):
-        if t < row[0][0]:
+        a = row[0][0]
+        b = CHECK_ROWS[ri + 1][0][0] - 0.05 if ri + 1 < len(CHECK_ROWS) else CHECKLIST_END
+        if not a <= t <= b:
             continue
-        # measure visible pieces
-        pieces = [p for p in row if t >= p[0]]
-        x_pad = 30
-        width = x_pad * 2 + sum(fnt.getlength(p[1]) + (70 if p[2] else 0) for p in pieces)
-        slide = ease_out((t - row[0][0]) / 0.3)
-        x = 60 - (1 - slide) * (width + 80)
-        y = y0 + ri * rh
-        pill = Image.new("RGBA", (int(width), 92), (0, 0, 0, 0))
-        ImageDraw.Draw(pill).rounded_rectangle((0, 0, pill.width - 1, 91), 46, fill=(*PINK, 225))
-        d = ImageDraw.Draw(pill)
-        cx = x_pad
-        for at, txt, has_tick in pieces:
-            pa = ease_out((t - at) / 0.2)
-            col = (255, 255, 255, int(255 * pa))
-            d.text((cx, 46), txt, font=fnt, fill=col, anchor="lm", stroke_width=2, stroke_fill=(160, 30, 80, int(255 * pa)))
+        al = fade(t, a, b, 0.15)
+        width = sum(fnt.getlength(p[1]) + (64 if p[2] else 0) for p in row)  # full width -> stays centred
+        lay = Image.new("RGBA", (int(width) + 40, 110), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        cx = 20
+        for at, txt, has_tick in row:
+            if t >= at:
+                pa = ease_out((t - at) / 0.2)
+                d.text((cx, 55), txt, font=fnt, fill=(255, 255, 255, int(255 * pa)), anchor="lm",
+                       stroke_width=7, stroke_fill=(20, 20, 20, int(255 * pa)))
             cx += fnt.getlength(txt)
             if has_tick:
-                s = ease_out_back((t - at - 0.15) / 0.25, 3)
-                if s > 0.05:
-                    ti = tick.resize((max(1, int(56 * s)),) * 2, Image.LANCZOS)
-                    pill.alpha_composite(ti, (int(cx + 14 + 28 - ti.width / 2), int(46 - ti.height / 2)))
-                cx += 70
-        paste_center(cv, pill, x + pill.width / 2, y + 46, alpha=al)
+                s_ = ease_out_back((t - at - 0.15) / 0.25, 3)
+                if t >= at and s_ > 0.05:
+                    ti = tick.resize((max(1, int(50 * s_)),) * 2, Image.LANCZOS)
+                    lay.alpha_composite(ti, (int(cx + 12 + 25 - ti.width / 2), int(55 - ti.height / 2)))
+                cx += 64
+        paste_center(cv, lay, W / 2, cy, scale=pop(t, a, 0.3), alpha=al)
 
 def overlay(t):
     cv = Image.new("RGBA", (W, H), (0, 0, 0, 0))
