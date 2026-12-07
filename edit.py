@@ -247,7 +247,8 @@ def draw_checklist(cv, t):
         if not a <= t <= b:
             continue
         al = fade(t, a, b, 0.15)
-        width = sum(fnt.getlength(p[1]) + (64 if p[2] else 0) for p in row)  # full width -> stays centred
+        row = [p for p in row if t >= p[0]]  # only visible pieces -> always centred
+        width = sum(fnt.getlength(p[1]) + (64 if p[2] else 0) for p in row)
         lay = Image.new("RGBA", (int(width) + 40, 110), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
         cx = 20
