@@ -15,22 +15,21 @@ EMOJI_FONT = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 # ---------------------------------------------------------------- timeline
 # (src_in, src_out, speed, note)  - source seconds of IMG_0824.MOV
 SEGMENTS = [
-    (0.5,   4.5,   1.0,  "Kotak depan (tajuk)"),
+    (0.3,   2.55,  1.0,  "Kotak depan - tolak masuk sahaja (tajuk)"),
     (14.3,  16.5,  1.0,  "Extended warranty card"),
     (22.2,  25.9,  1.25, "Nipple measure tool"),
     (27.6,  30.8,  1.25, "User manual"),
     (33.0,  36.3,  1.5,  "USB cable"),
-    (11.4,  13.2,  1.0,  "Extra valve"),
     (45.5,  47.5,  1.0,  "Pam dalam kotak"),
-    (63.5,  70.5,  1.4,  "Angkat pam - hero"),
+    (64.5,  70.5,  1.4,  "Angkat pam - hero (dah dipegang)"),
     # display: jump cuts + speed
     (74.0,  78.2,  1.5,  "Display 1"),
     (81.0,  85.2,  1.5,  "Display 2"),
     (88.5,  92.7,  1.5,  "Display 3"),
-    # washable parts: jump cuts + speed
-    (101.5, 105.7, 1.6,  "Bukak parts 1"),
-    (123.0, 127.2, 1.6,  "Parts 2"),
-    (132.5, 136.7, 1.6,  "Parts 3"),
+    # washable parts: mula bila buka diaphragm, sentiasa pegang
+    (101.9, 105.0, 1.4,  "Buka diaphragm"),
+    (123.6, 127.2, 1.6,  "Parts 2"),
+    (133.0, 136.7, 1.6,  "Parts 3"),
     # pouch
     (166.5, 170.4, 1.5,  "Keluar pouch"),
     (186.0, 189.9, 1.5,  "Masuk pam dalam pouch"),
@@ -63,16 +62,16 @@ CAPTIONS = [
     ("Warranty card",          seg_t(1, "t0") + .1, seg_t(1, "t1") - .1, ""),
     ("Nipp measurement",       seg_t(2, "t0") + .1, seg_t(2, "t1") - .1, ""),
     ("User manual",            seg_t(3, "t0") + .1, seg_t(3, "t1") - .1, ""),
-    ("USB cable & extra valve", seg_t(4, "t0") + .1, seg_t(5, "t1") - .1, ""),
-    ("Paruu P16 Pro",          seg_t(7, "t0") + .2, seg_t(7, "t1") - .1, "✨✨"),
-    ("4 modes 12 levels",      seg_t(8, "t0") + .1, seg_t(8, "t1") - .05, ""),
-    ("Hospital grade suction", seg_t(9, "t0") + .05, seg_t(9, "t1") - .05, ""),
-    ("Soft-strong suction",    seg_t(10, "t0") + .05, seg_t(10, "t1") - .1, ""),
-    ("4 washable parts",       seg_t(11, "t0") + .1, seg_t(13, "t1") - .1, ""),
-    ("Pouch bag",              seg_t(14, "t0") + .1, seg_t(16, "t1") - .1, "😍"),
+    ("USB cable & extra valve", seg_t(4, "t0") + .1, seg_t(4, "t1") - .1, ""),
+    ("Paruu P16 Pro",          seg_t(6, "t0") + .1, seg_t(6, "t1") - .1, "✨✨"),
+    ("4 modes 12 levels",      seg_t(7, "t0") + .1, seg_t(7, "t1") - .05, ""),
+    ("Hospital grade suction", seg_t(8, "t0") + .05, seg_t(8, "t1") - .05, ""),
+    ("Soft-strong suction",    seg_t(9, "t0") + .05, seg_t(9, "t1") - .1, ""),
+    ("4 washable parts",       seg_t(10, "t0") + .05, seg_t(12, "t1") - .1, ""),
+    ("Pouch bag",              seg_t(13, "t0") + .1, seg_t(15, "t1") - .1, "😍"),
 ]
-TITLE = (0.25, seg_t(0, "t1") - 0.15)            # "Unboxing Paruu P16 Pro"
-OUTRO = (seg_t(17, "t0") + .3, TOTAL - .15)        # "Berbaloi sangat, checkout now"
+TITLE = (0.1, seg_t(0, "t1") - 0.15)            # "Unboxing Paruu P16 Pro"
+OUTRO = (seg_t(16, "t0") + .3, TOTAL - .15)        # "Berbaloi sangat, checkout now"
 
 CAP_Y = 480           # caption: bahagian atas (~1/4 dari atas)
 TEAL = "&H00D6A81B&"  # ASS BGR of #1BA8D6 (warna brand Paruu)
@@ -96,7 +95,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: TitleScript,Pacifico,112,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,0,0,0,0,100,100,0,-4,1,5,4,5,40,40,0,1
 Style: TitleMain,Fredoka,150,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,1,0,0,0,100,100,2,-4,1,7,5,5,40,40,0,1
-Style: Cap,Fredoka,76,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
+Style: Cap,Fredoka,62,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
 Style: Outro1,Pacifico,104,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,0,0,0,0,100,100,0,0,1,5,4,5,40,40,0,1
 Style: Outro2,Fredoka,120,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,1,0,0,0,100,100,3,0,1,7,5,5,40,40,0,1
 
@@ -135,7 +134,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------- emoji
-def emoji_png(text, path, px=78):
+def emoji_png(text, path, px=64):
     f = ImageFont.truetype(EMOJI_FONT, 109)
     tmp = Image.new("RGBA", (109 * len(text) + 40, 160), (0, 0, 0, 0))
     ImageDraw.Draw(tmp).text((10, 10), text, font=f, embedded_color=True)

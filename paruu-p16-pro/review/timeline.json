@@ -1,209 +1,201 @@
 {
- "total": 54.295,
+ "total": 48.932,
  "segments": [
   {
-   "src_in": 0.5,
-   "src_out": 4.5,
+   "src_in": 0.3,
+   "src_out": 2.55,
    "speed": 1.0,
-   "note": "Kotak depan (tajuk)",
+   "note": "Kotak depan - tolak masuk sahaja (tajuk)",
    "t0": 0.0,
-   "t1": 4.0
+   "t1": 2.25
   },
   {
    "src_in": 14.3,
    "src_out": 16.5,
    "speed": 1.0,
    "note": "Extended warranty card",
-   "t0": 4.0,
-   "t1": 6.2
+   "t0": 2.25,
+   "t1": 4.45
   },
   {
    "src_in": 22.2,
    "src_out": 25.9,
    "speed": 1.25,
    "note": "Nipple measure tool",
-   "t0": 6.2,
-   "t1": 9.16
+   "t0": 4.45,
+   "t1": 7.41
   },
   {
    "src_in": 27.6,
    "src_out": 30.8,
    "speed": 1.25,
    "note": "User manual",
-   "t0": 9.16,
-   "t1": 11.72
+   "t0": 7.41,
+   "t1": 9.97
   },
   {
    "src_in": 33.0,
    "src_out": 36.3,
    "speed": 1.5,
    "note": "USB cable",
-   "t0": 11.72,
-   "t1": 13.92
-  },
-  {
-   "src_in": 11.4,
-   "src_out": 13.2,
-   "speed": 1.0,
-   "note": "Extra valve",
-   "t0": 13.92,
-   "t1": 15.72
+   "t0": 9.97,
+   "t1": 12.17
   },
   {
    "src_in": 45.5,
    "src_out": 47.5,
    "speed": 1.0,
    "note": "Pam dalam kotak",
-   "t0": 15.72,
-   "t1": 17.72
+   "t0": 12.17,
+   "t1": 14.17
   },
   {
-   "src_in": 63.5,
+   "src_in": 64.5,
    "src_out": 70.5,
    "speed": 1.4,
-   "note": "Angkat pam - hero",
-   "t0": 17.72,
-   "t1": 22.72
+   "note": "Angkat pam - hero (dah dipegang)",
+   "t0": 14.17,
+   "t1": 18.456
   },
   {
    "src_in": 74.0,
    "src_out": 78.2,
    "speed": 1.5,
    "note": "Display 1",
-   "t0": 22.72,
-   "t1": 25.52
+   "t0": 18.456,
+   "t1": 21.256
   },
   {
    "src_in": 81.0,
    "src_out": 85.2,
    "speed": 1.5,
    "note": "Display 2",
-   "t0": 25.52,
-   "t1": 28.32
+   "t0": 21.256,
+   "t1": 24.056
   },
   {
    "src_in": 88.5,
    "src_out": 92.7,
    "speed": 1.5,
    "note": "Display 3",
-   "t0": 28.32,
-   "t1": 31.12
+   "t0": 24.056,
+   "t1": 26.856
   },
   {
-   "src_in": 101.5,
-   "src_out": 105.7,
-   "speed": 1.6,
-   "note": "Bukak parts 1",
-   "t0": 31.12,
-   "t1": 33.745
+   "src_in": 101.9,
+   "src_out": 105.0,
+   "speed": 1.4,
+   "note": "Buka diaphragm",
+   "t0": 26.856,
+   "t1": 29.07
   },
   {
-   "src_in": 123.0,
+   "src_in": 123.6,
    "src_out": 127.2,
    "speed": 1.6,
    "note": "Parts 2",
-   "t0": 33.745,
-   "t1": 36.37
+   "t0": 29.07,
+   "t1": 31.32
   },
   {
-   "src_in": 132.5,
+   "src_in": 133.0,
    "src_out": 136.7,
    "speed": 1.6,
    "note": "Parts 3",
-   "t0": 36.37,
-   "t1": 38.995
+   "t0": 31.32,
+   "t1": 33.632
   },
   {
    "src_in": 166.5,
    "src_out": 170.4,
    "speed": 1.5,
    "note": "Keluar pouch",
-   "t0": 38.995,
-   "t1": 41.595
+   "t0": 33.632,
+   "t1": 36.232
   },
   {
    "src_in": 186.0,
    "src_out": 189.9,
    "speed": 1.5,
    "note": "Masuk pam dalam pouch",
-   "t0": 41.595,
-   "t1": 44.195
+   "t0": 36.232,
+   "t1": 38.832
   },
   {
    "src_in": 208.5,
    "src_out": 212.4,
    "speed": 1.5,
    "note": "Ikat pouch",
-   "t0": 44.195,
-   "t1": 46.795
+   "t0": 38.832,
+   "t1": 41.432
   },
   {
    "src_in": 233.0,
    "src_out": 240.5,
    "speed": 1.0,
    "note": "Hero shot akhir",
-   "t0": 46.795,
-   "t1": 54.295
+   "t0": 41.432,
+   "t1": 48.932
   }
  ],
  "captions": [
   {
    "text": "Warranty card",
-   "start": 4.1,
-   "end": 6.1
+   "start": 2.35,
+   "end": 4.35
   },
   {
    "text": "Nipp measurement",
-   "start": 6.3,
-   "end": 9.06
+   "start": 4.55,
+   "end": 7.31
   },
   {
    "text": "User manual",
-   "start": 9.26,
-   "end": 11.62
+   "start": 7.51,
+   "end": 9.87
   },
   {
    "text": "USB cable & extra valve",
-   "start": 11.82,
-   "end": 15.62
+   "start": 10.07,
+   "end": 12.07
   },
   {
    "text": "Paruu P16 Pro ✨✨",
-   "start": 17.92,
-   "end": 22.62
+   "start": 14.27,
+   "end": 18.36
   },
   {
    "text": "4 modes 12 levels",
-   "start": 22.82,
-   "end": 25.47
+   "start": 18.56,
+   "end": 21.21
   },
   {
    "text": "Hospital grade suction",
-   "start": 25.57,
-   "end": 28.27
+   "start": 21.31,
+   "end": 24.01
   },
   {
    "text": "Soft-strong suction",
-   "start": 28.37,
-   "end": 31.02
+   "start": 24.11,
+   "end": 26.76
   },
   {
    "text": "4 washable parts",
-   "start": 31.22,
-   "end": 38.89
+   "start": 26.91,
+   "end": 33.53
   },
   {
    "text": "Pouch bag 😍",
-   "start": 39.09,
-   "end": 46.7
+   "start": 33.73,
+   "end": 41.33
   }
  ],
  "title": [
-  0.25,
-  3.85
+  0.1,
+  2.1
  ],
  "outro": [
-  47.095,
-  54.145
+  41.732,
+  48.782000000000004
  ]
 }
