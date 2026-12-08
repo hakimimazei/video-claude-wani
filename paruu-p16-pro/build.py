@@ -74,7 +74,7 @@ CAPTIONS = [
 TITLE = (0.25, seg_t(0, "t1") - 0.15)            # "Unboxing Paruu P16 Pro"
 OUTRO = (seg_t(17, "t0") + .3, TOTAL - .15)        # "Berbaloi sangat, checkout now"
 
-CAP_Y = 1480          # caption baseline area (lower third, above UI of TikTok/IG)
+CAP_Y = 480           # caption: bahagian atas (~1/4 dari atas)
 TEAL = "&H00D6A81B&"  # ASS BGR of #1BA8D6 (warna brand Paruu)
 
 
@@ -96,7 +96,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: TitleScript,Pacifico,112,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,0,0,0,0,100,100,0,-4,1,5,4,5,40,40,0,1
 Style: TitleMain,Fredoka,150,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,1,0,0,0,100,100,2,-4,1,7,5,5,40,40,0,1
-Style: Cap,Fredoka,94,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
+Style: Cap,Fredoka,76,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
 Style: Outro1,Pacifico,104,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,0,0,0,0,100,100,0,0,1,5,4,5,40,40,0,1
 Style: Outro2,Fredoka,120,&H00FFFFFF,&H00FFFFFF,{TEAL},&H64000000,1,0,0,0,100,100,3,0,1,7,5,5,40,40,0,1
 
@@ -135,7 +135,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------- emoji
-def emoji_png(text, path, px=96):
+def emoji_png(text, path, px=78):
     f = ImageFont.truetype(EMOJI_FONT, 109)
     tmp = Image.new("RGBA", (109 * len(text) + 40, 160), (0, 0, 0, 0))
     ImageDraw.Draw(tmp).text((10, 10), text, font=f, embedded_color=True)
@@ -233,14 +233,23 @@ def render(src, out, workdir=None):
     ass = os.path.join(workdir, "captions.ass")
     build_ass(ass)
     emos = emoji_overlays(ass, workdir)
-    parts = []
-    for i, s in enumerate(TL):
-        vf = (f"trim={s['src_in']}:{s['src_out']},setpts=(PTS-STARTPTS)/{s['speed']},"
-              f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1")
-        parts.append(f"[0:v]{vf}[v{i}]")
-    chain = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(TL))) + \
-        f"concat=n={len(TL)}:v=1:a=0[base];[base]subtitles={ass}[t0]"
-    inputs = ["-i", src]
+    # 1) potong setiap klip satu-satu (jimat memori), 2) sambung
+    lst = os.path.join(workdir, "list.txt")
+    with open(lst, "w") as fl:
+        for i, s in enumerate(TL):
+            seg = os.path.join(workdir, f"seg{i:02d}.mp4")
+            vf = (f"setpts=(PTS-STARTPTS)/{s['speed']},"
+                  f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['src_in']}", "-t",
+                            f"{s['src_out'] - s['src_in']}", "-i", src, "-an", "-vf", vf,
+                            "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-threads", "4",
+                            "-pix_fmt", "yuv420p", seg], check=True)
+            fl.write(f"file '{seg}'\n")
+    base = os.path.join(workdir, "base.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-c", "copy", base], check=True)
+    chain = f"[0:v]subtitles={ass}[t0]"
+    inputs = ["-i", base]
     last = "t0"
     for k, (png, x, y, a, b) in enumerate(emos):
         inputs += ["-loop", "1", "-t", f"{TOTAL}", "-i", png]

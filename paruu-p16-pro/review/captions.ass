@@ -9,7 +9,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: TitleScript,Pacifico,112,&H00FFFFFF,&H00FFFFFF,&H00D6A81B&,&H64000000,0,0,0,0,100,100,0,-4,1,5,4,5,40,40,0,1
 Style: TitleMain,Fredoka,150,&H00FFFFFF,&H00FFFFFF,&H00D6A81B&,&H64000000,1,0,0,0,100,100,2,-4,1,7,5,5,40,40,0,1
-Style: Cap,Fredoka,94,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
+Style: Cap,Fredoka,76,&H00FFFFFF,&H00FFFFFF,&H00303030,&H78000000,1,0,0,0,100,100,1,0,1,5,3,5,40,40,0,1
 Style: Outro1,Pacifico,104,&H00FFFFFF,&H00FFFFFF,&H00D6A81B&,&H64000000,0,0,0,0,100,100,0,0,1,5,4,5,40,40,0,1
 Style: Outro2,Fredoka,120,&H00FFFFFF,&H00FFFFFF,&H00D6A81B&,&H64000000,1,0,0,0,100,100,3,0,1,7,5,5,40,40,0,1
 
@@ -17,15 +17,15 @@ Style: Outro2,Fredoka,120,&H00FFFFFF,&H00FFFFFF,&H00D6A81B&,&H64000000,1,0,0,0,1
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 1,0:00:00.25,0:00:03.85,TitleScript,,0,0,0,,{\an5\pos(540,700)\frz0\fscx0\fscy0\alpha&HFF&\t(0,260,\fscx115\fscy115\alpha&H00&)\t(260,420,\fscx100\fscy100)\t(3300,3600,\fscx130\fscy130\alpha&HFF&)}Unboxing
 Dialogue: 1,0:00:00.25,0:00:03.85,TitleMain,,0,0,0,,{\an5\pos(540,830)\frz0\fscx0\fscy0\alpha&HFF&\t(180,440,\fscx115\fscy115\alpha&H00&)\t(440,600,\fscx100\fscy100)\t(3300,3600,\fscx130\fscy130\alpha&HFF&)}Paruu P16 Pro
-Dialogue: 0,0:00:04.10,0:00:06.10,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(1780,2000,\fscx95\fscy95)}Warranty card
-Dialogue: 0,0:00:06.30,0:00:09.06,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2540,2760,\fscx95\fscy95)}Nipp measurement
-Dialogue: 0,0:00:09.26,0:00:11.62,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2140,2360,\fscx95\fscy95)}User manual
-Dialogue: 0,0:00:11.82,0:00:15.62,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(3580,3800,\fscx95\fscy95)}USB cable & extra valve
-Dialogue: 0,0:00:17.92,0:00:22.62,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(4479,4699,\fscx95\fscy95)}Paruu P16 Pro
-Dialogue: 0,0:00:22.82,0:00:25.47,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2429,2649,\fscx95\fscy95)}4 modes 12 levels
-Dialogue: 0,0:00:25.57,0:00:28.27,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2479,2699,\fscx95\fscy95)}Hospital grade suction
-Dialogue: 0,0:00:28.37,0:00:31.02,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2429,2649,\fscx95\fscy95)}Soft-strong suction
-Dialogue: 0,0:00:31.22,0:00:38.89,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(7454,7674,\fscx95\fscy95)}4 washable parts
-Dialogue: 0,0:00:39.09,0:00:46.70,Cap,,0,0,0,,{\an5\move(540,1550,540,1480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(7380,7600,\fscx95\fscy95)}Pouch bag
+Dialogue: 0,0:00:04.10,0:00:06.10,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(1780,2000,\fscx95\fscy95)}Warranty card
+Dialogue: 0,0:00:06.30,0:00:09.06,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2540,2760,\fscx95\fscy95)}Nipp measurement
+Dialogue: 0,0:00:09.26,0:00:11.62,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2140,2360,\fscx95\fscy95)}User manual
+Dialogue: 0,0:00:11.82,0:00:15.62,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(3580,3800,\fscx95\fscy95)}USB cable & extra valve
+Dialogue: 0,0:00:17.92,0:00:22.62,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(4479,4699,\fscx95\fscy95)}Paruu P16 Pro
+Dialogue: 0,0:00:22.82,0:00:25.47,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2429,2649,\fscx95\fscy95)}4 modes 12 levels
+Dialogue: 0,0:00:25.57,0:00:28.27,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2479,2699,\fscx95\fscy95)}Hospital grade suction
+Dialogue: 0,0:00:28.37,0:00:31.02,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(2429,2649,\fscx95\fscy95)}Soft-strong suction
+Dialogue: 0,0:00:31.22,0:00:38.89,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(7454,7674,\fscx95\fscy95)}4 washable parts
+Dialogue: 0,0:00:39.09,0:00:46.70,Cap,,0,0,0,,{\an5\move(540,550,540,480,0,280)\fad(220,220)\fscx90\fscy90\t(0,280,\fscx100\fscy100)\t(7380,7600,\fscx95\fscy95)}Pouch bag
 Dialogue: 1,0:00:47.09,0:00:54.15,Outro1,,0,0,0,,{\an5\pos(540,400)\frz0\fscx0\fscy0\alpha&HFF&\t(0,260,\fscx115\fscy115\alpha&H00&)\t(260,420,\fscx100\fscy100)\t(6750,7050,\fscx130\fscy130\alpha&HFF&)}Berbaloi sangat,
 Dialogue: 1,0:00:47.09,0:00:54.15,Outro2,,0,0,0,,{\an5\pos(540,530)\frz0\fscx0\fscy0\alpha&HFF&\t(350,610,\fscx115\fscy115\alpha&H00&)\t(610,770,\fscx100\fscy100)\t(6750,7050,\fscx130\fscy130\alpha&HFF&)}CHECKOUT NOW
