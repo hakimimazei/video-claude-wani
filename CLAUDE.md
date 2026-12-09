@@ -24,6 +24,6 @@ Balas dalam Bahasa Melayu santai. Ikut skill `videozainur` untuk asas, dan perat
 1. Download raw dari Drive: `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`.
 2. Semak: ffprobe + contact sheet bertanda masa.
 3. Transkrip: `pip install faster-whisper` (user dah izinkan), `tools/transcribe.py` (large-v3-turbo, bahasa `ms`, word timestamps).
-4. Render: `tools/render_template.py` (edit senarai pop-up / subtitle ikut peraturan di atas). Output 1080x1920, 30fps, H.264 CRF 22 + AAC, bawah 30MB.
+4. Render: `MODE=popup` (pop-up sahaja) atau `MODE=subtitle` (subtitle bawah sahaja) `OUT=nama.mp4 WORK=<folder> python3 tools/render_template.py`. Edit senarai pop-up dalam skrip. Output 1080x1920, 30fps, H.264 CRF 22 + AAC, bawah 30MB.
 5. Kalau user kata "jangan render, nak review dulu" → hantar mockup still sahaja.
 6. Semak frame setiap pop-up/subtitle sebelum hantar.

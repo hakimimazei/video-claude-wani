@@ -90,10 +90,13 @@ for i,ch in enumerate(chunks):
 # ---------- render ----------
 items=[]
 for k,(im,y,a,b) in enumerate(P): n=f"p{k}"; im.save(O+n+".png"); items.append((n,(1080-im.width)//2,y-10,a,b,True))
-for k,(im,a,b,txt) in enumerate(S_ITEMS): n=f"s{k}"; im.save(O+n+".png"); items.append((n,(1080-im.width)//2,1400,a,b,False))
+MODE=os.environ.get("MODE","popup")  # "popup" = pop-up sahaja, "subtitle" = subtitle bawah sahaja (JANGAN dua-dua)
+if MODE=="popup": items=items
+else: items=[]
+if MODE=="subtitle":
+    for k,(im,a,b,txt) in enumerate(S_ITEMS): n=f"s{k}"; im.save(O+n+".png"); items.append((n,(1080-im.width)//2,1400,a,b,False))
 with open(S+"v2_list.txt","w") as f:
-    for im,y,a,b in P: pass
-    for k,(im,a,b,txt) in enumerate(S_ITEMS): f.write(f"{a:5.1f}-{b:5.1f}  {txt}\n")
+        for k,(im,a,b,txt) in enumerate(S_ITEMS): f.write(f"{a:5.1f}-{b:5.1f}  {txt}\n")
 args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"raw/raw.mov"]; fc=[]; prev="0:v"
 for i,(n,x,y,a,b,pop) in enumerate(items,1):
     d=b-a; fi=0.25 if pop else 0.08; fo=min(0.2,d/3) if pop else 0.05
@@ -102,5 +105,5 @@ for i,(n,x,y,a,b,pop) in enumerate(items,1):
     ye=f"'{y}+28*max(0\\,1-(t-{a:.3f})/0.25)'" if pop else f"'{y}+10*max(0\\,1-(t-{a:.3f})/0.1)'"
     fc.append(f"[{prev}][o{i}]overlay=x={x}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{i}]"); prev=f"v{i}"
 open(S+"fc.txt","w").write(";".join(fc))
-args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","160k","-movflags","+faststart",S+"Paruu_P16_Pro_v2.mp4"]
+args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","160k","-movflags","+faststart",S+os.environ.get("OUT","output.mp4")]
 subprocess.run(args,check=True)
