@@ -69,9 +69,16 @@ def cta(img,y=HY):
     shadow_text(img,(x,y),a,f,anchor='lt');shadow_text(img,(x+wa,y),b,f,fill=YEL,anchor='lt')
     img.alpha_composite(emoji('🛒',70),(int(x+wa+wb+12),y-2))
 l=layer();cta(l);add(l,30.90,DUR+1)
+def fcap(img,num,txt,y=HY):
+    f=F(64);d=ImageDraw.Draw(img);a=f'{num}  ';wa=d.textlength(a,font=f);wb=d.textlength(txt,font=f);x=540-(wa+wb)/2
+    shadow_text(img,(x,y),a,f,fill=YEL,anchor='lt');shadow_text(img,(x+wa,y),txt,f,anchor='lt')
+l=layer();shadow_text(l,(540,HY),'4 in 1 function',F(64),fill=YEL);add(l,14.60,18.10)
+FT=[('1','Panaskan EBM',18.22,22.0),('2','Thaw frozen EBM',22.04,25.1),('3','Panaskan makanan baby',25.18,27.78),('4','Sterilize botol & pam',27.84,30.70)]
+for n,tx,a,b in FT:
+    l=layer();fcap(l,n,tx);add(l,a,b)
 # glass card (gaya A): blur dinamik + lapisan teks
 FN=['Panaskan EBM','Thaw frozen EBM','Panaskan makanan baby','Sterilize botol & pam'];ACT=[18.22,22.04,25.18,27.84]
-CW=720;CX=(1080-CW)//2;CY=HY;LH=74;CH=96+LH*4+20;C_IN,C_OUT=14.60,30.70
+CW=720;CX=(1080-CW)//2;CY=HY;LH=74;CH=96+LH*4+20;C_IN,C_OUT=999.0,999.0  # kad dibuang: fungsi keluar satu-satu sebagai teks
 m=Image.new('L',(CW*SC,CH*SC),0);ImageDraw.Draw(m).rounded_rectangle((0,0,CW*SC-1,CH*SC-1),30*SC,fill=255);CMASK=np.array(m,np.float32)[...,None]/255
 sh=layer();ImageDraw.Draw(sh).rounded_rectangle((CX,CY+10,CX+CW,CY+CH+10),30,fill=(0,0,0,70));SHADOW=np.array(up(sh.filter(ImageFilter.GaussianBlur(12))))
 fr=layer();d=ImageDraw.Draw(fr);d.rounded_rectangle((CX,CY,CX+CW-1,CY+CH-1),30,outline=(255,255,255,90),width=2)
