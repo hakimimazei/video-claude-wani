@@ -28,7 +28,6 @@ def title_img():
     d = ImageDraw.Draw(base); x = 40
     for (t, c), tw in zip(parts, ws): d.text((x, H / 2), t, font=f, fill=c, anchor="lm", stroke_width=12, stroke_fill="white"); x += tw + sp
     # sticker kecil sengit
-    s = emoji("✨", 70); base.alpha_composite(s, (W - 80, 6)); s2 = emoji("✨", 46); base.alpha_composite(s2, (10, H - 62))
     return base
 TITLE = title_img()
 def ease_back(p):  # pop overshoot
@@ -57,7 +56,7 @@ DISC = disclaimer(); DISC_XY = (1080 - DISC.width - 28, 1920 - DISC.height - 40)
 SUB_FROM = T_START  # "Start caption dengan Genki Pants"
 FIX = {"bocok": "bocor", "wani": "Wani", "bed": "beg", "bag": "beg"}
 KEY = re.compile(r"RM\d+|Genki|diapers|murah|bocor|36|pieces|L|S|M|lembut|stretchable|eczema|sensitif|kering|jimat|empat|pack|kuning|selesa", re.I)
-EMOJI = {"RM20": "💸", "akal": "😱", "lembut": "☁️", "stretchable": "🙌", "sensitif": "👶", "kering": "✨", "jimat": "💰", "36": "📦"}
+EMOJI = {}  # user taknak emoji
 words = []
 for s in json.load(open(S + "transcript.json")):
     for w in s["words"]:
@@ -111,7 +110,7 @@ if sys.argv[1:] == ["mockup"]:
     TS = [float(x) for x in os.environ.get("TS", "6.6 6.75 7.2 9.0 11.9 16.5 19.8 31.7 44.0 50.6 57.5").split()]
     os.makedirs(S + "mock", exist_ok=True)
     for t in TS:
-        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t}", "-i", S + "raw/raw.mov", "-frames:v", "1", S + "mock/raw.png"], check=True)
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t}", "-i", S + "raw/raw.mov", "-vf", "hflip", "-frames:v", "1", S + "mock/raw.png"], check=True)
         compose(Image.open(S + "mock/raw.png"), t).save(S + f"mock/m_{t:05.2f}.jpg", quality=90)
     sys.exit()
 
@@ -123,7 +122,7 @@ for k in range(n):
 DISC.save(O + "disc.png")
 args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", S + "raw/raw.mov",
         "-framerate", str(fps), "-i", O + "title/%04d.png", "-loop", "1", "-framerate", str(fps), "-t", f"{DUR}", "-i", O + "disc.png"]
-fc = [f"[1:v]setpts=PTS+{T_START:.3f}/TB[tt]", f"[0:v][tt]overlay=x=0:y={TITLE_CY-250}:eof_action=pass[v0]", f"[v0][2:v]overlay=x={DISC_XY[0]}:y={DISC_XY[1]}:shortest=1[w0]"]
+fc = ["[0:v]hflip[fl]", f"[1:v]setpts=PTS+{T_START:.3f}/TB[tt]", f"[fl][tt]overlay=x=0:y={TITLE_CY-250}:eof_action=pass[v0]", f"[v0][2:v]overlay=x={DISC_XY[0]}:y={DISC_XY[1]}:shortest=1[w0]"]
 prev = "w0"
 for i, (im, a, b, _) in enumerate(SUBS, 3):
     nm = O + f"s{i}.png"; im.save(nm); d = b - a
@@ -131,6 +130,6 @@ for i, (im, a, b, _) in enumerate(SUBS, 3):
     fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.08:alpha=1,fade=t=out:st={d-0.05:.2f}:d=0.05:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
     fc.append(f"[{prev}][o{i}]overlay=x={(1080-im.width)//2}:y='{SUB_Y}+10*max(0\\,1-(t-{a:.3f})/0.1)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{i}]"); prev = f"v{i}"
 open(S + "fc.txt", "w").write(";".join(fc))
-args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "0:a", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30",
+args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "0:a", "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "22"), "-pix_fmt", "yuv420p", "-r", "30",
          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "Genki_Pants.mp4"]
 subprocess.run(args, check=True)
