@@ -90,15 +90,18 @@ if mode=="mock":
             if a<=t<b: im.alpha_composite(Image.open(O+n+".png"),(x,y))
         im.convert("RGB").save(S+f"mock/m_{t:05.2f}.jpg",quality=88)
 else:
-    args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"raw/raw.mov"]; fc=[]
-    cat="".join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS[a{i}];" for i,(a,b) in enumerate(SEG))
-    cat+="".join(f"[v{i}][a{i}]" for i in range(len(SEG)))+f"concat=n={len(SEG)}:v=1:a=1[base][aout]"
-    fc.append(cat); prev="base"
+    parts=[]
+    for i,(a,b) in enumerate(SEG):
+        p=S+f"seg{i}.mkv"; parts.append(p)
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-i",S+"raw/raw.mov","-t",f"{b-a:.3f}","-vf","fps=30","-c:v","libx264","-preset","fast","-crf","14","-pix_fmt","yuv420p","-threads","2","-c:a","pcm_s16le","-ar","48000",p],check=True)
+    open(S+"cat.txt","w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",S+"cat.txt","-c","copy",S+"base.mkv"],check=True)
+    args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"base.mkv"]; fc=[]; prev="0:v"
     for i,(n,x,y,a,b) in enumerate(items,1):
         d=b-a; fo=min(0.2,d/3)
         args+=["-loop","1","-framerate","30","-t",f"{d:.2f}","-i",O+n+".png"]
         fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
         fc.append(f"[{prev}][o{i}]overlay=x={x}:y='{y}+28*max(0\\,1-(t-{a:.3f})/0.25)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[x{i}]"); prev=f"x{i}"
     open(S+"fc.txt","w").write(";".join(fc))
-    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","[aout]","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","160k","-movflags","+faststart",S+"Malish_Clean_Pro_unboxing.mp4"]
+    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30","-threads","2","-c:a","aac","-b:a","160k","-movflags","+faststart",S+"Malish_Clean_Pro_unboxing.mp4"]
     subprocess.run(args,check=True)
