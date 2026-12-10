@@ -30,13 +30,24 @@ def title(txt,sz=76,em=None):
     return im
 
 # ---------- potongan (masa raw) ----------
-SEG=[(61.80,73.55),   # hook: lambung washer + "sangat-sangat ringan ... ringan je"
-     (8.20,20.62),    # intro take 2: Malish Clean Pro, 4 in 1, basuh, sterilised, kering, storage
-     (87.60,98.20),   # display: rapid / normal mode, steam, drying, storage on-off
-     (106.35,110.95), # nampak kecil tapi banyak ruang
+SEG=[(62.00,63.85),   # hook: "sangat-sangat ringan"
+     (67.60,68.60),   # lambung 1
+     (69.25,70.00),   # lambung 2
+     (70.55,71.20),   # lambung 3
+     (71.95,72.85),   # "ringan je"
+     (8.20,13.65),    # intro take 2: hello ... Malish Clean Pro
+     (15.40,20.62),   # 4 in 1, basuh, sterilised, kering, storage, jom kita tengok
+     (23.10,24.20),   # bukak kotak: angkat flap
+     (27.60,28.30),   # nampak dalam kotak
+     (42.20,43.00),   # buang plastik
+     (47.60,49.20),   # "Tadam!"
+     (54.30,55.50),   # angkat keluar
+     (87.60,92.12),   # display, rapid
+     (93.00,98.20),   # mode, normal mode, steam, drying, storage, on-off
+     (106.35,109.05), # nampak kecil tapi banyak ruang
      (133.30,136.55), # cleaning tablet 60 pieces
-     (137.95,143.15), # water tank 2.5 liter
-     (166.25,167.90)] # stay tuned
+     (139.10,143.15), # water tank 2.5 liter
+     (156.30,164.00)] # stay tuned ... berapa lama basuh, sterilize & keringkan
 OFF=[];acc=0
 for a,b in SEG: OFF.append(acc); acc+=b-a
 DUR=acc
@@ -51,29 +62,34 @@ def segend(raw):
 # ---------- pop-ups (masa raw ikut word timestamps) ----------
 P=[]
 def add(img,y,a,b=None): P.append((img,y,T(a),segend(a) if b is None else T(b)))
-add(title("Sangat-sangat ringan!",74,"🪶"),170,61.96,71.95)
-add(title("Ringan je!",80,"🪶"),170,71.98)
-add(title("Malish Clean Pro",80),150,11.40,15.40)
-add(title("4 in 1",84),150,15.48)
-Y=[275,370,465,560]
-add(pill("Basuh","✅"),Y[0],16.26)
-add(pill("Sterilised","✅"),Y[1],16.82)
-add(pill("Kering","✅"),Y[2],17.50)
-add(pill("Storage","✅"),Y[3],18.02)
-add(pill("Rapid mode","⚡"),200,91.38,95.40)
-add(pill("Normal mode","✅"),295,94.22,95.40)
-add(pill("Steam","✅"),200,96.08)
-add(pill("Drying","✅"),295,96.54)
-add(pill("Storage on-off","✅"),390,97.12)
-add(pill("Nampak kecil","🤏"),200,106.40)
-add(pill("Tapi banyak ruang","✅"),295,107.34)
-add(pill("Cleaning tablet 60 pcs","🧼"),200,133.94)
-add(pill("Water tank 2.5 liter","💧"),200,141.62)
-add(title("Stay tuned!",80,"👀"),170,166.30)
-
+def addl(img,y,a,b=None,x=50): P.append((img,y,T(a),segend(a) if b is None else T(b),x))
+add(title("Sangat-sangat ringan!",74,"🪶"),580,62.05,71.95)
+add(title("Ringan je!",80,"🪶"),580,71.98)
+add(title("Malish Clean Pro",80),300,11.40,13.65)
+addl(title("4 in 1",84),390,15.48)
+Y=[520,612,704,796]
+addl(pill("Basuh","✅"),Y[0],16.26,x=60)
+addl(pill("Sterilised","✅"),Y[1],16.82,x=60)
+addl(pill("Kering","✅"),Y[2],17.50,x=60)
+addl(pill("Storage","✅"),Y[3],18.02,x=60)
+add(pill("Rapid mode","⚡"),330,91.38,95.40)
+add(pill("Normal mode","✅"),422,94.22,95.40)
+Y=[300,388,476,564]
+add(pill("Steam","✅"),Y[0],96.08)
+add(pill("Drying","✅"),Y[1],96.54)
+add(pill("Storage","✅"),Y[2],97.12)
+add(pill("On-off","✅"),Y[3],97.54)
+add(pill("Nampak kecil","🤏"),330,106.40)
+add(pill("Tapi banyak ruang","✅"),422,107.34)
+add(pill("Cleaning tablet 60 pcs","🧼"),380,133.94)
+add(pill("Water tank 2.5 liter","💧"),380,141.62)
+add(title("Stay tuned!",80,"👀"),290,156.33)
+add(pill("Berapa botol boleh muat?","🍼",44),420,158.06)
+add(pill("Berapa lama basuh, sterilise & keringkan?","⏱️",40),505,160.04)
 items=[]
-for k,(im,y,a,b) in enumerate(P):
-    n=f"p{k}"; im.save(O+n+".png"); items.append((n,(1080-im.width)//2,y-10,a,b))
+for k,p in enumerate(P):
+    im,y,a,b=p[:4]; x=p[4]-10 if len(p)>4 else (1080-im.width)//2
+    n=f"p{k}"; im.save(O+n+".png"); items.append((n,x,y-10,a,b))
 
 mode=sys.argv[1] if len(sys.argv)>1 else "mock"
 print(f"durasi {DUR:.2f}s")
@@ -93,7 +109,7 @@ else:
     parts=[]
     for i,(a,b) in enumerate(SEG):
         p=S+f"seg{i}.mkv"; parts.append(p)
-        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-i",S+"raw/raw.mov","-t",f"{b-a:.3f}","-vf","fps=30","-c:v","libx264","-preset","fast","-crf","14","-pix_fmt","yuv420p","-threads","2","-c:a","pcm_s16le","-ar","48000",p],check=True)
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{a:.3f}","-i",S+"raw/raw.mov","-t",f"{b-a:.3f}","-vf","fps=30","-c:v","libx264","-preset","fast","-crf","14","-pix_fmt","yuv420p","-threads","2","-af",f"afade=t=in:d=0.02,afade=t=out:st={b-a-0.03:.3f}:d=0.03","-c:a","pcm_s16le","-ar","48000",p],check=True)
     open(S+"cat.txt","w").write("".join(f"file '{p}'\n" for p in parts))
     subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",S+"cat.txt","-c","copy",S+"base.mkv"],check=True)
     args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"base.mkv"]; fc=[]; prev="0:v"
