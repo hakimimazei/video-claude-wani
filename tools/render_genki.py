@@ -55,7 +55,7 @@ DISC = disclaimer(); DISC_XY = (1080 - DISC.width - 28, 1920 - DISC.height - 40)
 # ---------- 3. Subtitle bawah (mula selepas "Genki Pants") ----------
 SUB_FROM = T_START  # "Start caption dengan Genki Pants"
 FIX = {"bocok": "bocor", "wani": "Wani", "bed": "beg", "bag": "beg"}
-KEY = re.compile(r"RM\d+|Genki|diapers|murah|bocor|36|pieces|L|S|M|lembut|stretchable|eczema|sensitif|kering|jimat|empat|pack|kuning|selesa", re.I)
+KEY = re.compile(r"RM\d+|Genki|diapers|murah|bocor|36|pieces|L|S|M|lembut|stretchable|eczema|sensitif|kering|jimat|empat|pack|4|packs|kuning|selesa", re.I)
 EMOJI = {}  # user taknak emoji
 words = []
 for s in json.load(open(S + "transcript.json")):
@@ -76,14 +76,21 @@ for ph in PHR:
     for w, x in zip(ch, ph.split()): w["t"] = x
     chunks.append(ch)
 assert k == len(words)
-SF = font(60, 800)
+# betulkan ejaan ikut user
+DISP = {"mamis": "Mommy", "memberi": "memeri", "si-si": "shishi"}
+for ch in chunks:
+    for i, w in enumerate(ch):
+        w["t"] = DISP.get(w["t"], w["t"])
+        if w["t"] == "empat": w["t"] = "4"
+        if w["t"] == "pack" and i and ch[i - 1]["t"] == "4": w["t"] = "packs"
+SF = font(54, 800)
 def sub(ch):
     parts = [(w["t"], YEL if KEY.fullmatch(w["t"].strip(",?")) else (255, 255, 255)) for w in ch]
     em = next((EMOJI[w["t"].strip(",?")] for w in ch if w["t"].strip(",?") in EMOJI), None)
     sp = D.textlength(" ", font=SF); ws = [D.textlength(t, font=SF) for t, _ in parts]
     W = int(sum(ws) + sp * (len(parts) - 1)) + 40 + (78 if em else 0); H = 110
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 20
-    for (t, c), tw in zip(parts, ws): d.text((x, H / 2), t, font=SF, fill=c, anchor="lm", stroke_width=6, stroke_fill=(20, 20, 20)); x += tw + sp
+    for (t, c), tw in zip(parts, ws): d.text((x, H / 2), t, font=SF, fill=c, anchor="lm", stroke_width=4, stroke_fill=(20, 20, 20)); x += tw + sp
     if em: e = emoji(em, 62); im.alpha_composite(e, (int(x - sp + 14), (H - e.height) // 2))
     return im
 SUBS = []
