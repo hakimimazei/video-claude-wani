@@ -3,9 +3,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S=sys.argv[1]; MODE=sys.argv[2] if len(sys.argv)>2 else "mockup"
 O=S+"ov/"; os.makedirs(O,exist_ok=True)
 EMO=ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",109)
-IF="/usr/share/fonts/opentype/inter/"
-FW={500:"Inter-Medium",600:"Inter-SemiBold",700:"Inter-Bold",800:"InterDisplay-ExtraBold",900:"InterDisplay-Black"}
-def font(sz,w=700): return ImageFont.truetype(IF+FW[w]+".otf",sz)
+def font(sz,w=700): return ImageFont.truetype(S+f"fonts/poppins-latin-{w}-normal.woff",sz)
 def emoji(ch,size):
     im=Image.new("RGBA",(140,140),(0,0,0,0)); ImageDraw.Draw(im).text((0,0),ch,font=EMO,embedded_color=True)
     im=im.crop(im.getbbox()); return im.resize((size,int(size*im.height/im.width)),Image.LANCZOS)
@@ -30,6 +28,7 @@ def pill(txt,em,sz=48):
         d.ellipse((pad+7,pad+7,pad+7+bd,pad+7+bd),fill=(236,236,236))
         e=emoji(em,int(bd*0.62)); im.alpha_composite(e,(pad+7+(bd-e.width)//2,pad+7+(bd-e.height)//2)); x=pad+7+bd+20
     rich(d,x,pad+h/2+1,txt,f,INK)
+    im.ispill=True
     return im
 def title(txt,sz=96,em=None):
     sz=int(sz*0.9); f=(font(sz,600),font(sz,900)); tw=int(rwidth(txt,f)); es=int(sz*0.85)
@@ -42,8 +41,8 @@ def title(txt,sz=96,em=None):
     if em: e=emoji(em,es); im.alpha_composite(e,(40+tw+16,(h-e.height)//2))
     return im
 # ---------- potongan (masa sumber) ----------
-SEGS=[(1.15,7.58),(7.90,8.92),(11.05,13.95),(14.25,16.60),(17.02,20.42),(21.18,27.80),
-      (29.70,33.20),(43.40,44.72),(45.68,51.98),(52.12,58.72),(59.62,62.95),(71.80,73.45),(74.25,76.42)]
+SEGS=[(1.15,7.58),(7.90,8.92),(11.05,13.95),(14.25,16.60),(21.15,27.80),
+      (29.70,33.20),(45.68,48.05),(52.12,58.72),(59.62,62.95),(71.80,73.45),(74.25,76.42)]
 def o(t):  # masa sumber -> masa output
     acc=0
     for a,b in SEGS:
@@ -63,15 +62,14 @@ def add(img,y,a,b,label): P.append((img,y,o(a),o(b),label))
 add(title("eufy *Bottle Washer*",92),290,2.58,4.30,"eufy (Yuffie)")
 add(pill("Dapat *harga murah*? Beli terus!","🛒"),330,6.72,8.92,"harga murah, belilah terus")
 add(pill("Kenapa *patut beli*?",None),330,11.24,13.95,"kenapa korang patut beli")
-add(title("Kapasiti *BESAR*",104),290,15.20,20.42,"kapasiti ni besar")
-add(pill("Muat *13-14 botol* sekaligus","✅"),300,21.18,27.80,"13-14 botol sekaligus")
+add(title("Kapasiti *BESAR*",104),290,15.20,21.75,"kapasiti ni besar")
+add(pill("Muat *13-14 botol* sekaligus","✅"),300,21.80,27.80,"13-14 botol sekaligus")
 add(pill("*8 botol* + sepasang pump","✅"),400,26.16,27.80,"8 botol sepasang pump")
 add(title("Water Tank *BESAR*",84,"💧"),290,31.96,33.20,"water tank pun besar")
-add(title("*Water Softener*",96),270,47.30,51.98,"water softener")
-add(pill("*Tiada* kesan watermark","✅"),425,50.90,51.98,"tak ada kesan watermark")
+add(title("*Water Softener*",96),280,47.30,54.30,"water softener")
 add(pill("Washer biasa: *ada watermark*","❌"),300,54.40,58.72,"biasanya akan ada watermark")
 add(pill("eufy: *tiada watermark*","✅"),400,56.44,58.72,"tak akan ada watermark")
-add(pill("Nampak *harga murah*? Beli terus!","🛒",48),330,60.96,62.95,"harga murah tu belilah terus")
+add(pill("Nampak *harga murah*? Beli terus!","🛒",45),330,60.96,62.95,"harga murah tu belilah terus")
 add(pill("Tekan *beg kuning*","👇"),330,75.38,76.42,"tekan beg kuning")
 for k,(im,y,a,b,l) in enumerate(P): im.save(O+f"p{k}.png")
 with open(S+"edit_list.txt","w") as f:
@@ -89,7 +87,7 @@ if MODE=="mockup":
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",f"{src(t):.3f}","-i",S+"raw/raw.mov","-frames:v","1","-vf","scale=1080:1920",fr],check=True)
         base=Image.open(fr).convert("RGBA")
         for im,y,a,b,l in P:
-            if a<=t<b: base.alpha_composite(im,((1080-im.width)//2,y-10-(24 if im.height<=140 else 0)))
+            if a<=t<b: base.alpha_composite(im,((1080-im.width)//2,y-10-(24 if getattr(im,'ispill',False) else 0)))
         ImageDraw.Draw(base).text((20,1860),f"{t:.1f}s",font=font(40),fill="white",stroke_width=3,stroke_fill="black")
         base.convert("RGB").save(fr)
     ims=[Image.open(S+f"m_{i}.png").resize((360,640)) for i in range(len(shots))]
@@ -111,7 +109,7 @@ if MODE=="render":
     # 2) pop-up
     args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"cut.mov"]; fc=[]; prev="0:v"
     for i,(im,y,a,b,l) in enumerate(P,1):
-        d=b-a; fo=min(0.2,d/3); yy=y-10-(24 if im.height<=140 else 0); x=(1080-im.width)//2
+        d=b-a; fo=min(0.2,d/3); yy=y-10-(24 if getattr(im,'ispill',False) else 0); x=(1080-im.width)//2
         args+=["-loop","1","-framerate","30","-t",f"{d:.2f}","-i",O+f"p{i-1}.png"]
         fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
         fc.append(f"[{prev}][o{i}]overlay=x={x}:y='{yy}+28*max(0\\,1-(t-{a:.3f})/0.25)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[w{i}]"); prev=f"w{i}"
