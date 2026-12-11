@@ -114,6 +114,6 @@ if MODE=="render":
         fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
         fc.append(f"[{prev}][o{i}]overlay=x={x}:y='{yy}+28*max(0\\,1-(t-{a:.3f})/0.25)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[w{i}]"); prev=f"w{i}"
     open(S+"fc.txt","w").write(";".join(fc))
-    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30",
+    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-af","highpass=f=80,afftdn=nr=6:nf=-45,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=1,volume=8.7dB,alimiter=limit=0.84:attack=5:release=50:level=false","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30",
            "-c:a","aac","-b:a","160k","-movflags","+faststart",S+"eufy_Bottle_Washer.mp4"]
     subprocess.run(args,check=True)
