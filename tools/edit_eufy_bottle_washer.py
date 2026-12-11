@@ -43,19 +43,35 @@ def title(txt,sz=96,em=None):
 # ---------- potongan (masa sumber) ----------
 SEGS=[(1.15,7.58),(7.90,8.92),(11.05,13.95),(14.25,16.60),(21.15,27.80),
       (29.70,33.20),(45.68,48.05),(52.12,58.72),(59.62,62.95),(71.80,73.45),(74.25,76.42)]
-def o(t):  # masa sumber -> masa output
+BASE=SEGS
+# ketatkan: buang semua senyap (-28dB) dalam & hujung segmen
+_sil=[tuple(map(float,l.split())) for l in open(S+"sil_28db.txt")]
+PAD=0.04; SEGS=[]
+for a,b in BASE:
+    cur=a
+    for s_,e_ in _sil:
+        if e_<=a or s_>=b: continue
+        s2,e2=max(s_,a),min(e_,b)
+        if (e2-PAD)-(s2+PAD)<0.08 and a<s2 and e2<b: continue   # jeda mikro dalam perkataan, biar
+        if s2+PAD>cur+0.12: SEGS.append((cur,s2+PAD))
+        cur=max(cur,e2-PAD)
+    if b>cur+0.12: SEGS.append((cur,b))
+T1=sum(b-a for a,b in SEGS)
+SP=min(1.2,max(1.1,T1/33.0))   # laju 1.1x-1.2x, sasaran 33s
+def o(t):  # masa sumber -> masa output (selepas laju); jatuh dalam jeda -> mula segmen seterusnya
     acc=0
     for a,b in SEGS:
-        if a<=t<=b: return acc+t-a
+        if t<a: return acc/SP
+        if t<=b: return (acc+t-a)/SP
         acc+=b-a
-    raise ValueError(t)
+    return acc/SP
 def src(t):
-    acc=0
+    t*=SP; acc=0
     for a,b in SEGS:
         if t<=acc+(b-a): return a+t-acc
         acc+=b-a
     return SEGS[-1][1]
-DUR=sum(b-a for a,b in SEGS)
+DUR=T1/SP
 # ---------- pop-ups (masa sumber ikut word timestamps) ----------
 P=[]
 def add(img,y,a,b,label): P.append((img,y,o(a),o(b),label))
@@ -73,8 +89,8 @@ add(pill("Nampak *harga murah*? Beli terus!","🛒",45),330,60.96,62.95,"harga m
 add(pill("Tekan *beg kuning*","👇"),330,75.38,76.42,"tekan beg kuning")
 for k,(im,y,a,b,l) in enumerate(P): im.save(O+f"p{k}.png")
 with open(S+"edit_list.txt","w") as f:
-    f.write(f"Durasi output: {DUR:.2f}s\n\nPotongan (sumber):\n")
-    for a,b in SEGS: f.write(f"  {a:6.2f}-{b:6.2f}  ->  {o(a):5.2f}-{o(a)+b-a:5.2f}\n")
+    f.write(f"Durasi output: {DUR:.2f}s  (laju {SP:.3f}x, {len(SEGS)} potongan)\n\nPotongan (sumber):\n")
+    for a,b in SEGS: f.write(f"  {a:6.2f}-{b:6.2f}  ->  {o(a):5.2f}-{o(a)+(b-a)/SP:5.2f}\n")
     f.write("\nPop-up (masa output):\n")
     for im,y,a,b,l in P: f.write(f"  {a:5.2f}-{b:5.2f}  y={y}  ({l})\n")
 if MODE=="mockup":
@@ -101,19 +117,19 @@ if MODE=="render":
     for i,(a,b) in enumerate(SEGS):
         d=b-a; fn=f"seg{i:02d}.mov"
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-threads","4","-ss",f"{a:.3f}","-i",S+"raw/raw.mov","-t",f"{d:.3f}",
-            "-vf","scale=1080:1920,fps=30","-af",f"afade=t=in:d=0.02,afade=t=out:st={d-0.03:.3f}:d=0.03","-ar","48000","-ac","2",
+            "-vf","scale=1080:1920,fps=30","-af",f"afade=t=in:d=0.012,afade=t=out:st={d-0.015:.3f}:d=0.015","-ar","48000","-ac","2",
             "-c:v","libx264","-preset","fast","-crf","14","-pix_fmt","yuv420p","-c:a","pcm_s16le",S+fn],check=True)
         lst.write(f"file '{fn}'\n")
     lst.close()
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",S+"segs.txt","-c","copy",S+"cut.mov"],check=True)
     # 2) pop-up
-    args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"cut.mov"]; fc=[]; prev="0:v"
+    args=["ffmpeg","-hide_banner","-loglevel","error","-y","-i",S+"cut.mov"]; fc=[f"[0:v]setpts=PTS/{SP:.4f},fps=30[sv]",f"[0:a]atempo={SP:.4f},highpass=f=80,afftdn=nr=6:nf=-45,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=1,volume=8.7dB,alimiter=limit=0.84:attack=5:release=50:level=false[sa]"]; prev="sv"
     for i,(im,y,a,b,l) in enumerate(P,1):
         d=b-a; fo=min(0.2,d/3); yy=y-10-(24 if getattr(im,'ispill',False) else 0); x=(1080-im.width)//2
         args+=["-loop","1","-framerate","30","-t",f"{d:.2f}","-i",O+f"p{i-1}.png"]
         fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
         fc.append(f"[{prev}][o{i}]overlay=x={x}:y='{yy}+28*max(0\\,1-(t-{a:.3f})/0.25)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[w{i}]"); prev=f"w{i}"
     open(S+"fc.txt","w").write(";".join(fc))
-    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","0:a","-af","highpass=f=80,afftdn=nr=6:nf=-45,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=1,volume=8.7dB,alimiter=limit=0.84:attack=5:release=50:level=false","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30",
+    args+=["-filter_complex_script",S+"fc.txt","-map",f"[{prev}]","-map","[sa]","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r","30",
            "-c:a","aac","-b:a","160k","-movflags","+faststart",S+"eufy_Bottle_Washer.mp4"]
     subprocess.run(args,check=True)
