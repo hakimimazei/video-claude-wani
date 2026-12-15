@@ -24,24 +24,37 @@ def text(txt, sz=62, em=None, w=700, col=(255, 255, 255)):
     return im
 
 # ---------- intro typing ----------
+from logo import logo as _logo
 L1, L2 = "Laundry Pods", "Laugend"
+_LG = {}
+def logo_prefix(n):
+    if n not in _LG:
+        full = _LG.get("full")
+        if full is None:
+            im = _logo(W + "fonts/logo.woff", 170, crop=False); _LG["bbox"] = im.getbbox(); _LG["full"] = im
+        t = L2[:n]; parts = [(t[:3], ((120,190,50),(40,120,30)))] + ([(t[3:], ((40,170,180),(15,105,125)))] if len(t) > 3 else [])
+        im = _logo(W + "fonts/logo.woff", 170, parts=parts, crop=False, canvas=_LG["full"].size) if n else None
+        _LG[n] = im.crop(_LG["bbox"]) if im else None
+    return _LG[n]
 def intro_frame(n1, n2, cursor):
-    """n1/n2 = bilangan huruf yang dah ditaip."""
-    im = Image.new("RGBA", (1080, 600), (0, 0, 0, 0))
-    for txt, n, sz, y, wt, col in ((L1, n1, 112, 310, 800, (255, 255, 255)), (L2, n2, 92, 440, 700, (255, 236, 120))):
-        f = font(sz, wt); full = D.textlength(txt, font=f); x0 = (1080 - full) / 2
-        s = txt[:n]
-        if not s and not (cursor and n == 0 and (txt is L2) == (n1 == len(L1))): continue
-        lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((x0 + 3, y + 8), s, font=f, fill=(0, 0, 0, 200), anchor="ls", stroke_width=5, stroke_fill=(0, 0, 0, 200))
-        lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
-        ImageDraw.Draw(lay).text((x0, y), s, font=f, fill=col, anchor="ls", stroke_width=sz // 20, stroke_fill=NAVY)
-        typing_this = (txt is L1 and n1 < len(L1)) or (txt is L2 and n1 == len(L1) and n2 < len(L2)) or (txt is L2 and n2 == len(L2))
-        if cursor and typing_this:
-            cx = x0 + D.textlength(s, font=f) + 8
-            ImageDraw.Draw(lay).rectangle((cx, y - sz * 0.78, cx + 8, y + 6), fill=(255, 255, 255), outline=NAVY, width=2)
-        im.alpha_composite(lay)
+    im = Image.new("RGBA", (1080, 640), (0, 0, 0, 0))
+    f = font(108, 800); s = L1[:n1]; full = D.textlength(L1, font=f); x0 = (1080 - full) / 2; y = 290
+    if s:
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((x0 + 3, y + 8), s, font=f, fill=(0, 0, 0, 190), anchor="ls", stroke_width=5, stroke_fill=(0, 0, 0, 190))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+        ImageDraw.Draw(im).text((x0, y), s, font=f, fill=(255, 255, 255), anchor="ls", stroke_width=5, stroke_fill=NAVY)
+    if cursor and n1 < len(L1):
+        cx = x0 + D.textlength(s, font=f) + 8
+        ImageDraw.Draw(im).rectangle((cx, y - 84, cx + 8, y + 6), fill=(255, 255, 255), outline=NAVY, width=2)
+    if n1 == len(L1):
+        lg = logo_prefix(len(L2)); fw = lg.width; lx = (1080 - fw) // 2; ly = 312
+        p = logo_prefix(n2)
+        if p is not None: im.alpha_composite(p.crop((0, 0, p.width, p.height)), (lx, ly))
     return im
+def _cur_x(n):
+    p = logo_prefix(n); a = np.array(p.split()[3]); cols = np.where(a[int(a.shape[0]*0.45)] > 0)[0]
+    return int(cols.max()) + 6 if len(cols) else 40
 
 def intro_frames(out, fps=30, t0=0.15, cps=14, hold=1.3):
     """Tulis PNG sequence; pulang (durasi, masa ding)."""
