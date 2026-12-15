@@ -50,17 +50,26 @@ if "clips" in V:
         lst.write(f"file '{sf}'\n")
     lst.close()
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",OUT+"seg/list.txt","-c","copy",OUT+"seg/base.mp4"],check=True)
-    fc=[f"[0:v]fps={FPS},format=yuv420p[base]"]
+    fc=[f"[0:v]fps={FPS},format=yuv420p[base]"]; extra=[]
     afc=f"[2:a]adelay={tdelay},apad,atrim=0:{dur:.3f},aformat=channel_layouts=stereo[aout]"
     inputs=["-i",OUT+"seg/base.mp4"]
 else:
-    fc=[f"[0:v]fps={FPS},scale=1080:1920,setsar=1,format=yuv420p[base]"]
+    fc=[f"[0:v]fps={FPS},scale=1080:1920,setsar=1,format=yuv420p[base0]"]
+    prev="base0"; extra=[]
+    for k,(a,b,o) in enumerate(V.get("broll",[])):
+        bf=OUT+f"{name}_broll{k}.mp4"
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",f"{a}","-t",f"{b-a:.3f}","-i",W+"raw/v3.mov","-an",
+            "-vf",f"fps={FPS},scale=1080:1920,setsar=1,format=yuv420p","-c:v","libx264","-preset","veryfast","-crf","14",bf],check=True)
+        extra+=["-i",bf]; o2=o-off; idx=3+k
+        fc.append(f"[{idx}:v]setpts=PTS-STARTPTS+{o2:.3f}/TB[br{k}]")
+        fc.append(f"[{prev}][br{k}]overlay=0:0:eof_action=pass:enable='between(t,{o2:.3f},{o2+b-a-0.01:.3f})'[bb{k}]"); prev=f"bb{k}"
+    fc.append(f"[{prev}]null[base]")
     afc=f"[2:a]adelay={tdelay},apad[tr];[0:a]aformat=channel_layouts=stereo[va];[va][tr]amix=inputs=2:duration=first:normalize=0[aout]"
     inputs=["-ss",f"{off}","-t",f"{dur:.3f}","-i",src]
 fc.append("[base][1:v]overlay=0:0:format=auto,format=yuv420p[vout]"); fc.append(afc)
 cmd=["ffmpeg","-hide_banner","-loglevel","error","-y",*inputs,
      "-f","rawvideo","-pix_fmt","rgba","-s","1080x1920","-r",str(FPS),"-i","-",
-     "-i",OUT+name+"_tring.wav","-filter_complex",";".join(fc),"-map","[vout]","-map","[aout]",
+     "-i",OUT+name+"_tring.wav",*extra,"-filter_complex",";".join(fc),"-map","[vout]","-map","[aout]",
      "-t",f"{dur:.3f}","-c:v","libx264","-preset","medium","-crf","22","-pix_fmt","yuv420p","-r",str(FPS),
      "-c:a","aac","-b:a","160k","-movflags","+faststart",OUT+f"Yootree_{name}.mp4"]
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
