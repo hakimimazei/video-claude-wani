@@ -33,7 +33,7 @@ def textimg(txt, f, pad=40):
 
 items = []  # (png, x, y, a, b, kind)
 # ---- intro typing ----
-TITLE = "Nivea Body Serum"; TF = font("Bold", 78); TY = cfg.get("TITLE_Y", 260)
+TITLE = "Nivea Body Serum"; TF = font("ExtraBold", cfg.get("TSIZE", 84)); TY = cfg.get("TITLE_Y", 260)
 full = textimg(TITLE + "|", TF); x0 = (1080 - full.width) // 2
 t = cfg.get("TYPE_START", 0.15); step = 0.065
 for k in range(1, len(TITLE) + 1):
@@ -45,15 +45,19 @@ fin = textimg(TITLE, TF); fin.save(OUT + "ov/tfin.png")
 TITLE_END = cfg.get("TITLE_END", 3.2)
 items.append(("tfin", x0, TY, TYPE_END, TITLE_END, "title"))
 # ---- points ----
-PF = font("SemiBold", cfg.get("PSIZE", 52)); LH = cfg.get("LH", 84)
+PF = font("Bold", cfg.get("PSIZE", 48)); BF = font("ExtraBold", cfg.get("BSIZE", 60))
+BIG = set(cfg.get("BIG", []))
 groups = PTS
 for gi, (lines, y0) in enumerate(groups):
     gend = m(groups[gi + 1][0][0][1]) - 0.05 if gi + 1 < len(groups) else DUR
     gend = cfg.get("GEND", {}).get(gi, gend)
+    yy = y0
     for li, (txt, tr) in enumerate(lines):
-        im = textimg(txt, PF); n = f"p{gi}_{li}"; im.save(OUT + "ov/" + n + ".png")
+        big = txt in BIG
+        im = textimg(txt, BF if big else PF); n = f"p{gi}_{li}"; im.save(OUT + "ov/" + n + ".png")
         a = m(tr) - 0.05
-        items.append((n, (1080 - im.width) // 2, y0 + li * LH, a, min(gend, DUR), "pop"))
+        items.append((n, (1080 - im.width) // 2, yy, a, min(gend, DUR), "pop"))
+        yy += 80 if big else 64
 
 # ---- pass 1: cut + broll ----
 cut = OUT + "cut.mp4"

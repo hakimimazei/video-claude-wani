@@ -1,6 +1,6 @@
 NAME="Nivea_Body_Serum_V3"; RAW="raw/v3.mov"
 SEGS=[(0,38.30),(40.15,46.05),(50.05,62.45),(63.30,67.60)]
-TITLE_END=3.8; TITLE_Y=230; PSIZE=54; LH=72
+TITLE_END=3.8; TITLE_Y=230; PSIZE=48
 POINTS=[
  ([("Pakai waktu malam",6.34)],185),
  ([("Pudarkan parut hitam",7.80),("Cerahkan kulit",10.18),("Lembabkan kulit",11.54)],185),
@@ -13,3 +13,4 @@ POINTS=[
  ([("Ingredients power",56.88)],185),
  ([("Check out di beg kuning",61.78),("Harga lagi murah",66.12)],185),
 ]
+BIG=["Pakai waktu malam","Tekstur watery","Konsisten pakai setiap hari","Ingredients power"]

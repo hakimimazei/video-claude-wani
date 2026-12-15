@@ -10,5 +10,6 @@ POINTS=[
  ([("Licochalcone A",20.46),("Pudarkan parut hitam",23.34)],185),
  ([("Pakai hari-hari",29.04),("Consistent is the key",31.86)],185),
 ]
-TITLE_Y=230; PSIZE=54; LH=72; RECUT=False
+TITLE_Y=230; PSIZE=48; RECUT=False
 GEND={3:17.06,4:25.0}
+BIG=["Bau sumpah wangi","Tekstur tak melekit","Consistent is the key"]
