@@ -149,7 +149,8 @@ else:
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-t", f"{END:.2f}", "-i", SRC, "-i", O + "tring.wav"]
     fc = []; prev = "0:v"
     for i, (p, x, y, a, b, anim) in enumerate(items, 2):
-        d = b - a; args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.3f}", "-i", p]
+        d = b - a; dl = (T_END - a) if anim == "type" else d  # typing: strim panjang supaya tiada frame kosong antara huruf
+        args += ["-loop", "1", "-framerate", "30", "-t", f"{dl:.3f}", "-i", p]
         if anim == "pop":
             fc.append(f"[{i}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d - 0.2:.3f}:d=0.2:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]")
             ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'"
