@@ -1,7 +1,7 @@
 # Masa = masa RAW (saat). trim = (mula, akhir) raw. foam = (mula output-raw, panjang) overlay buih.
 # item: (teks, emoji, saiz, y, mula, tamat)
-T, M, B = 55, 55, 70   # point biasa / senarai / point besar   # saiz tajuk point / item senarai
-Y = [228, 298, 366, 434]
+T, M, B = 48, 48, 60   # point biasa / senarai / point besar   # saiz tajuk point / item senarai
+Y = [300, 360, 418, 476]
 FOAM_SRC = 176.8  # klip buih: 2:56.8 - tangan angkat buih
 V = {
  "v1": dict(trim=(0.0, 42.4), foam=None, items=[

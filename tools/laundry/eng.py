@@ -26,7 +26,7 @@ def text(txt, sz=62, em=None, w=700, col=(255, 255, 255)):
 # ---------- intro typing ----------
 from logo import logo as _logo
 L1, L2 = "Laundry Pods", "Laugend"
-TOP_SZ, LOGO_SZ = 99, 135  # Laundry Pods ~700px lebar; Laugend lebih kecil
+TOP_SZ, LOGO_SZ = 84, 115  # Laundry Pods ~700px lebar; Laugend lebih kecil
 _LG = {}
 def logo_prefix(n):
     if n not in _LG:
@@ -39,7 +39,7 @@ def logo_prefix(n):
     return _LG[n]
 def intro_frame(n1, n2, cursor):
     im = Image.new("RGBA", (1080, 640), (0, 0, 0, 0))
-    f = font(TOP_SZ, 800); s = L1[:n1]; full = D.textlength(L1, font=f); x0 = (1080 - full) / 2; y = 290
+    f = font(TOP_SZ, 800); s = L1[:n1]; full = D.textlength(L1, font=f); x0 = (1080 - full) / 2; y = 350
     if s:
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
         ImageDraw.Draw(sh).text((x0 + 3, y + 8), s, font=f, fill=(0, 0, 0, 190), anchor="ls", stroke_width=5, stroke_fill=(0, 0, 0, 190))
@@ -49,7 +49,7 @@ def intro_frame(n1, n2, cursor):
         cx = x0 + D.textlength(s, font=f) + 8
         ImageDraw.Draw(im).rectangle((cx, y - int(TOP_SZ*0.78), cx + 8, y + 6), fill=(255, 255, 255), outline=NAVY, width=2)
     if n1 == len(L1):
-        lg = logo_prefix(len(L2)); fw = lg.width; lx = (1080 - fw) // 2; ly = 300
+        lg = logo_prefix(len(L2)); fw = lg.width; lx = (1080 - fw) // 2; ly = 357
         p = logo_prefix(n2)
         if p is not None: im.alpha_composite(p.crop((0, 0, p.width, p.height)), (lx, ly))
     return im
