@@ -1,17 +1,17 @@
 # Masa = masa RAW (saat). trim = (mula, akhir) raw. foam = (mula output-raw, panjang) overlay buih.
 # item: (teks, emoji, saiz, y, mula, tamat)
-T, M = 66, 60   # saiz tajuk point / item senarai
-Y = [235, 320, 400, 480]
+T, M, B = 55, 55, 70   # point biasa / senarai / point besar   # saiz tajuk point / item senarai
+Y = [228, 298, 366, 434]
 FOAM_SRC = 176.8  # klip buih: 2:56.8 - tangan angkat buih
 V = {
  "v1": dict(trim=(0.0, 42.4), foam=None, items=[
    ("54 pieces", "📦", T, Y[1], 9.8, 11.6),
    ("1 pod = 4kg baju", "🧺", T, Y[1], 12.0, 14.8),
-   ("3 in 1", None, 84, Y[0], 16.6, 21.2),
+   ("3 in 1", None, B, Y[0], 16.6, 21.2),
    ("Detergent", "✅", M, Y[1] + 10, 17.7, 21.2),
    ("Softener", "✅", M, Y[2] + 10, 18.9, 21.2),
    ("Antibacterial", "✅", M, Y[3] + 10, 20.3, 21.2),
-   ("Ocean Fresh", "🌊", 84, Y[0], 25.6, 30.8),
+   ("Ocean Fresh", "🌊", B, Y[0], 25.6, 30.8),
    ("Bau macam perfume", "✨", M, Y[1] + 10, 28.4, 30.8),
    ("Seller tengah promo", "🔥", T, Y[1], 33.5, 34.9),
    ("Tekan beg kuning", "👇", T, Y[1], 35.0, 37.4),
@@ -19,14 +19,14 @@ V = {
  "v2": dict(trim=(0.5, 54.3), foam=(28.2, 3.4), items=[
    ("Tak hapak, tak kepam", "✅", T, Y[1], 3.4, 5.6),
    ("Ramai yang repeat", "🔁", T, Y[1], 9.1, 10.9),
-   ("3 in 1", None, 84, Y[0], 15.2, 19.6),
+   ("3 in 1", None, B, Y[0], 15.2, 19.6),
    ("Pelembut", "✅", M, Y[1] + 10, 16.3, 19.6),
    ("Perwangi", "✅", M, Y[2] + 10, 17.4, 19.6),
    ("Antibakterial", "✅", M, Y[3] + 10, 18.4, 19.6),
    ("1 pod = 4kg kain", "🧺", T, Y[1], 22.6, 27.5),
    ("Mesin 8kg = 2 pod je", None, M, Y[2] + 10, 26.1, 27.5),
-   ("Buih banyak", "🫧", 84, Y[1], 28.3, 31.6),
-   ("Ocean Fresh", "🌊", 84, Y[1], 32.3, 34.8),
+   ("Buih banyak", "🫧", B, Y[1], 28.3, 31.6),
+   ("Ocean Fresh", "🌊", B, Y[1], 32.3, 34.8),
    ("Kombo 3, lagi murah", "💸", T, Y[1], 37.6, 39.3),
    ("Lavender", "💜", M, Y[0], 39.6, 45.9),
    ("Ocean", "🌊", M, Y[1], 40.7, 45.9),
@@ -34,16 +34,16 @@ V = {
    ("Tekan beg kuning", "👇", T, Y[1], 53.4, 54.3),
  ]),
  "v3": dict(trim=(0.0, 47.8), foam=(29.6, 3.4), items=[
-   ("Ocean Fresh", "🌊", 84, Y[0], 6.9, 11.0),
+   ("Ocean Fresh", "🌊", B, Y[0], 6.9, 11.0),
    ("Bau macam perfume", "✨", M, Y[1] + 10, 9.9, 11.0),
    ("50 pods", "📦", T, Y[1], 14.4, 15.6),
    ("1 pod = 4kg baju", "🧺", T, Y[1], 16.9, 21.3),
    ("Mesin 8kg = 2 pods", None, M, Y[2] + 10, 20.3, 21.3),
-   ("3 in 1", None, 84, Y[0], 22.6, 26.2),
+   ("3 in 1", None, B, Y[0], 22.6, 26.2),
    ("Sabun", "✅", M, Y[1] + 10, 23.6, 26.2),
    ("Softener", "✅", M, Y[2] + 10, 24.5, 26.2),
    ("Antibacterial", "✅", M, Y[3] + 10, 25.3, 26.2),
-   ("Buih banyak", "🫧", 84, Y[1], 30.5, 33.0),
+   ("Buih banyak", "🫧", B, Y[1], 30.5, 33.0),
    ("Tak hapak", "✅", T, Y[1], 34.1, 36.6),
    ("Tak kepam", "✅", T, Y[2], 35.1, 36.6),
    ("Combo 3, lagi jimat", "💸", T, Y[1], 42.5, 44.7),
@@ -51,14 +51,14 @@ V = {
  ]),
  "v4": dict(trim=(0.8, 54.3), foam=(34.0, 2.9), items=[
    ("Untuk mesin front load", "✅", T, Y[1], 9.0, 10.8),
-   ("Ocean Fresh", "🌊", 84, Y[0], 16.3, 19.0),
+   ("Ocean Fresh", "🌊", B, Y[0], 16.3, 19.0),
    ("Bau macam perfume", "✨", M, Y[1] + 10, 18.1, 19.0),
-   ("3 in 1", None, 84, Y[0], 23.5, 28.0),
+   ("3 in 1", None, B, Y[0], 23.5, 28.0),
    ("Sabun", "✅", M, Y[1] + 10, 24.9, 28.0),
    ("Softener", "✅", M, Y[2] + 10, 26.0, 28.0),
    ("Antibacterial", "✅", M, Y[3] + 10, 27.4, 28.0),
    ("1 pod = 4kg baju", "🧺", T, Y[1], 30.3, 32.3),
-   ("Buih banyak gila", "🫧", 84, Y[1], 34.4, 36.9),
+   ("Buih banyak gila", "🫧", B, Y[1], 34.4, 36.9),
    ("50 pieces", "📦", M, Y[0], 37.1, 42.6),
    ("+ Free 4 pieces", "🎁", M, Y[1], 39.4, 42.6),
    ("Total 54 pieces", None, T, Y[2] + 10, 41.1, 42.6),

@@ -8,7 +8,7 @@ def grab(src,t,out):
     subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{t:.2f}","-i",src,"-frames:v","1",out],check=True)
     return Image.open(out).convert("RGBA").resize((1080,1920))
 os.makedirs(W+"mock/"+v,exist_ok=True)
-imgs={k:text(it[0],it[2],it[1],800 if it[2]>=80 else 700) for k,it in enumerate(C["items"])}
+imgs={k:text(it[0],it[2],it[1],800 if it[2]==B else 700) for k,it in enumerate(C["items"])}
 shots=[]  # (output time, label)
 for ot in (0.5,1.0,tding+0.1): shots.append((ot,f"intro"))
 for k,it in enumerate(C["items"]): shots.append((it[4]-t0+0.35, it[0]))

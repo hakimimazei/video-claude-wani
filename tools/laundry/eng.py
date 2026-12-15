@@ -26,19 +26,20 @@ def text(txt, sz=62, em=None, w=700, col=(255, 255, 255)):
 # ---------- intro typing ----------
 from logo import logo as _logo
 L1, L2 = "Laundry Pods", "Laugend"
+TOP_SZ, LOGO_SZ = 99, 135  # Laundry Pods ~700px lebar; Laugend lebih kecil
 _LG = {}
 def logo_prefix(n):
     if n not in _LG:
         full = _LG.get("full")
         if full is None:
-            im = _logo(W + "fonts/logo.woff", 170, crop=False); _LG["bbox"] = im.getbbox(); _LG["full"] = im
+            im = _logo(W + "fonts/logo.woff", LOGO_SZ, crop=False); _LG["bbox"] = im.getbbox(); _LG["full"] = im
         t = L2[:n]; parts = [(t[:3], ((120,190,50),(40,120,30)))] + ([(t[3:], ((40,170,180),(15,105,125)))] if len(t) > 3 else [])
-        im = _logo(W + "fonts/logo.woff", 170, parts=parts, crop=False, canvas=_LG["full"].size) if n else None
+        im = _logo(W + "fonts/logo.woff", LOGO_SZ, parts=parts, crop=False, canvas=_LG["full"].size) if n else None
         _LG[n] = im.crop(_LG["bbox"]) if im else None
     return _LG[n]
 def intro_frame(n1, n2, cursor):
     im = Image.new("RGBA", (1080, 640), (0, 0, 0, 0))
-    f = font(108, 800); s = L1[:n1]; full = D.textlength(L1, font=f); x0 = (1080 - full) / 2; y = 290
+    f = font(TOP_SZ, 800); s = L1[:n1]; full = D.textlength(L1, font=f); x0 = (1080 - full) / 2; y = 290
     if s:
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
         ImageDraw.Draw(sh).text((x0 + 3, y + 8), s, font=f, fill=(0, 0, 0, 190), anchor="ls", stroke_width=5, stroke_fill=(0, 0, 0, 190))
@@ -46,9 +47,9 @@ def intro_frame(n1, n2, cursor):
         ImageDraw.Draw(im).text((x0, y), s, font=f, fill=(255, 255, 255), anchor="ls", stroke_width=5, stroke_fill=NAVY)
     if cursor and n1 < len(L1):
         cx = x0 + D.textlength(s, font=f) + 8
-        ImageDraw.Draw(im).rectangle((cx, y - 84, cx + 8, y + 6), fill=(255, 255, 255), outline=NAVY, width=2)
+        ImageDraw.Draw(im).rectangle((cx, y - int(TOP_SZ*0.78), cx + 8, y + 6), fill=(255, 255, 255), outline=NAVY, width=2)
     if n1 == len(L1):
-        lg = logo_prefix(len(L2)); fw = lg.width; lx = (1080 - fw) // 2; ly = 312
+        lg = logo_prefix(len(L2)); fw = lg.width; lx = (1080 - fw) // 2; ly = 300
         p = logo_prefix(n2)
         if p is not None: im.alpha_composite(p.crop((0, 0, p.width, p.height)), (lx, ly))
     return im

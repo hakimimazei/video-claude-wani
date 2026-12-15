@@ -16,7 +16,7 @@ if C["foam"]:
 fc.append(f"[1:v]format=rgba[it]"); fc.append(f"[{prev}][it]overlay=0:0:eof_action=pass[bi]"); prev="bi"
 for k,it in enumerate(C["items"]):
     txt,em,sz,y,s,e=it; s-=t0; e=min(e-t0,L); d=e-s
-    im=text(txt,sz,em,800 if sz>=80 else 700); p=O+f"p{k}.png"; im.save(p)
+    im=text(txt,sz,em,800 if sz==B else 700); p=O+f"p{k}.png"; im.save(p)
     x=(1080-im.width)//2; yy=y-im.height//2
     a+=["-loop","1","-framerate","30","-t",f"{d:.3f}","-i",p]
     fo=min(0.2,d/3)
