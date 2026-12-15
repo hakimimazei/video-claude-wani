@@ -8,7 +8,7 @@ def grab(src,t,out):
     subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{t:.2f}","-i",src,"-frames:v","1",out],check=True)
     return Image.open(out).convert("RGBA").resize((1080,1920))
 os.makedirs(W+"mock/"+v,exist_ok=True)
-imgs={k:text(it[0],it[2],it[1],800 if it[2]==B else 700) for k,it in enumerate(C["items"])}
+imgs={k:text2(it[0],it[2],it[1],800 if it[2]==B else 700,it[6] if len(it)>6 else 'C') for k,it in enumerate(C["items"])}
 shots=[]  # (output time, label)
 for ot in (0.5,1.0,tding+0.1): shots.append((ot,f"intro"))
 for k,it in enumerate(C["items"]): shots.append((it[4]-t0+0.35, it[0]))
@@ -21,7 +21,7 @@ for i,(ot,lab) in enumerate(shots):
     if ot<dur:
         fr.alpha_composite(Image.open(W+f"intro/f{min(int(ot*30),int(dur*30)-1):03d}.png"),(0,0))
     for k,it in enumerate(C["items"]):
-        if it[4]<=rt<=it[5]: im=imgs[k]; fr.alpha_composite(im,((1080-im.width)//2,it[3]-im.height//2))
+        if it[4]<=rt<=it[5]: im=imgs[k]; fr.alpha_composite(im,(place(im,it[6] if len(it)>6 else 'C'),it[3]-im.height//2))
     th=fr.convert("RGB").resize((360,640))
     d=ImageDraw.Draw(th); fnt=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",18)
     d.rectangle((0,610,360,640),fill=(0,0,0)); d.text((6,614),f"{ot:5.1f}s  {lab[:28]}",font=fnt,fill=(255,230,0))

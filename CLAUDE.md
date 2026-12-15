@@ -36,7 +36,9 @@ Guna bila user minta gaya ni / video Laugend. Skrip: `tools/laundry/` (`eng.py` 
 - **Caption point** — tiada kotak, Poppins putih + outline biru gelap + bayang lembut + emoji:
   - Point besar **60px** ExtraBold; point biasa **48px** Bold; senarai bertingkat **48px** Bold.
   - Baris y = 300 / 360 / 418 / 476 (boleh kena tudung sikit). Keluar satu-satu tepat masa disebut, fade + naik 0.25s.
+  - **Kedudukan WAJIB berselang: kiri / kanan / atas** — jangan semua atas. Sisi kiri/kanan sebelah muka (x tepi ±14px, y ≈ 480–700), teks panjang pecah 2 baris ("1 pod =\n4kg baju"). Senarai bertingkat elok di kiri (y 480/540/600/660). Elak tutup mata/muka & tangan pegang produk. Item cfg: `(teks, emoji, saiz, y, mula, tamat, "L"/"R"/"C")`.
 - User nak video nampak rilex — **jangan besarkan caption**.
 - Overlay B-roll (cth. buih banyak): penuh skrin ±3s masa user sebut, suara jalan terus.
 - Cut senyap/delay sahaja; kalau tiada delay biarkan.
 - **Pop-up feedback pelanggan**: bila user sebut "feedback", pop kad review (screenshot user, crop, gambar profil reviewer ditutup putih) satu-satu, **susun atas-bawah tak bertindih** (tengah skrin y ≈ 450–1350, boleh tutup muka sekejap), setiap satu bunyi *ting*, semua kekal 2–3s lepas kad terakhir supaya sempat baca (`tools/laundry/fbk.py`). 2–3 kad, ±1s jarak. Jangan reka review.
+- **Video gabungan** (bila user minta combine): `tools/laundry/combo.py` — pilih ayat lengkap dari beberapa raw (hook → masalah/feedback → 3in1/4kg → buih → kuantiti/kombo → CTA beg kuning), potong pada titik senyap (tak makan perkataan seterusnya), zoom selang 1.00/1.07 untuk sorok jump cut. ±45–50s.

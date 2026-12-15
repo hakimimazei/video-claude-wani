@@ -84,3 +84,18 @@ def ding(path, sr=48000):
     y = y / np.abs(y).max() * 0.45
     with wave.open(path, "w") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((y * 32767).astype(np.int16).tobytes())
+
+def text2(txt, sz=48, em=None, w=700, align="C"):
+    """Teks berbilang baris ("\\n"), emoji pada baris akhir; align L/R/C."""
+    lines = txt.split("\n")
+    ims = [text(l, sz, em if i == len(lines) - 1 else None, w) for i, l in enumerate(lines)]
+    if len(ims) == 1: return ims[0]
+    step = int(sz * 1.18); H = ims[0].height + step * (len(ims) - 1); Wd = max(i.width for i in ims)
+    out = Image.new("RGBA", (Wd, H), (0, 0, 0, 0))
+    for k, im in enumerate(ims):
+        x = 0 if align == "L" else (Wd - im.width if align == "R" else (Wd - im.width) // 2)
+        out.alpha_composite(im, (x, k * step))
+    return out
+def place(im, side):
+    """x kiri imej ikut sisi (pad dalaman text() = 30px)."""
+    return 14 if side == "L" else (1080 - 14 - im.width if side == "R" else (1080 - im.width) // 2)

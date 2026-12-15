@@ -68,3 +68,45 @@ V = {
    ("Tengok beg kuning", "👇", T, Y[1], 48.9, 51.0),
  ]),
 }
+
+# ---- Video gabungan (sumber raw/c1.mov, raw/c2.mov dari combo.py) ----
+# item: (teks, emoji, saiz, y_tengah, mula, tamat, sisi L/R/C)  -- caption selang kiri/kanan/atas
+SY = [480, 540, 600, 660]   # baris sisi (sebelah muka)
+V["c1"] = dict(trim=(0.0, 45.15), foam=(27.0, 2.7),
+  feedback=dict(start=11.6, offs=(0.0, 1.0, 2.0), end=4.6, cards=("fb/c1.png", "fb/c2.png", "fb/c3.png")),
+  items=[
+   ("Sumpah\nwangi gila", "✨", T, 620, 3.9, 5.2, "L"),
+   ("Tak hapak", "✅", T, 600, 7.7, 10.7, "R"),
+   ("Tak kepam", "✅", T, 665, 8.5, 10.7, "R"),
+   ("Ramai yang repeat", "🔁", T, Y[0], 12.3, 15.0, "C"),
+   ("3 in 1", None, B, SY[0], 16.5, 21.0, "L"),
+   ("Sabun", "✅", M, SY[1], 17.9, 21.0, "L"),
+   ("Softener", "✅", M, SY[2], 19.0, 21.0, "L"),
+   ("Antibacterial", "✅", M, SY[3], 20.4, 21.0, "L"),
+   ("1 pod =\n4kg baju", "🧺", T, 620, 22.9, 24.9, "R"),
+   ("Buih banyak gila", "🫧", B, 420, 27.4, 29.7, "C"),
+   ("50 pieces", "📦", M, SY[0], 30.0, 35.6, "L"),
+   ("+ 4 free", "🎁", M, SY[1], 32.3, 35.6, "L"),
+   ("= 54 pieces", None, T, SY[2], 34.0, 35.6, "L"),
+   ("Seller tengah\npromo", "🔥", T, 620, 36.5, 37.7, "R"),
+   ("Tekan beg\nkuning", "👇", T, 620, 37.8, 40.2, "R"),
+   ("Beli banyak,\nbuat stock", "🏠", T, 640, 41.6, 45.1, "L"),
+ ])
+V["c2"] = dict(trim=(0.0, 48.49), foam=(28.6, 2.5), items=[
+   ("Untuk mesin\nfront load", "✅", T, 620, 7.6, 8.9, "R"),
+   ("Ocean Fresh", "🌊", B, Y[0], 10.4, 16.3, "C"),
+   ("Bau macam\nperfume", "✨", T, 640, 13.4, 16.3, "R"),
+   ("1 pod =\n4kg baju", "🧺", T, 620, 18.0, 20.1, "L"),
+   ("Mesin 8kg =\n2 pods", None, T, 620, 21.4, 22.3, "R"),
+   ("3 in 1", None, B, SY[0], 23.5, 26.9, "L"),
+   ("Sabun", "✅", M, SY[1], 24.5, 26.9, "L"),
+   ("Softener", "✅", M, SY[2], 25.4, 26.9, "L"),
+   ("Antibacterial", "✅", M, SY[3], 26.1, 26.9, "L"),
+   ("Buih banyak", "🫧", B, 420, 29.5, 31.1, "C"),
+   ("Kombo 3,\nlagi murah", "💸", T, 620, 33.9, 35.6, "R"),
+   ("Lavender", "💜", M, SY[0], 35.9, 42.2, "L"),
+   ("Ocean", "🌊", M, SY[1], 36.9, 42.2, "L"),
+   ("Orange", "🍊", M, SY[2], 40.6, 42.2, "L"),
+   ("Repeat\nberkali-kali", "🔁", T, 620, 45.2, 46.5, "R"),
+   ("Tekan beg\nkuning", "👇", T, 640, 47.7, 48.49, "L"),
+ ])

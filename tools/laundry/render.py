@@ -16,17 +16,17 @@ if C["foam"]:
 FB=C.get("feedback")
 if FB:
     import fbk
-    if not os.path.exists(W+"fbf/f000.png"): fbk.frames(W+"fbf",FB["offs"],FB["end"],[W+q for q in FB["cards"]])
+    if not os.path.exists(W+f"fbf_{v}/f000.png"): fbk.frames(W+f"fbf_{v}",FB["offs"],FB["end"],[W+q for q in FB["cards"]])
     if not os.path.exists(W+"ting.wav"): fbk.ting(W+"ting.wav")
-    fbs=FB["start"]-t0; a+=["-framerate","30","-i",W+"fbf/f%03d.png"]; fbn=n; n+=1
+    fbs=FB["start"]-t0; a+=["-framerate","30","-i",W+f"fbf_{v}/f%03d.png"]; fbn=n; n+=1
     fc.append(f"[{fbn}:v]format=rgba,setpts=PTS-STARTPTS+{fbs:.3f}/TB[fbv]")
     fc.append(f"[{prev}][fbv]overlay=0:{fbk.TOP-60}:eof_action=pass[bfb]"); prev="bfb"
     a+=["-i",W+"ting.wav"]; tgn=n; n+=1
 fc.append(f"[1:v]format=rgba[it]"); fc.append(f"[{prev}][it]overlay=0:0:eof_action=pass[bi]"); prev="bi"
 for k,it in enumerate(C["items"]):
-    txt,em,sz,y,s,e=it; s-=t0; e=min(e-t0,L); d=e-s
-    im=text(txt,sz,em,800 if sz==B else 700); p=O+f"p{k}.png"; im.save(p)
-    x=(1080-im.width)//2; yy=y-im.height//2
+    txt,em,sz,y,s,e=it[:6]; side=it[6] if len(it)>6 else 'C'; s-=t0; e=min(e-t0,L); d=e-s
+    im=text2(txt,sz,em,800 if sz==B else 700,side); p=O+f"p{k}.png"; im.save(p)
+    x=place(im,side); yy=y-im.height//2
     a+=["-loop","1","-framerate","30","-t",f"{d:.3f}","-i",p]
     fo=min(0.2,d/3)
     fc.append(f"[{n}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.3f}:d={fo:.3f}:alpha=1,setpts=PTS+{s:.3f}/TB[o{k}]")
