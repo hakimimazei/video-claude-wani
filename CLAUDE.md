@@ -39,4 +39,4 @@ Guna bila user minta gaya ni / video Laugend. Skrip: `tools/laundry/` (`eng.py` 
 - User nak video nampak rilex — **jangan besarkan caption**.
 - Overlay B-roll (cth. buih banyak): penuh skrin ±3s masa user sebut, suara jalan terus.
 - Cut senyap/delay sahaja; kalau tiada delay biarkan.
-- **Pop-up feedback pelanggan**: bila user sebut "feedback", pop kad review (screenshot user, crop, gambar profil reviewer ditutup putih) satu-satu bawah muka (y ≈ 1000), bersusun macam notifikasi, setiap satu bunyi *ting* (`tools/laundry/fbk.py`). 2–3 kad, ±1s jarak. Jangan reka review.
+- **Pop-up feedback pelanggan**: bila user sebut "feedback", pop kad review (screenshot user, crop, gambar profil reviewer ditutup putih) satu-satu, **susun atas-bawah tak bertindih** (tengah skrin y ≈ 450–1350, boleh tutup muka sekejap), setiap satu bunyi *ting*, semua kekal 2–3s lepas kad terakhir supaya sempat baca (`tools/laundry/fbk.py`). 2–3 kad, ±1s jarak. Jangan reka review.
