@@ -308,7 +308,7 @@ def render(vid):
     open(O + vid + "_fc.txt", "w").write(";\n".join(fc))
     out = O + f"Sabun_Dobi_Sakura_{vid}.mp4"
     args += ["-filter_complex_script", O + vid + "_fc.txt", "-map", "[vout]", "-map", "[aout]", "-t", f"{end}",
-             "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30",
+             "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "22"), "-pix_fmt", "yuv420p", "-r", "30",
              "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", out]
     subprocess.run(args, check=True)
     print(out)
