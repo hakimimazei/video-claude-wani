@@ -27,3 +27,15 @@ Balas dalam Bahasa Melayu santai. Ikut skill `videozainur` untuk asas, dan perat
 4. Render: `tools/render_template.py` (edit senarai pop-up / subtitle ikut peraturan di atas). Output 1080x1920, 30fps, H.264 CRF 22 + AAC, bawah 30MB.
 5. Kalau user kata "jangan render, nak review dulu" → hantar mockup still sahaja.
 6. Semak frame setiap pop-up/subtitle sebelum hantar.
+
+## Gaya "Laugend Laundry Pods" (user suka — santai, caption kecil)
+Guna bila user minta gaya ni / video Laugend. Skrip: `tools/laundry/` (`eng.py` font+intro, `cfg.py` saiz/timing, `render.py`, `mock.py`). Font: `fonts/p700.woff`, `fonts/p800.woff` (Poppins), `fonts/SquadaOne.woff` (logo).
+- **Intro** (typing huruf satu-satu, 14 huruf/s, bunyi "tringgg" bila habis taip, ±2.8s):
+  - Baris atas "Laundry Pods": Poppins ExtraBold **84px** (±55% lebar skrin), putih, outline biru gelap #0C264A, bayang lembut. Baseline y=350.
+  - Baris bawah "Laugend": ikut logo plastik — Squada One **115px**, condong, "Lau" hijau, "gend" teal, outline putih + gelap. Mesti **lebih kecil** dari baris atas. Atas logo y=357.
+- **Caption point** — tiada kotak, Poppins putih + outline biru gelap + bayang lembut + emoji:
+  - Point besar **60px** ExtraBold; point biasa **48px** Bold; senarai bertingkat **48px** Bold.
+  - Baris y = 300 / 360 / 418 / 476 (boleh kena tudung sikit). Keluar satu-satu tepat masa disebut, fade + naik 0.25s.
+- User nak video nampak rilex — **jangan besarkan caption**.
+- Overlay B-roll (cth. buih banyak): penuh skrin ±3s masa user sebut, suara jalan terus.
+- Cut senyap/delay sahaja; kalau tiada delay biarkan.
