@@ -1,7 +1,8 @@
 # (teks, x_anchor, align, y, mula, tamat)  -- masa ikut video ASAL (sebelum cut)
 L,R=55,1025
 A,B=600,665  # baris 1, baris 2
-V1=dict(src="v1",font="kalam",intro=0.0,intro_y=250,end=40.7,cuts=[],broll=[(50.3,52.3,23.9),(81.5,83.5,25.9)],items=[
+V1=dict(src="v1",font="kalam",intro=0.0,intro_y=250,end=40.7,cuts=[],broll=[(50.3,52.3,23.9),(81.5,83.5,25.9),(118.8,120.3,31.4),(135.5,136.9,32.9)],
+ pops=[("pink",400,975,1040,11.15,13.4,-1),("green",440,795,1010,10.9,13.4,-1),("paci",270,225,560,12.3,13.4,1)],items=[
  ("Hadiah untuk",L,"l",A,3.0,5.9),("baru bersalin",L,"l",B,3.7,5.9),
  ("Gift set",R,"r",A,6.7,9.1),("Yootree",R,"r",B,7.6,9.1),
  ("Sangat berguna",L,"l",A,9.2,10.8),
@@ -10,11 +11,12 @@ V1=dict(src="v1",font="kalam",intro=0.0,intro_y=250,end=40.7,cuts=[],broll=[(50.
  ("Mampu milik",R,"r",A,17.0,21.9),
  ("Botol 150ml",R,"r",680,24.0,25.9),("Botol 90ml",L,"l",640,26.0,27.9),
  ("Sesuai untuk",R,"r",A,28.9,30.3),("newborn",R,"r",B,29.5,30.3),
- ("1 pacifier",R,"r",A,32.0,34.8),("+ box simpan",R,"r",B,33.4,34.8),
+ ("1 pacifier",L,"l",640,32.0,32.9),("+ box simpan",L,"l",600,33.4,34.8),
  ("Sesuai jadikan",L,"l",A,35.4,37.9),("hadiah",L,"l",B,37.1,37.9),
  ("Tekan beg kuning",R,"r",A,38.0,40.7),
 ])
-V2=dict(src="v2",font="kalam",intro=1.6,intro_y=250,end=39.9,cuts=[(0,1.55)],broll=[(50.3,51.9,25.3),(81.5,83.2,26.9)],items=[
+V2=dict(src="v2",font="kalam",intro=1.6,intro_y=250,end=39.9,cuts=[(0,1.55)],broll=[(50.3,51.9,25.3),(81.5,83.2,26.9),(118.8,120.2,29.6),(135.5,137.85,31.0)],
+ pops=[("pink",390,955,860,13.45,15.7,-1),("green",430,770,830,13.2,15.7,-1),("paci",260,850,1150,14.5,15.7,-1)],items=[
  ("Hadiah untuk",R,"r",A,4.3,8.5),("baru bersalin",R,"r",B,6.9,8.5),
  ("Gift set",L,"l",A,9.4,11.8),("Yootree",L,"l",B,10.0,11.8),
  ("Sangat berguna",R,"r",A,11.9,13.1),
@@ -22,8 +24,7 @@ V2=dict(src="v2",font="kalam",intro=1.6,intro_y=250,end=39.9,cuts=[(0,1.55)],bro
  ("Sangat berbaloi",R,"r",A,16.7,20.2),("1 harga = 3 barang",R,"r",B,18.0,20.2),
  ("Packaging",L,"l",A,21.6,23.8),("eksklusif",L,"l",B,22.2,23.8),
  ("Botol 150ml",R,"r",680,25.6,26.9),("Botol 90ml",L,"l",640,27.0,28.6),
- ("Pacifier",L,"l",A,29.8,32.7),("+ kotak",L,"l",B,30.8,32.7),
- ("Senang simpan",R,"r",A,31.7,32.7),
+ ("Pacifier",L,"l",640,29.8,30.95),("+ kotak",L,"l",600,31.05,33.3),("Senang simpan",L,"l",665,31.7,33.3),
  ("Tak tahu nak",L,"l",A,35.0,36.6),("beli apa?",L,"l",B,35.4,36.6),
  ("Gift set",R,"r",A,37.1,38.5),("Yootree",R,"r",B,37.9,38.5),
  ("Tekan",R,"r",A,38.6,39.9),("beg kuning",R,"r",B,38.8,39.9),

@@ -2,6 +2,7 @@ import sys,os,subprocess,numpy as np,wave
 sys.path.insert(0,os.path.dirname(__file__))
 from PIL import Image
 from cap import caption,place,intro_frames
+from pop3d import frame as popframe
 import specs
 W="/tmp/claude-0/s/400101615368/scratchpad/"; OUT=W+"out/"; os.makedirs(OUT,exist_ok=True)
 name=sys.argv[1]; V=getattr(specs,name.upper()); FPS=30
@@ -15,6 +16,10 @@ N=int(dur*FPS)
 INTRO_END=2.9
 def overlay(t):
     im=Image.new("RGBA",(1080,1920),(0,0,0,0)); used=False
+    for nm,h,cx,cy,a,b,side in V.get("pops",[]):
+        a-=off; b-=off
+        if a<=t<b:
+            pi,dx,dy=popframe(nm,h,t-a,b-a,side); im.alpha_composite(pi,(cx+dx,cy+dy)); used=True
     for c,x,al,y,a,b in imgs:
         if a<=t<b:
             p=min(1,(t-a)/0.25); q=min(1,(b-t)/0.2); al_=min(p,q)
