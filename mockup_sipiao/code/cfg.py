@@ -36,3 +36,17 @@ V={
  cards=[(17.0,19.9,"ma"),(24.5,27.3,"Hn"),(31.0,34.6,"Mx")],
  disc=[(2.4,5.8),(14.0,17.0),(39.8,42.1)]),
 }
+SEGS4=[(3,0.0,4.3),(2,0.0,8.55),(1,11.5,19.18),(2,18.4,26.5),(3,36.5,42.1)]
+def make4():
+    caps=[];disc=[];g=0.0
+    for src,a,b in SEGS4:
+        for t0,t1,txt,slot in V[src]["caps"]:
+            if a<=t0<b: caps.append((t0-a+g,min(t1,b)-a+g,txt,slot))
+        for t0,t1 in V[src]["disc"]:
+            if a<=t0<b: disc.append((t0-a+g,min(t1,b)-a+g))
+        g+=b-a
+    # cards (global time): m**a selepas "8000 pieces", M* selepas list borong
+    gC=4.3+8.55; gD=gC+7.68; gE=gD+8.1
+    cards=[(gC+4.1,gD,"ma"),(gE,gE+3.0,"Mx")]
+    return dict(end=g,caps=caps,cards=cards,disc=disc)
+V[4]=make4()
