@@ -166,5 +166,5 @@ else:
     open(O + "fc.txt", "w").write(";".join(fc))
     out = W + f"Genki_Active_Pants_v{V}.mp4"
     args += ["-filter_complex_script", O + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out]
+             "-crf", os.environ.get("CRF", "22"), "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out]
     subprocess.run(args, check=True); print(out)
