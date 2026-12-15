@@ -16,7 +16,9 @@ V = {
    ("Seller tengah promo", "🔥", T, Y[1], 33.5, 34.9),
    ("Tekan beg kuning", "👇", T, Y[1], 35.0, 37.4),
  ]),
- "v2": dict(trim=(0.5, 54.3), foam=(28.2, 3.4), items=[
+ "v2": dict(trim=(0.5, 54.3), foam=(28.2, 3.4),
+   feedback=dict(start=8.4, offs=(0.0, 1.0, 2.0), end=4.6, cards=("fb/c1.png", "fb/c2.png", "fb/c3.png")),
+   items=[
    ("Tak hapak, tak kepam", "✅", T, Y[1], 3.4, 5.6),
    ("Ramai yang repeat", "🔁", T, Y[1], 9.1, 10.9),
    ("3 in 1", None, B, Y[0], 15.2, 19.6),
