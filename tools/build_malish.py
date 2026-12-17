@@ -87,21 +87,21 @@ def anim_card(c,t):
         dd=t-0.3; paste(c,emoji("⏳",120),540,640,scale=back(dd/0.4),alpha=clamp(dd/0.2),rot=20*math.sin(dd*6))
 SC=[
  dict(src="0919",a=0.0,b=3.5,kind="title"),
- dict(src="0918",a=1.0,b=4.0,cap=("Botol & part pump bertimbun","😩")),
+ dict(src="0918",a=0.3,b=3.2,cap=("Botol & part pump bertimbun","😩")),
  dict(src="0918",a=9.0,b=12.0,cap=("Nasib ada ni","🤍")),
- dict(src="0918",a=25.0,b=28.0,cap=("Angkat rak atas dulu",None)),
+ dict(src="0918",a=27.2,b=28.8,cap=("Angkat rak atas",None)),
  dict(src="0918",a=35.0,b=38.0,cap=("Botol susun kat bawah",None)),
- dict(src="0918",a=47.0,b=50.0,cap=("Pump cup pun muat","👌")),
+ dict(src="0918",a=46.8,b=49.3,cap=("Pump cup pun muat","👌")),
  dict(src="0918",a=96.0,b=99.0,cap=("Benda kecik letak atas",None)),
  dict(src="0918",a=135.0,b=138.0,cap=("Masukkan 1 tablet detergent",None)),
  dict(src="0918",a=156.0,b=159.0,cap=("Tutup & tekan start",None)),
- dict(src="0919",a=21.5,b=24.5,pills=[("Wash Rapid · 19 min","⚡",0.15),("Wash Normal · 29 min","🫧",0.9)]),
- dict(src="0919",a=15.0,b=18.0,pills=[("Drying · 60 min","🌬️",0.15),("Sterile · 10 min","✅",0.9)]),
- dict(src="0919",a=24.5,b=26.5,kind="card"),
+ dict(src="0919",a=23.0,b=26.0,pills=[("Wash Rapid · 19 min","⚡",0.15),("Wash Normal · 29 min","🫧",0.9)]),
+ dict(src="0919",a=15.8,b=18.8,pills=[("Drying · 60 min","🌬️",0.15),("Sterile · 10 min","✅",0.9)]),
+ dict(src="0919",a=26.8,b=28.8,kind="card"),
  dict(src="0922",a=1.0,b=4.0,cap=("Siap!","✨")),
- dict(src="0922",a=7.0,b=10.0,cap=("Tengok hasil dia","👀")),
- dict(src="0922",a=31.0,b=34.0,cap=("Part pump pun sama",None)),
- dict(src="0922",a=53.0,b=56.0,cap=("Berbaloi ke tak?","🤔")),
+ dict(src="0922",a=6.0,b=8.6,cap=("Tengok hasil dia","👀")),
+ dict(src="0922",a=32.4,b=35.4,cap=("Part pump pun sama",None)),
+ dict(src="0922",a=54.0,b=57.0,cap=("Berbaloi ke tak?","🤔")),
 ]
 def overlay_frame(s,t):
     c=Image.new("RGBA",(1080,1920)); r=None
@@ -118,7 +118,7 @@ for i in pick:
     if MODE=="stills":
         tt=d*0.7 if "pills" not in s else 2.5
         fn=O+f"st{i:02d}.png"
-        subprocess.run(["ffmpeg","-v","error","-y","-ss",str(s["a"]+tt),"-i",W+f"/raw/{s['src']}.mov","-frames:v","1","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"+(",gblur=sigma=18,eq=brightness=-0.12" if s.get("kind")=="card" else ""),fn],check=True)
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",str(s["a"]+tt),"-i",W+f"/raw/{s['src']}.mov","-frames:v","1","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"+(",eq=brightness=-0.18:saturation=0.85" if s.get("kind")=="card" else ""),fn],check=True)
         fr=Image.open(fn).convert("RGBA"); ov,_=overlay_frame(s,tt if s.get("kind")!="title" else 3.0); fr.alpha_composite(ov); fr.convert("RGB").save(O+f"st{i:02d}.jpg",quality=88); continue
     fd=O+f"ov{i:02d}/"; os.makedirs(fd,exist_ok=True)
     for k in range(N):
@@ -128,7 +128,7 @@ for i in pick:
     if s.get("kind")=="title": ding.append(start+r)
     vf=(f"scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,"
         f"zoompan=z='1+0.07*on/{N}':d=1:x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':s={RES[0]}x{RES[1]}:fps={FPS}")
-    if s.get("kind")=="card": vf+=",gblur=sigma=%d,eq=brightness=-0.12"%(18 if RES[0]==1080 else 9)
+    if s.get("kind")=="card": vf+=",eq=brightness=-0.18:saturation=0.85"
     out=O+f"seg{i:02d}.mp4"
     subprocess.run(["ffmpeg","-v","error","-y","-ss",str(s["a"]),"-t",f"{d:.3f}","-i",W+f"/raw/{s['src']}.mov","-framerate",str(FPS),"-i",fd+"%04d.png",
         "-filter_complex",f"[0:v]{vf},setsar=1[bg];[bg][1:v]overlay=0:0:eof_action=pass,format=yuv420p[v]","-map","[v]","-an","-frames:v",str(N),
