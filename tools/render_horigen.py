@@ -10,10 +10,13 @@ FONT = S + "fonts/Kalam-Bold.ttf"
 INK = (40, 36, 40); ACC = (214, 51, 108)   # tulisan gelap + kata kunci pink
 
 # ---------- potong delay (masa sumber c.mov) ----------
-KEEP = [(0.30, 16.72), (17.02, 34.10), (34.70, 67.00)]
+# (mula, tamat, zoom) — zoom >1 = punch-in sikit untuk sorok jump cut
+KEEP = [(0.30, 10.34, 1.0), (11.24, 16.72, 1.0), (17.02, 32.10, 1.0), (35.90, 49.55, 1.0), (53.80, 67.00, 1.08)]
+# dibuang: "dan macam biasa lah", jeda, "So kalau nak dukung... tak rasa berat sangat lah",
+#          "Jadi bila kita letak dekat belakang... tak ada" (ulang maksud "tak sakit bahu")
 def T(t):  # masa sumber -> masa output
     o = 0
-    for a, b in KEEP:
+    for a, b, _ in KEEP:
         if t <= b: return o + max(0, t - a)
         o += b - a
     return o
@@ -58,7 +61,7 @@ cap([L("Facing ke *dalam*")],     ("l", YL + 156), 11.50, 12.70)
 cap([L("Kain *lembut*")],         ("r", YL),       14.00, 16.70)
 cap([L("Tak *panas*")],           ("r", YL + 78),  15.62, 16.70)
 cap([L("Tampung sehingga *12kg*")], ("c", 420),    18.12, 20.30)
-cap([L("Hila dah *12.8kg*,"), L("still boleh pakai!")], ("c", 420), 21.00, 24.10)   # atas B-roll
+cap([L("Hayla dah *12.8kg*,"), L("still boleh pakai!")], ("c", 420), 21.00, 24.10)   # atas B-roll
 # kata husband (atas B-roll)
 cap([L("Kurang *tekanan*")],      ("r", YL),       29.38, 32.20)
 cap([L("Kurang *beban*")],        ("r", YL + 78),  30.84, 32.20)
@@ -67,13 +70,33 @@ cap([L("Lagi *ringan*")],         ("l", YL + 78),  37.00, 37.95)
 cap([L("Kain *tebal*,"), L("tapi tak panas")], ("c", 420), 39.94, 41.70)
 cap([L("Ada *jaring*"), L("tampung kepala baby")], ("l", YL), 42.62, 47.40)
 cap([L("Tali pun *tebal*")],      ("r", YL),       48.24, 49.70)
-cap([L("Tak *sakit*")],           ("l", YL),       52.00, 53.75)
-cap([L("Tak *rimas*")],           ("l", YL + 78),  52.90, 53.75)
 cap([L("Tak sakit *bahu*")],      ("r", YL),       55.96, 58.30)
 cap([L("Tak *lenguh* bahu")],     ("r", YL + 78),  57.20, 58.30)
 cap([L("*Berkualiti*")],          ("c", 420),      60.94, 63.40)
 cap([L("Harga *tak mahal*")],     ("c", 498),      61.82, 63.40)
 cap([L("Baby Carrier *Horigen*")], ("c", 440),     64.64, 66.90)
+
+# ---------- doodle contoh dukung belakang (ilustrasi, bukan footage) ----------
+def doodle_back(scale=1.0):
+    k = 4; W, H = 300, 400; im = Image.new("RGBA", (W*k, H*k), (0,0,0,0)); d = ImageDraw.Draw(im)
+    P_ = lambda pts: [(x*k, y*k) for x, y in pts]; lw = 7*k; ink = INK + (255,)
+    def ln(pts): d.line(P_(pts), fill=ink, width=lw, joint="curve"); [d.ellipse(((x-3.5)*k,(y-3.5)*k,(x+3.5)*k,(y+3.5)*k), fill=ink) for x, y in (pts[0], pts[-1])]
+    def circ(cx, cy, r, fill): d.ellipse(((cx-r)*k,(cy-r)*k,(cx+r)*k,(cy+r)*k), fill=fill, outline=ink, width=lw)
+    ln([(162,262),(152,365),(138,368)]); ln([(196,262),(208,365),(224,368)])               # kaki
+    d.rounded_rectangle((148*k,108*k,206*k,270*k), radius=24*k, fill=(255,255,255,255), outline=ink, width=lw)  # badan
+    circ(178, 70, 32, (250,226,205,255))                                                    # kepala
+    d.rounded_rectangle((80*k,118*k,152*k,226*k), radius=26*k, fill=(150,150,158,255), outline=ink, width=lw)  # panel carrier
+    circ(116, 100, 24, (250,226,205,255))                                                   # kepala baby
+    ln([(92,212),(78,246)]); ln([(140,220),(160,248)])                                     # kaki baby
+    ln([(128,122),(168,112),(204,170)])                                                     # tali bahu
+    d.rounded_rectangle((80*k,214*k,210*k,232*k), radius=8*k, fill=(150,150,158,255), outline=ink, width=lw-2*k)  # tali pinggang
+    ln([(204,132),(226,190),(204,214)])                                                     # tangan
+    im = im.resize((int(W*scale), int(H*scale)), Image.LANCZOS)
+    g = Image.new("RGBA", (im.width+40, im.height+40), (0,0,0,0)); a = im.split()[3]
+    halo = Image.new("RGBA", g.size, (255,255,255,0)); m = Image.new("L", g.size, 0); m.paste(a, (20,20))
+    m = m.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(5)); halo.putalpha(m.point(lambda v: min(235, v*2)))
+    g.alpha_composite(halo); g.alpha_composite(im, (20,20)); return g
+DOODLE = (doodle_back(0.85), (790, 430), 9.40, 12.70)   # (img, (x,y), mula, tamat) masa sumber
 
 # ---------- intro tajuk: typing ----------
 TITLE = ["Baby Carrier", "Horigen 3 in 1"]; TSZ = 74; TY = 300
@@ -93,9 +116,9 @@ TF = title_frames(); t_done = T_START + len(TF) / CPS   # masa "tring"
 
 # ---------- B-roll (masa sumber main: [a,b), fail, mula dalam fail) ----------
 BROLL = [
-    (20.40, 24.10, "a", 13.0),   # "tengok tu Hila dah 12.8kg, still boleh pakai"
-    (26.40, 32.20, "b",  7.8),   # husband: kurang tekanan, kurang beban
-    (35.90, 37.95, "b", 23.8),   # rasa lagi selesa, lagi ringan
+    (20.40, 24.10, "a", 13.0),   # "tengok tu Hayla dah 12.8kg, still boleh pakai"
+    (26.40, 32.10, "b",  7.8),   # husband: kurang tekanan, kurang beban
+    (35.90, 37.95, "b", 13.5),   # rasa lagi selesa, lagi ringan
 ]
 
 def pos_xy(im, pos):
@@ -108,8 +131,10 @@ def frame_at(t_src):
     for a, b, f, off in BROLL:
         if a <= t_src < b: src, ts = S + f"raw/{f}.mov", off + (t_src - a); break
     else: src, ts = S + "raw/c.mov", t_src
-    p = O + "_f.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ts:.3f}", "-i", src, "-frames:v", "1", "-vf", "scale=1080:1920", p], check=True)
+    p = O + "_f.png"; z = 1.0
+    if src.endswith("c.mov"): z = next((zz for a, b, zz in KEEP if a <= t_src <= b), 1.0)
+    vf = f"scale={int(1080*z)//2*2}:{int(1920*z)//2*2},crop=1080:1920"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ts:.3f}", "-i", src, "-frames:v", "1", "-vf", vf, p], check=True)
     return Image.open(p).convert("RGBA")
 def mock():
     md = S + "mock/"; os.makedirs(md, exist_ok=True); shots = []
@@ -127,6 +152,7 @@ def mock():
         im = frame_at(t)
         for ci, pos, a, b in P:
             if a <= t < b: im.alpha_composite(ci, pos_xy(ci, pos))
+        if DOODLE[2] <= t < DOODLE[3]: im.alpha_composite(DOODLE[0], DOODLE[1])
         shots.append((t, im))
     for i, (t, im) in enumerate(shots):
         im = im.convert("RGB"); ImageDraw.Draw(im).text((20, 1860), f"{T(t):05.2f}s", fill="red", font=ImageFont.truetype(FONT, 40))
@@ -158,11 +184,12 @@ def render():
         items.append((n, (1080 - ti.width) // 2, TY - 20, a, b, "fadeout" if k == full - 1 else "none"))
     for i, (ci, pos, a, b) in enumerate(P):
         n = O + f"c{i}.png"; ci.save(n); x, y = pos_xy(ci, pos); items.append((n, x, y, T(a), T(b), "pop"))
+    DOODLE[0].save(O + "doodle.png"); items.append((O + "doodle.png", DOODLE[1][0], DOODLE[1][1], T(DOODLE[2]), T(DOODLE[3]), "pop"))
     tring(O + "tring.wav")
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", S + "raw/c.mov"]
     fc = []; vs = []; aus = []
-    for i, (a, b) in enumerate(KEEP):
-        fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920,setsar=1[v{i}]")
+    for i, (a, b, z) in enumerate(KEEP):
+        fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale={int(1080*z)//2*2}:{int(1920*z)//2*2},crop=1080:1920,setsar=1[v{i}]")
         fc.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={b-a-0.03:.3f}:d=0.03[a{i}]")
         vs.append(f"[v{i}][a{i}]")
     fc.append("".join(vs) + f"concat=n={len(KEEP)}:v=1:a=1[base][aud]"); prev = "base"; idx = 1
