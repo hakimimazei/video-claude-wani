@@ -1,0 +1,38 @@
+Durasi output: 56.6s (asal 88.4s)
+
+BAHAGIAN DISIMPAN (masa raw):
+   0.00 -  9.15
+  10.50 - 13.30
+  13.62 - 23.30
+  23.58 - 29.72
+  30.02 - 32.95
+  33.80 - 35.15
+  36.70 - 41.65
+  46.05 - 54.95
+  67.80 - 69.62
+  73.98 - 76.42
+  79.05 - 85.45
+
+INTRO: "HINS Bottle Brush Set" typing 0.15-1.30s, bunyi tring pada 1.30s, hilang 2.9s
+
+CAPTION (masa output):
+    2.8-  6.0  [kiri]  Travel friendly
+    3.7-  6.0  [kanan]  Harga rahmah
+    6.0-  9.2  [kiri]  Ada di beg kuning
+   10.6- 12.0  [kanan]  Siap ada sabun
+   15.7- 23.8  [kanan]  3 berus 1 set
+   17.0- 23.8  [kanan]  Berus botol
+   19.5- 23.8  [kanan]  Berus puting
+   21.7- 23.8  [kanan]  Berus celah
+   26.0- 27.8  [kiri]  Sabun dalam berus
+   28.9- 32.1  [kiri]  Tekan, terus berbuih
+   32.1- 33.9  [kanan]  Senang bawa travel
+   34.7- 37.0  [kanan]  Tak perlu sabun lain
+   37.6- 43.1  [kiri]  Sesuai untuk:
+   38.5- 43.1  [kiri]  Balik kampung
+   39.5- 43.1  [kiri]  Vacation
+   44.5- 45.9  [kanan]  Satu set dah cukup
+   46.6- 50.2  [kiri]  Sabun wangi & lembut
+   48.3- 50.2  [kiri]  Sesuai botol susu baby
+   53.9- 56.6  [kanan]  Wajib ada satu!
+   54.8- 56.6  [kanan]  Senang bawa travel

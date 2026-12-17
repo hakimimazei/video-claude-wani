@@ -1,0 +1,143 @@
+# HINS Bottle Brush Set: cut + caption kiri/kanan + intro typing + bunyi tring
+# Guna: WORK=<folder> python3 render_hins.py mock   -> mockup still sahaja
+#       WORK=<folder> python3 render_hins.py render -> render video penuh
+import sys, os, subprocess, wave, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+S = os.environ.get("WORK", "./work/")
+O = S + "ov/"; os.makedirs(O, exist_ok=True)
+RAW = S + "raw/raw.mov"
+def F(w, sz): return ImageFont.truetype(S + f"fonts/Poppins-{w}.ttf", sz)
+
+# ---------- cut (masa sumber) ----------
+EDL = [(0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72), (30.02, 32.95),
+       (33.80, 35.15), (36.70, 41.65), (46.05, 54.95), (67.80, 69.62), (73.98, 76.42), (79.05, 85.45)]
+def m(t):  # masa sumber -> masa output
+    acc = 0
+    for a, b in EDL:
+        if t < a: return acc
+        if t <= b: return acc + t - a
+        acc += b - a
+    return acc
+DUR = m(1e9)
+
+# ---------- teks ----------
+D = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+def wrap(txt, f, maxw):
+    lines, cur = [], ""
+    for w in txt.split():
+        t = (cur + " " + w).strip()
+        if D.textlength(t, font=f) > maxw and cur: lines.append(cur); cur = w
+        else: cur = t
+    return lines + [cur]
+def text_img(txt, sz=40, w=600, align="left", maxw=330):
+    f = F(w, sz); lines = wrap(txt, f, maxw); lh = int(sz * 1.25)
+    W = int(max(D.textlength(l, font=f) for l in lines)) + 40; H = lh * len(lines) + 30
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for i, l in enumerate(lines):
+        lw = D.textlength(l, font=f); x = 20 if align == "left" else W - 20 - lw
+        y = 15 + i * lh
+        ImageDraw.Draw(sh).text((x + 2, y + 4), l, font=f, fill=(0, 0, 0, 200))
+        ImageDraw.Draw(im).text((x, y), l, font=f, fill="white", stroke_width=2, stroke_fill=(15, 15, 15))
+    sh = sh.filter(ImageFilter.GaussianBlur(5)); sh.alpha_composite(im); return sh
+
+L, R = "L", "R"
+# (mula_sumber, tamat_sumber, teks, sisi, y)
+CAP = [
+    (2.80, 6.00, "Travel friendly", L, 600),
+    (3.70, 6.00, "Harga rahmah", R, 600),
+    (6.00, 9.15, "Ada di beg kuning", L, 560),
+    (12.00, 13.30, "Siap ada sabun", R, 600),
+    (17.40, 25.70, "3 berus 1 set", R, 560),
+    (18.70, 25.70, "Berus botol", R, None),
+    (21.20, 25.70, "Berus puting", R, None),
+    (23.60, 25.70, "Berus celah", R, None),
+    (27.90, 29.72, "Sabun dalam berus", L, 600),
+    (31.10, 35.15, "Tekan, terus berbuih", L, 600),
+    (36.70, 38.50, "Senang bawa travel", R, 600),
+    (39.30, 41.65, "Tak perlu sabun lain", R, 600),
+    (46.60, 52.10, "Sesuai untuk:", L, 560),
+    (47.50, 52.10, "Balik kampung", L, None),
+    (48.50, 52.10, "Vacation", L, None),
+    (53.50, 54.95, "Satu set dah cukup", R, 600),
+    (68.50, 76.42, "Sabun wangi & lembut", L, 600),
+    (74.60, 76.42, "Sesuai botol susu baby", L, None),
+    (82.80, 85.45, "Wajib ada satu!", R, 600),
+    (83.70, 85.45, "Senang bawa travel", R, None),
+]
+items = []  # (png, x, y, a_out, b_out)
+prev_bottom = 0
+for k, (a, b, txt, side, y) in enumerate(CAP):
+    im = text_img(txt, align="left" if side == L else "right")
+    if y is None: y = prev_bottom - 8
+    prev_bottom = y + im.height
+    x = 30 if side == L else 1080 - 30 - im.width
+    n = O + f"c{k}.png"; im.save(n); items.append((n, x, y, m(a), m(b)))
+
+# intro typing
+TITLE = "HINS Bottle Brush Set"; T0, CH, HOLD = 0.15, 0.055, 2.9
+TF = F(700, 66); TY = 330
+full = text_img(TITLE, 66, 700, maxw=2000)
+TW = full.width; TX = (1080 - TW) // 2
+typing = []
+for i in range(1, len(TITLE) + 1):
+    if TITLE[i - 1] == " ": continue
+    im = Image.new("RGBA", full.size, (0, 0, 0, 0)); part = text_img(TITLE[:i], 66, 700, maxw=2000)
+    im.alpha_composite(part, (0, 0)); n = O + f"t{i}.png"; im.save(n)
+    typing.append((n, T0 + (i - 1) * CH))
+TEND = T0 + len(TITLE) * CH  # bunyi tring di sini
+
+def tring(path, sr=48000):
+    t = np.arange(int(sr * 1.6)) / sr; s = np.zeros_like(t)
+    for f, a, d in [(1568, 1, 2.2), (2093, .6, 2.8), (3136, .35, 3.5), (4186, .2, 4.5)]:
+        s += a * np.sin(2 * np.pi * f * t) * np.exp(-d * t) * (1 + 0.15 * np.sin(2 * np.pi * 7 * t))
+    s *= np.minimum(1, t / 0.004) * 0.22 / np.abs(s).max() * 1.0
+    w = wave.open(path, "w"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+    w.writeframes((s * 32767).astype(np.int16).tobytes()); w.close()
+tring(S + "tring.wav")
+
+def ease(t, a): return max(0, 1 - (t - a) / 0.25)
+def mock(t, out):
+    src = None; acc = 0
+    for a, b in EDL:
+        if t < acc + (b - a): src = a + t - acc; break
+        acc += b - a
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{src:.3f}", "-i", RAW, "-frames:v", "1", O + "_f.png"], check=True)
+    fr = Image.open(O + "_f.png").convert("RGBA")
+    if t < HOLD:
+        cur = [n for n, s in typing if s <= t]
+        if cur: fr.alpha_composite(Image.open(cur[-1]), (TX, TY))
+    for n, x, y, a, b in items:
+        if a <= t < b: fr.alpha_composite(Image.open(n), (x, int(y + 24 * ease(t, a))))
+    fr.convert("RGB").save(out)
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "mock"
+    print(f"durasi output: {DUR:.2f}s")
+    if mode == "mock":
+        os.makedirs(S + "mock", exist_ok=True)
+        ts = [1.4, 2.0] + sorted({round(b - 0.15, 2) for _, _, _, a, b in items})
+        for i, t in enumerate(ts): mock(t, S + f"mock/m{i:02d}_{t:05.2f}.jpg")
+        sys.exit()
+    # ---------- render ----------
+    sel = "+".join(f"between(t,{a},{b})" for a, b in EDL)
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", RAW, "-i", S + "tring.wav"]
+    fc = [f"[0:v]select='{sel}',setpts=N/30/TB,fps=30,scale=1080:1920[base]",
+          f"[0:a]aselect='{sel}',asetpts=N/SR/TB[va]",
+          f"[1:a]adelay={int(TEND*1000)}|{int(TEND*1000)},volume=1.0[tr]",
+          "[va][tr]amix=inputs=2:duration=first:normalize=0[aout]"]
+    prev = "base"; idx = 2
+    ov = [(n, TX, TY, s, (typing[j + 1][1] if j + 1 < len(typing) else HOLD), False) for j, (n, s) in enumerate(typing)]
+    ov += [(n, x, y, a, b, True) for n, x, y, a, b in items]
+    for n, x, y, a, b, anim in ov:
+        d = b - a; args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", n]
+        fo = 0.2 if (anim or b == HOLD) else 0
+        fi = 0.25 if anim else 0
+        flt = f"[{idx}:v]format=rgba" + (f",fade=t=in:st=0:d={fi}:alpha=1" if fi else "") + (f",fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1" if fo else "") + f",setpts=PTS+{a:.3f}/TB[o{idx}]"
+        fc.append(flt)
+        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if anim else str(y)
+        fc.append(f"[{prev}][o{idx}]overlay=x={x}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{idx}]")
+        prev = f"v{idx}"; idx += 1
+    open(S + "fc.txt", "w").write(";".join(fc))
+    args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
+             "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "HINS_Bottle_Brush_Set.mp4"]
+    subprocess.run(args, check=True)
