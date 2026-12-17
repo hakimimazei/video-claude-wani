@@ -8,7 +8,9 @@ S = os.environ.get("WORK", "./work/")
 VER = os.environ.get("VER", "v1")
 O = S + f"ov_{VER}/"; os.makedirs(O, exist_ok=True)
 RAW = S + "raw/raw.mov"
-def F(w, sz): return ImageFont.truetype(S + f"fonts/Poppins-{w}.ttf", sz)
+def F(w, sz):  # v1 Poppins, v2 Nunito (lebih bulat)
+    if VER == "v1": return ImageFont.truetype(S + f"fonts/Poppins-{w}.ttf", sz)
+    return ImageFont.truetype(S + f"fonts/Nunito-{ {600: 700, 700: 800}[w] }.ttf", int(sz * 1.08))
 
 # ---------- cut (masa sumber) ----------
 EDL = [(0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72), (30.02, 32.95),
@@ -42,7 +44,7 @@ def text_img(txt, sz=40, w=600, align="left", maxw=330):
         lw = D.textlength(l, font=f); x = 20 if align == "left" else W - 20 - lw
         y = 15 + i * lh
         ImageDraw.Draw(sh).text((x + 2, y + 4), l, font=f, fill=(0, 0, 0, 200))
-        ImageDraw.Draw(im).text((x, y), l, font=f, fill="white", stroke_width=2, stroke_fill=(15, 15, 15))
+        ImageDraw.Draw(im).text((x, y), l, font=f, fill="white", stroke_width=2 if VER == "v1" else 3, stroke_fill=(15, 15, 15))
     sh = sh.filter(ImageFilter.GaussianBlur(5)); sh.alpha_composite(im); return sh
 
 L, R = "L", "R"
@@ -72,16 +74,21 @@ CAP = [
 items = []  # (png, x, y, a_out, b_out)
 prev_bottom = 0
 for k, (a, b, txt, side, y) in enumerate(CAP):
+    if VER == "v2":  # kedudukan lain: sisi bertukar, lebih bawah (paras dagu/bahu)
+        side = R if side == L else L
+        if y is not None: y += 190
+        side, y = {"Tekan, terus berbuih": (L, 790), "3 berus 1 set": (R, 740)}.get(txt, (side, y))
+        if txt.startswith("Berus "): side = R
     im = text_img(txt, align="left" if side == L else "right")
     if y is None: y = prev_bottom - 8
     prev_bottom = y + im.height
     x = 30 if side == L else 1080 - 30 - im.width
-    n = O + f"c{k}.png"; im.save(n); items.append((n, x, y, m(a), m(b)))
+    n = O + f"c{k}.png"; im.save(n); items.append((n, x, y, m(a), m(b), side))
 
 # intro typing
 TITLE = "HINS Bottle Brush Set"; T0, CH = (0.15, 0.055) if VER == "v1" else (m(0.0) + 0.1, 0.055)
 HOLD = T0 + 2.75
-TF = F(700, 66); TY = 330
+TY = 330 if VER == "v1" else 400
 full = text_img(TITLE, 66, 700, maxw=2000)
 TW = full.width; TX = (1080 - TW) // 2
 typing = []
@@ -112,8 +119,10 @@ def mock(t, out):
     if T0 <= t < HOLD:
         cur = [n for n, s in typing if s <= t]
         if cur: fr.alpha_composite(Image.open(cur[-1]), (TX, TY))
-    for n, x, y, a, b in items:
-        if a <= t < b: fr.alpha_composite(Image.open(n), (x, int(y + 24 * ease(t, a))))
+    for n, x, y, a, b, sd in items:
+        if a <= t < b:
+            dx = 0 if VER == "v1" else int((-50 if sd == L else 50) * ease(t, a))
+            fr.alpha_composite(Image.open(n), (x + dx, int(y + (24 if VER == "v1" else 0) * ease(t, a))))
     fr.convert("RGB").save(out)
 
 if __name__ == "__main__":
@@ -121,7 +130,7 @@ if __name__ == "__main__":
     print(f"durasi output: {DUR:.2f}s")
     if mode == "mock":
         os.makedirs(S + "mock", exist_ok=True)
-        ts = [1.4, 2.0] + sorted({round(b - 0.15, 2) for _, _, _, a, b in items})
+        ts = [1.4, 2.0] + sorted({round(b - 0.15, 2) for _, _, _, a, b, _ in items})
         md = S + f"mock_{VER}/"; os.makedirs(md, exist_ok=True)
         ts = [T0 + 1.25, T0 + 1.9] + ts[2:]
         for i, t in enumerate(ts): mock(t, md + f"m{i:02d}_{t:05.2f}.jpg")
@@ -129,21 +138,27 @@ if __name__ == "__main__":
     # ---------- render ----------
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", RAW, "-i", S + "tring.wav"]
     fc = [f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920[sv{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={b-a-0.012:.3f}:d=0.012[sa{i}]" for i, (a, b) in enumerate(EDL)]
-    fc.append("".join(f"[sv{i}][sa{i}]" for i in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=1[base][va]")
+    if VER == "v1":
+        fc.append("".join(f"[sv{i}][sa{i}]" for i in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=1[base][va]")
+    else:  # pull in pada cut hook -> intro
+        Tc = m(0.0); z = f"(1+0.28*pow(max(0\\,1-abs(t-{Tc:.3f})/0.35)\\,2))"
+        fc.append("".join(f"[sv{i}][sa{i}]" for i in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=1[cv][va]")
+        fc.append(f"[cv]scale=w='trunc(1080*{z}/2)*2':h='trunc(1920*{z}/2)*2':eval=frame,crop=1080:1920,setsar=1[base]")
     fc += [
           f"[1:a]adelay={int(TEND*1000)}|{int(TEND*1000)},volume=1.0[tr]",
           "[va][tr]amix=inputs=2:duration=first:normalize=0[aout]"]
     prev = "base"; idx = 2
     ov = [(n, TX, TY, s, (typing[j + 1][1] if j + 1 < len(typing) else HOLD), False) for j, (n, s) in enumerate(typing)]
-    ov += [(n, x, y, a, b, True) for n, x, y, a, b in items]
+    ov += [(n, x, y, a, b, sd) for n, x, y, a, b, sd in items]
     for n, x, y, a, b, anim in ov:
         d = b - a; args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", n]
         fo = 0.2 if (anim or b == HOLD) else 0
         fi = 0.25 if anim else 0
         flt = f"[{idx}:v]format=rgba" + (f",fade=t=in:st=0:d={fi}:alpha=1" if fi else "") + (f",fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1" if fo else "") + f",setpts=PTS+{a:.3f}/TB[o{idx}]"
         fc.append(flt)
-        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if anim else str(y)
-        fc.append(f"[{prev}][o{idx}]overlay=x={x}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{idx}]")
+        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if (anim and VER == "v1") else str(y)
+        xe = f"'{x}{'-' if anim == L else '+'}50*max(0\\,1-(t-{a:.3f})/0.25)'" if (anim and VER != "v1") else str(x)
+        fc.append(f"[{prev}][o{idx}]overlay=x={xe}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{idx}]")
         prev = f"v{idx}"; idx += 1
     open(S + "fc.txt", "w").write(";".join(fc))
     args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
