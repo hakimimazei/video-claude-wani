@@ -1,7 +1,8 @@
 # HINS Bottle Brush Set: cut + caption kiri/kanan + intro typing + bunyi tring
 # Guna: WORK=<folder> python3 render_hins.py mock   -> mockup still sahaja
 #       WORK=<folder> python3 render_hins.py render -> render video penuh
-#       VER=v2 -> versi 2 (hook tekan sabun keluar buih dulu, baru intro tajuk)
+#       VER=v2 -> versi 2 (hook tekan sabun keluar buih dulu, pull in, baru intro tajuk)
+#       VER=v3 -> versi pendek ~28s (hook 3 berus, flash putih, Fredoka, zoom perlahan + punch zoom)
 import sys, os, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = os.environ.get("WORK", "./work/")
@@ -10,6 +11,7 @@ O = S + f"ov_{VER}/"; os.makedirs(O, exist_ok=True)
 RAW = S + "raw/raw.mov"
 def F(w, sz):  # v1 Poppins, v2 Nunito (lebih bulat)
     if VER == "v1": return ImageFont.truetype(S + f"fonts/Poppins-{w}.ttf", sz)
+    if VER == "v3": return ImageFont.truetype(S + f"fonts/Fredoka-{w}.ttf", int(sz * 1.08))
     return ImageFont.truetype(S + f"fonts/Nunito-{ {600: 700, 700: 800}[w] }.ttf", int(sz * 1.08))
 
 # ---------- cut (masa sumber) ----------
@@ -18,6 +20,9 @@ EDL = [(0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72), (30.02, 32.
 if VER == "v2":  # hook: tekan sabun keluar buih, kemudian intro
     EDL = [(31.05, 32.95), (33.80, 35.15), (0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72),
            (36.70, 41.65), (46.05, 54.95), (67.80, 69.62), (73.98, 76.42), (79.05, 85.45)]
+if VER == "v3":
+    EDL = [(14.85, 18.38), (0.00, 5.12), (10.50, 13.30), (25.62, 29.72), (30.02, 32.95), (33.80, 35.15),
+           (36.70, 38.58), (67.80, 69.62), (79.05, 85.45)]
 def m(t):  # masa sumber -> masa output (EDL boleh tak ikut urutan)
     acc = 0
     for a, b in EDL:
@@ -43,6 +48,10 @@ def text_img(txt, sz=40, w=600, align="left", maxw=330):
     for i, l in enumerate(lines):
         lw = D.textlength(l, font=f); x = 20 if align == "left" else W - 20 - lw
         y = 15 + i * lh
+        if VER == "v3":  # terbalik: tulisan hitam, outline putih
+            ImageDraw.Draw(sh).text((x + 2, y + 4), l, font=f, fill=(0, 0, 0, 90), stroke_width=5, stroke_fill=(0, 0, 0, 90))
+            ImageDraw.Draw(im).text((x, y), l, font=f, fill=(20, 20, 20), stroke_width=5, stroke_fill="white")
+            continue
         ImageDraw.Draw(sh).text((x + 2, y + 4), l, font=f, fill=(0, 0, 0, 200))
         ImageDraw.Draw(im).text((x, y), l, font=f, fill="white", stroke_width=2 if VER == "v1" else 3, stroke_fill=(15, 15, 15))
     sh = sh.filter(ImageFilter.GaussianBlur(5)); sh.alpha_composite(im); return sh
@@ -71,6 +80,20 @@ CAP = [
     (82.80, 85.45, "Wajib ada satu!", R, 600),
     (83.70, 85.45, "Senang bawa travel", R, None),
 ]
+if VER == "v3":  # zigzag: kiri atas / kanan bawah
+    CAP = [
+        (16.00, 18.38, "Bukan 1 berus...", R, 640),
+        (17.40, 18.38, "tapi 3 berus!", R, None),
+        (2.80, 5.12, "Travel friendly", L, 640),
+        (3.70, 5.12, "Harga rahmah", R, 860),
+        (12.00, 13.30, "Siap ada sabun", L, 640),
+        (27.90, 29.72, "Sabun dalam berus", R, 860),
+        (31.10, 35.15, "Tekan je", L, 640),
+        (33.80, 35.15, "terus berbuih", L, None),
+        (36.70, 38.58, "Convenient untuk travel", L, 860),
+        (68.50, 69.62, "Sabun wangi", R, 640),
+        (82.50, 85.45, "Wajib ada satu!", L, 860),
+    ]
 items = []  # (png, x, y, a_out, b_out)
 prev_bottom = 0
 for k, (a, b, txt, side, y) in enumerate(CAP):
@@ -88,7 +111,7 @@ for k, (a, b, txt, side, y) in enumerate(CAP):
 # intro typing
 TITLE = "HINS Bottle Brush Set"; T0, CH = (0.15, 0.055) if VER == "v1" else (m(0.0) + 0.1, 0.055)
 HOLD = T0 + 2.75
-TY = 330 if VER == "v1" else 400
+TY = {"v1": 330, "v2": 400}.get(VER, 430)
 full = text_img(TITLE, 66, 700, maxw=2000)
 TW = full.width; TX = (1080 - TW) // 2
 typing = []
@@ -121,8 +144,9 @@ def mock(t, out):
         if cur: fr.alpha_composite(Image.open(cur[-1]), (TX, TY))
     for n, x, y, a, b, sd in items:
         if a <= t < b:
-            dx = 0 if VER == "v1" else int((-50 if sd == L else 50) * ease(t, a))
-            fr.alpha_composite(Image.open(n), (x + dx, int(y + (24 if VER == "v1" else 0) * ease(t, a))))
+            dx = 0 if VER != "v2" else int((-50 if sd == L else 50) * ease(t, a))
+            dy = {"v1": 24, "v2": 0}.get(VER, -24) * ease(t, a)
+            fr.alpha_composite(Image.open(n), (x + dx, int(y + dy)))
     fr.convert("RGB").save(out)
 
 if __name__ == "__main__":
@@ -137,8 +161,13 @@ if __name__ == "__main__":
         sys.exit()
     # ---------- render ----------
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", RAW, "-i", S + "tring.wav"]
-    fc = [f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920[sv{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={b-a-0.012:.3f}:d=0.012[sa{i}]" for i, (a, b) in enumerate(EDL)]
-    if VER == "v1":
+    def zoom(i, a, b):  # v3: zoom perlahan ~8% selang in/out, punch zoom pada "wajib ada satu"
+        if VER != "v3": return ""
+        d = b - a; z = f"(1+0.08*t/{d:.2f})" if i % 2 == 0 else f"(1.08-0.08*t/{d:.2f})"
+        if a <= 82.8 <= b: z = f"(1+0.03*t/{d:.2f}+0.12*min(1\\,max(0\\,(t-{82.8-a:.2f})/0.15)))"
+        return f",scale=w='trunc(1080*{z}/2)*2':h='trunc(1920*{z}/2)*2':eval=frame,crop=1080:1920,setsar=1"
+    fc = [f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920{zoom(i, a, b)}[sv{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={b-a-0.012:.3f}:d=0.012[sa{i}]" for i, (a, b) in enumerate(EDL)]
+    if VER != "v2":
         fc.append("".join(f"[sv{i}][sa{i}]" for i in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=1[base][va]")
     else:  # pull in pada cut hook -> intro
         Tc = m(0.0); z = f"(1+0.28*pow(max(0\\,1-abs(t-{Tc:.3f})/0.35)\\,2))"
@@ -150,14 +179,19 @@ if __name__ == "__main__":
     prev = "base"; idx = 2
     ov = [(n, TX, TY, s, (typing[j + 1][1] if j + 1 < len(typing) else HOLD), False) for j, (n, s) in enumerate(typing)]
     ov += [(n, x, y, a, b, sd) for n, x, y, a, b, sd in items]
+    if VER == "v3":  # flash putih pada cut hook -> intro
+        Image.new("RGBA", (1080, 1920), (255, 255, 255, 255)).save(O + "flash.png"); Tc = m(0.0)
+        ov.append((O + "flash.png", 0, 0, Tc - 0.12, Tc + 0.30, "F"))
     for n, x, y, a, b, anim in ov:
         d = b - a; args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", n]
         fo = 0.2 if (anim or b == HOLD) else 0
         fi = 0.25 if anim else 0
+        if anim == "F": fi, fo = 0.12, 0.28
         flt = f"[{idx}:v]format=rgba" + (f",fade=t=in:st=0:d={fi}:alpha=1" if fi else "") + (f",fade=t=out:st={d-fo:.2f}:d={fo}:alpha=1" if fo else "") + f",setpts=PTS+{a:.3f}/TB[o{idx}]"
         fc.append(flt)
-        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if (anim and VER == "v1") else str(y)
-        xe = f"'{x}{'-' if anim == L else '+'}50*max(0\\,1-(t-{a:.3f})/0.25)'" if (anim and VER != "v1") else str(x)
+        cap = anim in (L, R)
+        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if (cap and VER == "v1") else f"'{y}-24*max(0\\,1-(t-{a:.3f})/0.25)'" if (cap and VER == "v3") else str(y)
+        xe = f"'{x}{'-' if anim == L else '+'}50*max(0\\,1-(t-{a:.3f})/0.25)'" if (cap and VER == "v2") else str(x)
         fc.append(f"[{prev}][o{idx}]overlay=x={xe}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{idx}]")
         prev = f"v{idx}"; idx += 1
     open(S + "fc.txt", "w").write(";".join(fc))
