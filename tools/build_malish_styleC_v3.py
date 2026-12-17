@@ -50,7 +50,7 @@ def typer(c,t,lines,em=None,sz=54,y0=260,per=0.028,start=0.05,cursor=True):
         s=l[:max(0,min(len(l),left))]; left-=len(l)
         full=D.textlength(l,font=f)+((sz+14) if (em and k==len(lines)-1) else 0); x0=540-full/2; y=ys+k*lh
         ImageDraw.Draw(c).text((x0,y),s,font=f,fill=INK,anchor="lm")
-        if cursor and t>start and (left<0 or (k==len(lines)-1)) and (t<done or (int(t*3)%2==0 and t<done+0.8)) and (left<0 or k==len(lines)-1):
+        if cursor and t>start+0.12 and (left<0 or (k==len(lines)-1)) and (t<done or (int(t*3)%2==0 and t<done+0.8)) and (left<0 or k==len(lines)-1):
             if left<0 or n==total:
                 cx=x0+D.textlength(s,font=f)+6; ImageDraw.Draw(c).rectangle((cx,y-sz*0.42,cx+6,y+sz*0.42),fill=PINK); cursor=False
         if em and k==len(lines)-1 and t>done:
