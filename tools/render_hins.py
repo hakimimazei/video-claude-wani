@@ -1,24 +1,29 @@
 # HINS Bottle Brush Set: cut + caption kiri/kanan + intro typing + bunyi tring
 # Guna: WORK=<folder> python3 render_hins.py mock   -> mockup still sahaja
 #       WORK=<folder> python3 render_hins.py render -> render video penuh
+#       VER=v2 -> versi 2 (hook tekan sabun keluar buih dulu, baru intro tajuk)
 import sys, os, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = os.environ.get("WORK", "./work/")
-O = S + "ov/"; os.makedirs(O, exist_ok=True)
+VER = os.environ.get("VER", "v1")
+O = S + f"ov_{VER}/"; os.makedirs(O, exist_ok=True)
 RAW = S + "raw/raw.mov"
 def F(w, sz): return ImageFont.truetype(S + f"fonts/Poppins-{w}.ttf", sz)
 
 # ---------- cut (masa sumber) ----------
 EDL = [(0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72), (30.02, 32.95),
        (33.80, 35.15), (36.70, 41.65), (46.05, 54.95), (67.80, 69.62), (73.98, 76.42), (79.05, 85.45)]
-def m(t):  # masa sumber -> masa output
+if VER == "v2":  # hook: tekan sabun keluar buih, kemudian intro
+    EDL = [(31.05, 32.95), (33.80, 35.15), (0.00, 9.15), (10.50, 13.30), (13.62, 23.30), (23.58, 29.72),
+           (36.70, 41.65), (46.05, 54.95), (67.80, 69.62), (73.98, 76.42), (79.05, 85.45)]
+def m(t):  # masa sumber -> masa output (EDL boleh tak ikut urutan)
     acc = 0
     for a, b in EDL:
-        if t < a: return acc
-        if t <= b: return acc + t - a
+        if a <= t <= b: return acc + t - a
         acc += b - a
-    return acc
-DUR = m(1e9)
+    nxt = min((a for a, b in EDL if a > t), default=None)
+    return m(nxt) if nxt is not None else acc
+DUR = sum(b - a for a, b in EDL)
 
 # ---------- teks ----------
 D = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
@@ -52,7 +57,7 @@ CAP = [
     (21.20, 25.70, "Berus puting", R, None),
     (23.60, 25.70, "Berus celah", R, None),
     (27.90, 29.72, "Sabun dalam berus", L, 600),
-    (31.10, 35.15, "Tekan, terus berbuih", L, 600),
+    (31.10 if VER == "v1" else 31.40, 35.15, "Tekan, terus berbuih", L, 600),
     (36.70, 38.50, "Senang bawa travel", R, 600),
     (39.30, 41.65, "Tak perlu sabun lain", R, 600),
     (46.60, 52.10, "Sesuai untuk:", L, 560),
@@ -74,7 +79,8 @@ for k, (a, b, txt, side, y) in enumerate(CAP):
     n = O + f"c{k}.png"; im.save(n); items.append((n, x, y, m(a), m(b)))
 
 # intro typing
-TITLE = "HINS Bottle Brush Set"; T0, CH, HOLD = 0.15, 0.055, 2.9
+TITLE = "HINS Bottle Brush Set"; T0, CH = (0.15, 0.055) if VER == "v1" else (m(0.0) + 0.1, 0.055)
+HOLD = T0 + 2.75
 TF = F(700, 66); TY = 330
 full = text_img(TITLE, 66, 700, maxw=2000)
 TW = full.width; TX = (1080 - TW) // 2
@@ -103,7 +109,7 @@ def mock(t, out):
         acc += b - a
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{src:.3f}", "-i", RAW, "-frames:v", "1", O + "_f.png"], check=True)
     fr = Image.open(O + "_f.png").convert("RGBA")
-    if t < HOLD:
+    if T0 <= t < HOLD:
         cur = [n for n, s in typing if s <= t]
         if cur: fr.alpha_composite(Image.open(cur[-1]), (TX, TY))
     for n, x, y, a, b in items:
@@ -116,13 +122,15 @@ if __name__ == "__main__":
     if mode == "mock":
         os.makedirs(S + "mock", exist_ok=True)
         ts = [1.4, 2.0] + sorted({round(b - 0.15, 2) for _, _, _, a, b in items})
-        for i, t in enumerate(ts): mock(t, S + f"mock/m{i:02d}_{t:05.2f}.jpg")
+        md = S + f"mock_{VER}/"; os.makedirs(md, exist_ok=True)
+        ts = [T0 + 1.25, T0 + 1.9] + ts[2:]
+        for i, t in enumerate(ts): mock(t, md + f"m{i:02d}_{t:05.2f}.jpg")
         sys.exit()
     # ---------- render ----------
-    sel = "+".join(f"between(t,{a},{b})" for a, b in EDL)
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", RAW, "-i", S + "tring.wav"]
-    fc = [f"[0:v]select='{sel}',setpts=N/30/TB,fps=30,scale=1080:1920[base]",
-          f"[0:a]aselect='{sel}',asetpts=N/SR/TB[va]",
+    fc = [f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920[sv{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={b-a-0.012:.3f}:d=0.012[sa{i}]" for i, (a, b) in enumerate(EDL)]
+    fc.append("".join(f"[sv{i}][sa{i}]" for i in range(len(EDL))) + f"concat=n={len(EDL)}:v=1:a=1[base][va]")
+    fc += [
           f"[1:a]adelay={int(TEND*1000)}|{int(TEND*1000)},volume=1.0[tr]",
           "[va][tr]amix=inputs=2:duration=first:normalize=0[aout]"]
     prev = "base"; idx = 2
@@ -139,5 +147,5 @@ if __name__ == "__main__":
         prev = f"v{idx}"; idx += 1
     open(S + "fc.txt", "w").write(";".join(fc))
     args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "25", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "HINS_Bottle_Brush_Set.mp4"]
+             "-crf", "25", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + ("HINS_Bottle_Brush_Set.mp4" if VER == "v1" else f"HINS_Bottle_Brush_Set_{VER}.mp4")]
     subprocess.run(args, check=True)
