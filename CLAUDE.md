@@ -20,6 +20,10 @@ Balas dalam Bahasa Melayu santai. Ikut skill `videozainur` untuk asas, dan perat
 - Betulkan ejaan Whisper: "posh bag" → "pouch bag", "paru" → "Paruu".
 - Jangan tambah dakwaan yang user tak sebut.
 
+## Bunyi (SFX)
+- **Tring magic** (`sfx/tring_magic.wav`, jana semula dengan `tools/make_tring.py`): 3 nada naik lembut. Guna bila tajuk typing animation habis ditaip. Ini bunyi pilihan user — guna ni bila user minta bunyi "tringg".
+- Selain SFX yang diminta, video senyap / audio raw ikut keperluan; lagu user letak sendiri dalam TikTok.
+
 ## Aliran kerja
 1. Download raw dari Drive: `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`.
 2. Semak: ffprobe + contact sheet bertanda masa.
