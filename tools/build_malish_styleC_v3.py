@@ -79,7 +79,7 @@ SC=[
  dict(src="0918",a=5.6,b=8.5,freeze=True,cap=(["botol & part pump","dah bertimbun"],"🫠")),
  dict(src="0918",a=9.0,b=12.0,cap=(["jom try benda ni"],"✨")),
  dict(src="0918",a=27.2,b=28.9,cap=(["angkat rak atas"],None)),
- dict(src="0918",a=35.0,b=38.0,cap=(["botol letak terbalik","kat bawah"],None)),
+ dict(src="0918",a=37.5,b=40.1,freeze=True,cap=(["botol letak terbalik","kat bawah"],None)),
  dict(src="0918",a=46.8,b=49.3,cap=(["pump cup pun muat"],"👌")),
  dict(src="0918",a=103.8,b=106.8,cap=(["ring & puting","kat rak atas"],None)),
  dict(src="0918",a=135.0,b=138.0,cap=(["1 biji tablet je"],"🤍")),
