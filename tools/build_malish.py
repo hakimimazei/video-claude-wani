@@ -145,18 +145,15 @@ open(O+"list.txt","w").write("".join(f"file '{p}'\n" for p in parts))
 subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",O+"list.txt","-c","copy",O+"video.mp4"],check=True)
 # bunyi tringggg (sintesis sendiri: loceng 2 nada)
 import numpy as np,wave as _w
-sr=44100; L=2.6; tt=np.arange(int(sr*L))/sr; sig=np.zeros_like(tt)
-notes=[1568,1976,2349,2637,3136,3951,4699,5274]   # naik macam taburan magic
-for k,f in enumerate(notes):
-    t0=k*0.055; m=tt>=t0; x=tt[m]-t0; amp=0.55*(0.85**k)
-    env=np.minimum(1,x/0.012)*np.exp(-x*2.6)
-    vib=1+0.003*np.sin(2*np.pi*6*x)
-    sig[m]+=amp*env*(np.sin(2*np.pi*f*vib*x)+0.18*np.sin(2*np.pi*2*f*x)*np.exp(-x*6))
+sr=44100; L=1.9; tt=np.arange(int(sr*L))/sr; sig=np.zeros_like(tt)
+# chime 3 nada naik (C7-G7-C8), sine tulen, pudar licin ~ ikut contoh user
+for t0,f,amp in [(0.0,2093,0.35),(0.06,3136,1.0),(0.12,4186,0.85)]:
+    m=tt>=t0; x=tt[m]-t0
+    sig[m]+=amp*np.minimum(1,x/0.008)*np.exp(-2.8*x)*np.sin(2*np.pi*f*x)
 dry=sig.copy()
-for d,g in [(0.07,0.35),(0.13,0.25),(0.21,0.18),(0.33,0.12),(0.47,0.08)]:   # gema lembut
+for d,g in [(0.09,0.18),(0.17,0.10),(0.29,0.05)]:
     n=int(d*sr); sig[n:]+=g*dry[:-n]
-k=np.ones(4)/4; sig=np.convolve(sig,k,mode="same")   # lembutkan bucu tinggi
-sig*=np.minimum(1,(L-tt)/0.4); sig=sig/np.abs(sig).max()*0.38
+sig*=np.minimum(1,(L-tt)/0.3); sig=sig/np.abs(sig).max()*0.42
 st=np.int16(np.stack([sig,sig],1)*32767); fw=_w.open(O+"ding.wav","wb"); fw.setnchannels(2); fw.setsampwidth(2); fw.setframerate(sr); fw.writeframes(st.tobytes()); fw.close()
 tot=start; dl=int(ding[0]*1000) if ding else 0
 subprocess.run(["ffmpeg","-v","error","-y","-i",O+"video.mp4","-i",O+"ding.wav","-filter_complex",f"[1:a]adelay={dl}|{dl},apad,atrim=0:{tot:.3f},aformat=channel_layouts=stereo[a]",
