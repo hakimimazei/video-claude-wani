@@ -1,0 +1,26 @@
+# (file, start, end, popup_text, emoji)  popup None = tiada pop-up baru
+SEGS=[
+("0956",0.3,5.0,None,None),            # title typing
+("0957",4.6,8.4,"Jom keluar!","🚗"),
+("0958",0.0,3.6,"Turun beli kopi","☕"),
+("0959",3.4,7.2,None,None),
+("0959",12.4,16.6,"Kopi dah sampai!","🤤"),
+("0961",0.2,4.0,None,None),
+("0962",0.0,4.8,"Sampai Ayam Gepuk!","🍗"),
+("0962",15.4,19.2,"Order dulu","📝"),
+("0963",0.4,4.4,"Nasi dah sampai!","🍛"),
+("0964",1.4,5.8,None,None),
+("0965",0.0,5.0,"Jom makan!","🤲"),
+("0967",8.6,13.4,"Sedapnyaa","😋"),
+("0968",11.0,15.6,None,None),
+("0970",8.6,11.8,"Licin! Siap makan","✅"),
+("JPG",0,2.0,None,None),
+("0973",0.0,4.8,"Dah keluar kedai","😆"),
+("0975",0.0,4.8,"Shopping time","🛍️"),
+("0976",0.0,3.6,"Dah beli!","✨"),
+("0977",0.0,2.8,"Ambil anak sekolah","🎒"),
+("0978",9.4,13.8,None,None),
+("0979",0.0,2.6,"Sampai rumah","🏠"),
+("0979",4.4,8.0,None,None),
+("0979",9.6,12.8,"Alhamdulillah","🤍"),
+]
