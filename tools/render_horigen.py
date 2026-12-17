@@ -55,7 +55,7 @@ def cap(lines, pos, a, b, sz=56): P.append((text_img(lines, sz, pos[0]), pos, a,
 YL = 440  # paras asas kiri/kanan (tepi kepala, atas lukisan)
 # list "boleh..." keluar satu-satu, kiri
 cap([L("*Front* facing")],        ("l", YL),       8.20, 12.70)
-cap([L("Dukung *belakang*")],     ("l", YL + 78),  9.40, 12.70)
+cap([L("Pikul *belakang*")],      ("l", YL + 78),  9.40, 12.70)
 cap([L("Facing ke *dalam*")],     ("l", YL + 156), 11.50, 12.70)
 # kain
 cap([L("Kain *lembut*")],         ("r", YL),       14.00, 16.70)
@@ -96,7 +96,15 @@ def doodle_back(scale=1.0):
     halo = Image.new("RGBA", g.size, (255,255,255,0)); m = Image.new("L", g.size, 0); m.paste(a, (20,20))
     m = m.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(5)); halo.putalpha(m.point(lambda v: min(235, v*2)))
     g.alpha_composite(halo); g.alpha_composite(im, (20,20)); return g
-DOODLE = (doodle_back(0.85), (790, 430), 9.40, 12.70)   # (img, (x,y), mula, tamat) masa sumber
+def photo_card(path, w=300):
+    im = Image.open(path).convert("RGBA"); im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS)
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=28, fill=255); im.putalpha(m)
+    lab = text_img([[("gambar hiasan", INK)]], 26, "c")
+    g = Image.new("RGBA", (w + 40, im.height + 40 + lab.height - 20), (0, 0, 0, 0))
+    sh = Image.new("RGBA", g.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((20, 26, 20 + w, 26 + im.height), radius=28, fill=(0, 0, 0, 90))
+    g.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10))); g.alpha_composite(im, (20, 20))
+    g.alpha_composite(lab, ((g.width - lab.width) // 2, 20 + im.height - 14)); return g
+DOODLE = (photo_card(S + "img/back.png"), (730, 410), 9.40, 12.70)   # (img, (x,y), mula, tamat) masa sumber
 
 # ---------- intro tajuk: typing ----------
 TITLE = ["Baby Carrier", "Horigen 3 in 1"]; TSZ = 74; TY = 300
@@ -209,7 +217,7 @@ def render():
     fc.append(f"[{idx}:a]adelay={int(T(t_done)*1000)}|{int(T(t_done)*1000)}[tr];[aud][tr]amix=inputs=2:duration=first:normalize=0[am]")
     open(S + "fc_h.txt", "w").write(";\n".join(fc))
     args += ["-filter_complex_script", S + "fc_h.txt", "-map", f"[{prev}]", "-map", "[am]", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "Horigen_3in1_v1.mp4"]
+             "-crf", "22", "-maxrate", "3600k", "-bufsize", "7200k", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "Horigen_3in1_v1.mp4"]
     subprocess.run(args, check=True)
 
 if __name__ == "__main__":
