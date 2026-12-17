@@ -139,5 +139,5 @@ if __name__ == "__main__":
         prev = f"v{idx}"; idx += 1
     open(S + "fc.txt", "w").write(";".join(fc))
     args += ["-filter_complex_script", S + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "HINS_Bottle_Brush_Set.mp4"]
+             "-crf", "25", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", S + "HINS_Bottle_Brush_Set.mp4"]
     subprocess.run(args, check=True)
