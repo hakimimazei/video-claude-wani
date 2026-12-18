@@ -52,7 +52,7 @@ def L(*parts):  # satu baris; "*kata*" = warna kunci
 # pos: ("l"|"r"|"c", y)   l = kiri (x=40), r = kanan (rapat x=1040), c = tengah atas
 P = []
 def cap(lines, pos, a, b, sz=56): P.append((text_img(lines, sz, pos[0]), pos, a, b))
-YL = 440  # paras asas kiri/kanan (tepi kepala, atas lukisan)
+YL = 420  # paras asas kiri/kanan (tepi kepala, atas lukisan)
 # list "boleh..." keluar satu-satu, kiri
 cap([L("*Front* facing")],        ("l", YL),       8.20, 12.70)
 cap([L("Pikul *belakang*")],      ("l", YL + 78),  9.40, 12.70)
@@ -104,7 +104,7 @@ def photo_card(path, w=300):
     sh = Image.new("RGBA", g.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((20, 26, 20 + w, 26 + im.height), radius=28, fill=(0, 0, 0, 90))
     g.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10))); g.alpha_composite(im, (20, 20))
     g.alpha_composite(lab, ((g.width - lab.width) // 2, 20 + im.height - 14)); return g
-DOODLE = (photo_card(S + "img/back.png"), (730, 410), 9.40, 12.70)   # (img, (x,y), mula, tamat) masa sumber
+DOODLE = (photo_card(S + "img/back.png", 230), (640, 360), 9.40, 12.70)   # (img, (x,y), mula, tamat) masa sumber
 
 # ---------- intro tajuk: typing ----------
 TITLE = ["Baby Carrier", "Horigen 3 in 1"]; TSZ = 74; TY = 300
@@ -131,7 +131,8 @@ BROLL = [
 
 def pos_xy(im, pos):
     side, y = pos
-    x = {"l": 10, "r": 1080 - im.width - 10, "c": (1080 - im.width) // 2}[side]
+    x = {"l": 90, "r": 1080 - im.width - 170,   # zon selamat TikTok (crop tepi + butang kanan)
+         "c": (1080 - im.width) // 2}[side]
     return x, y - 20
 
 # ---------- mockup ----------
