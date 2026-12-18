@@ -1,0 +1,47 @@
+V4 (v1_47e9) durasi selepas cut: 87.7s (asal 197s+)
+
+Bahagian disimpan (masa raw):
+    5.90 -   9.05
+   25.00 -  30.95
+   38.78 -  45.70
+   46.90 -  50.65
+   61.40 -  72.95
+   76.75 -  83.00
+   95.20 -  99.12
+  107.95 - 112.10
+  116.63 - 119.10
+  126.91 - 138.25
+  141.25 - 143.05
+  159.90 - 169.07
+  170.13 - 170.37
+  170.66 - 172.40
+  181.90 - 197.20
+
+Overlay (masa output):
+    0.0-  2.4  title Feminine Wash / Mamas Choice
+    2.5-  3.2  cap   Boleh guna masa pregnant?
+    4.2-  6.1  cap   Of course boleh!
+    7.4-  9.1  cap   Hormon tak stabil
+   13.2- 16.0  cap   Keputihan
+   14.2- 16.0  cap   Gatal-gatal
+   15.2- 16.0  cap   Tak selesa
+   16.1- 19.8  fb    feedback N
+   20.5- 24.7  cap   Tips cari feminine wash
+   23.1- 24.7  cap   Jangan yang harsh
+   28.2- 31.3  cap   Cari yang gentle
+   36.1- 41.5  cap   Prebiotik
+   38.6- 41.5  cap   Green tea
+   40.4- 41.5  cap   Lotus flower
+   42.6- 45.6  cap   Bahan semula jadi
+   44.8- 45.6  cap   Selamat untuk pregnant & BF mom
+   46.6- 48.1  cap   Belum kahwin pun boleh pakai
+   51.8- 56.7  cap   Prebiotik = makanan bakteria baik
+   58.0- 61.3  cap   Green tea = antibacterial
+   62.3- 67.3  cap   Lotus = kurangkan gatal
+   68.3- 72.4  cap   3 bahan penting
+   75.7- 77.8  cap   Gatal-gatal & keputihan?
+   79.4- 80.9  cap   Tak ada bahan kimia
+   80.9- 85.2  fb    feedback K
+   86.5- 87.7  cap   Tengok beg kuning
+   28.2- 31.3  broll IMG_0989 @ 54.0s
+   31.4- 35.1  broll IMG_0989 @ 4.0s

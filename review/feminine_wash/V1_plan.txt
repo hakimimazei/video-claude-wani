@@ -1,0 +1,26 @@
+V1 (v4_6775) durasi selepas cut: 33.2s (asal 57s+)
+
+Bahagian disimpan (masa raw):
+    3.60 -  20.55
+   34.60 -  39.35
+   45.25 -  54.40
+   54.65 -  56.95
+
+Overlay (masa output):
+    0.0-  2.4  title Feminine Wash / Mamas Choice
+    2.5-  5.0  cap   Selalu gatal-gatal?
+    3.4-  5.0  cap   Keluar keputihan?
+    5.8-  8.0  fb    feedback D
+    9.0- 12.9  cap   Prebiotik
+   10.7- 12.9  cap   Green tea
+   12.0- 12.9  cap   Lotus flower
+   14.2- 16.9  cap   Natural ingredient
+   15.5- 16.9  cap   Selamat untuk pregnant mom
+   18.1- 21.6  cap   pH 3.5 sahaja
+   19.9- 21.6  cap   Selamat untuk kawasan bawah
+   24.1- 28.0  cap   Jangan pilih yang harsh
+   28.0- 30.8  cap   Pilih yang gentle
+   28.0- 30.8  fb    feedback H
+   31.0- 33.1  cap   Tekan beg kuning
+    5.8-  7.8  broll IMG_0989 @ 4.0s
+   28.0- 30.8  broll IMG_0989 @ 54.0s

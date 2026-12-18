@@ -1,0 +1,29 @@
+V3 (v2_78bc) durasi selepas cut: 50.5s (asal 91s+)
+
+Bahagian disimpan (masa raw):
+    2.50 -  11.29
+   11.60 -  16.97
+   24.76 -  36.97
+   37.30 -  44.35
+   68.75 -  75.97
+   79.30 -  87.95
+   89.60 -  90.80
+
+Overlay (masa output):
+    0.0-  2.4  title Feminine Wash / Mamas Choice
+    2.5-  2.6  cap   Tak nak kena GBS?
+    2.7-  6.0  fb    feedback G
+    6.0-  7.2  cap   2 kali sehari
+    8.4- 26.3  cap   Prebiotik
+   15.1- 26.3  cap   Organic green tea
+   20.1- 26.3  cap   Lotus flower
+   27.6- 30.2  cap   Konsisten 4-5 hari
+   29.4- 30.2  cap   Dah nampak kesan
+   30.2- 33.4  fb    feedback D
+   34.1- 37.0  cap   Dermatology tested
+   38.0- 40.6  cap   Tak ada bahan kimia
+   41.9- 44.9  cap   Selalu gatal-gatal?
+   43.6- 44.9  cap   Keputihan banyak?
+   46.2- 49.3  cap   Pakai konsisten setiap hari
+   49.4- 50.5  cap   Jom cuba!
+   45.5- 49.2  broll IMG_0989 @ 52.0s
