@@ -53,7 +53,7 @@ def photo(path, w=600):
 TITLE = ["Vacuum Wireless", "Ringan Murah"]
 if VID == "A":
     RAW = "a.mov"
-    SEG = [(1.5, 8.75), (11.75, 21.4), (23.05, 38.2), (39.35, 57.15), (59.15, 67.8)]
+    SEG = [(1.5, 4.15), (4.62, 8.75), (11.75, 21.4), (23.05, 38.2), (40.62, 54.55), (59.15, 67.8)]
     BROLL = [(30.0, 35.65, 1.6)]   # (mula, tamat, offset dalam B-roll)
     PHOTO = []                     # (mula, tamat, y)
     T0 = 1.5                       # tajuk mula
@@ -79,7 +79,7 @@ if VID == "A":
     ]
 else:
     RAW = "b.mov"
-    SEG = [(1.0, 12.15), (14.75, 18.95), (20.2, 33.2), (37.05, 40.45), (44.0, 46.6), (48.2, 52.75), (66.1, 83.3)]
+    SEG = [(1.0, 12.15), (14.75, 18.95), (20.2, 31.6), (37.05, 40.45), (44.0, 46.0), (48.2, 52.75), (66.1, 76.05), (76.35, 83.3)]
     BROLL = [(66.1, 71.3, 8.0)]
     PHOTO = [(24.0, 27.15, 960)]
     T0 = 1.0
@@ -94,9 +94,8 @@ else:
         (28.68, 31.50, [("Wireless", WHITE)], "✅", 1120),
         (29.64, 31.50, [("Ringan", WHITE)], "✅", 1190),
         (30.40, 31.50, [("Murah", YEL)], "✅", 1260),
-        (31.88, 33.20, [("Sangat ringan", WHITE)], "🪶", 1160),
         (37.66, 40.45, [("Power sedut", WHITE), ("kuat", YEL)], "💨", 1160),
-        (44.06, 46.60, [("Tekan je", WHITE)], "👆", 1160),
+        (44.06, 46.00, [("Tekan je", WHITE)], "👆", 1160),
         (51.04, 52.75, [("Power kuat", YEL)], "💪", 1160),
         (66.26, 71.30, [("Sedut kotoran lantai", WHITE)], "✨", 1160),
         (73.40, 76.00, [("Sedut senang je", WHITE)], "✅", 1120),
@@ -257,7 +256,7 @@ else:
     out = S + f"Vacuum_Wireless_{VID}.mp4"
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", mid, "-f", "rawvideo", "-pix_fmt", "rgba", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mid,
-                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
+                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     fi = 0; sz = W * H * 4
     while True:
