@@ -88,10 +88,11 @@ def segments(v):
         cur = a
         for sa, sb in sil:
             if sb <= a or sa >= b: continue
-            if sb - sa < 0.45: continue
-            e = min(b, sa + 0.12)
+            if sb - sa < v.get("mingap", 0.45): continue
+            pd = v.get("pad", 0.11)
+            e = min(b, sa + pd)
             if e - cur > 0.15: segs.append((cur, e))
-            cur = max(cur, sb - 0.10)
+            cur = max(cur, sb - pd)
         if b - cur > 0.15: segs.append((cur, b))
     return segs
 
