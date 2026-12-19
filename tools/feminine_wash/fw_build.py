@@ -52,6 +52,31 @@ def caption(txt, em=None, th=None, sz=56):
     if em: e = emoji(em, es); im.alpha_composite(e, (x, (h - e.height) // 2))
     return shadowed(im, 5, (0, 3), 170)
 
+import re
+def caption_pod(txt, em=None, th=None, sz=66):
+    parts = [(m.group(0)) for m in re.finditer(r"\*[^*]+\*|~[^~]+~|[^*~]+", txt)]
+    while True:
+        f = fnt("Nunito_900Black.ttf", sz)
+        runs = []
+        for p_ in parts:
+            col = (255, 255, 255)
+            if p_.startswith("*"): col = (255, 110, 175); p_ = p_[1:-1]
+            elif p_.startswith("~"): col = (255, 214, 64); p_ = p_[1:-1]
+            runs.append((p_, col, D.textlength(p_, font=f)))
+        tw = sum(r[2] for r in runs); es = int(sz * 0.95); ts = 96
+        w = int(tw) + (es + 16 if em else 0) + (ts + 8 + 18 if th else 0) + 50
+        if w <= 1030 or sz <= 44: break
+        sz -= 2
+    h = max(int(sz * 1.55), ts + 24 if th else 0)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 25
+    if th: t = thumb(th, ts); im.alpha_composite(t, (x, (h - t.height) // 2)); x += t.width + 18
+    for p_, col, lw in runs:
+        d.text((x, h / 2), p_, font=f, fill=col, anchor="lm", stroke_width=6, stroke_fill=(35, 12, 28))
+        x += lw
+    x += 16
+    if em: e = emoji(em, es); im.alpha_composite(e, (int(x), (h - e.height) // 2))
+    return shadowed(im, 8, (0, 5), 150)
+
 def title():
     f1 = fnt("Fredoka_700Bold.ttf", 100); f2 = fnt("Kalam_700Bold.ttf", 84)
     w, h = 1000, 270; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -111,7 +136,8 @@ def events(name):
     ev = [dict(kind="title", img=title(), y=1270, a=0.0, b=2.4)]
     for a, b, txt, em, y, th in v["cap"]:
         A = max(m(a), 2.5 if m(a) < 2.5 else 0); B = m(b) if b else A + 2
-        ev.append(dict(kind="cap", img=caption(txt, em, th), y=y - 40, a=A, b=B, txt=txt, th=th, grp=round(B, 2)))
+        pod = v.get("style") == "podcast"
+        ev.append(dict(kind="cap", img=(caption_pod if pod else caption)(txt, em, th), y=y if pod else y - 40, a=A, b=B, txt=txt, th=th, grp=round(B, 2), pop=pod))
     for g in {e["grp"] for e in ev if e.get("th")}:
         items = [e for e in ev if e.get("th") and e["grp"] == g]
         if len(items) > 1:
@@ -189,11 +215,18 @@ def sfx():
 def render(name):
     segs, m, dur, ev, br = events(name); v = VIDEOS[name]; d = OUT + name + "/"; os.makedirs(d, exist_ok=True)
     # peringkat 1: potong setiap bahagian -> sambung
-    lst = []
+    lst = []; z = v.get("zoom"); close = False; last = 0.0; acc = 0.0
     for i, (a, b) in enumerate(segs):
         o = d + f"seg{i:02d}.mp4"; L = b - a
+        vf = "scale=1080:1920,fps=30,format=yuv420p"
+        if z:
+            if acc - last >= 3.5 and acc > 2.4: close = not close; last = acc
+            if close:
+                cw, chh = int(1080 / z) // 2 * 2, int(1920 / z) // 2 * 2; fx, fy = v["focus"]
+                vf = f"scale=1080:1920,crop={cw}:{chh}:{int(fx*(1-1/z))}:{int(fy*(1-1/z))},scale=1080:1920:flags=lanczos,fps=30,format=yuv420p"
+        acc += L
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", W + "raw/" + v["raw"] + ".mov", "-t", f"{L:.3f}",
-            "-vf", "scale=1080:1920,fps=30,format=yuv420p", "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03",
+            "-vf", vf, "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "pcm_s16le", "-ac", "2", d + f"seg{i:02d}.mov"], check=True)
         lst.append(f"file '{d}seg{i:02d}.mov'")
     open(d + "list.txt", "w").write("\n".join(lst))
@@ -210,8 +243,14 @@ def render(name):
     for j, e in enumerate(ev):
         p = d + f"ov{j}.png"; e["img"].save(p); L = e["b"] - e["a"]; x = e.get("x", (1080 - e["img"].width) // 2)
         args += ["-loop", "1", "-framerate", "30", "-t", f"{L:.2f}", "-i", p]
-        fc.append(f"[{k}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={max(0,L-0.2):.2f}:d=0.2:alpha=1,setpts=PTS+{e['a']:.3f}/TB[o{j}]")
-        fc.append(f"[{prev}][o{j}]overlay=x={x}:y='{e['y']}+24*max(0\\,1-(t-{e['a']:.3f})/0.25)':eof_action=pass:enable='between(t,{e['a']:.3f},{e['b']:.3f})'[ov{j}]")
+        if e.get("pop"):
+            iw, ih = e["img"].size
+            sc = "if(lt(t\\,0.12)\\,0.72+t/0.12*0.36\\,if(lt(t\\,0.22)\\,1.08-(t-0.12)/0.1*0.08\\,1))"
+            fc.append(f"[{k}:v]format=rgba,fade=t=in:st=0:d=0.1:alpha=1,fade=t=out:st={max(0,L-0.15):.2f}:d=0.15:alpha=1,scale=w='trunc(iw*{sc}/2)*2':h=-2:eval=frame,setpts=PTS+{e['a']:.3f}/TB[o{j}]")
+            fc.append(f"[{prev}][o{j}]overlay=x='{x}+({iw}-w)/2':y='{e['y']}+({ih}-h)/2':eval=frame:eof_action=pass:enable='between(t,{e['a']:.3f},{e['b']:.3f})'[ov{j}]")
+        else:
+            fc.append(f"[{k}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={max(0,L-0.2):.2f}:d=0.2:alpha=1,setpts=PTS+{e['a']:.3f}/TB[o{j}]")
+            fc.append(f"[{prev}][o{j}]overlay=x={x}:y='{e['y']}+24*max(0\\,1-(t-{e['a']:.3f})/0.25)':eof_action=pass:enable='between(t,{e['a']:.3f},{e['b']:.3f})'[ov{j}]")
         prev = f"ov{j}"; k += 1
     sounds = [(1, 0.05)] + [(2, e["a"]) for e in ev if e["kind"] == "fb"]
     for j, (inp, t) in enumerate(sounds):
