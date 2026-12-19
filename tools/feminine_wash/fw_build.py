@@ -106,6 +106,13 @@ def caption_pill(txt, em=None, th=None, sz=48):
     out.alpha_composite(shadowed(txt_l, 5, (0, 3), 235))
     return out
 
+ING_ROW = {"pre": (140, 316, 915, 497), "tea": (140, 528, 915, 710), "lotus": (140, 740, 915, 921)}
+def ing_card(key, width=820):
+    c = ING.crop(ING_ROW[key]); c = c.resize((width, int(width * c.height / c.width)), Image.LANCZOS).convert("RGBA")
+    m_ = Image.new("L", c.size, 0); ImageDraw.Draw(m_).rounded_rectangle((0, 0, c.width - 1, c.height - 1), 26, fill=255); c.putalpha(m_)
+    im = Image.new("RGBA", (c.width + 40, c.height + 40), (0, 0, 0, 0)); im.alpha_composite(c, (20, 16))
+    return shadowed(im, 10, (0, 6), 140)
+
 def title():
     f1 = fnt("Fredoka_700Bold.ttf", 100); f2 = fnt("Kalam_700Bold.ttf", 84)
     w, h = 1000, 270; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -177,6 +184,8 @@ def events(name):
     for a, b, k in v["fb"]:
         im = feedback(k); A = m(a); B = m(b)
         ev.append(dict(kind="fb", img=im, y=v.get("fb_y", 1440) - im.height // 2, a=A, b=B, txt="feedback " + k))
+    for a, b, k in v.get("ing", []):
+        im = ing_card(k); ev.append(dict(kind="ing", img=im, y=v.get("ing_y", 330) - im.height // 2, a=m(a), b=m(b), txt="ingredient " + k))
     br = [dict(a=m(a), b=m(b), src=s) for a, b, s in v["broll"]]
     sp = v.get("speed", 1.0)
     if sp != 1.0:
