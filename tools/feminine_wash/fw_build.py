@@ -119,7 +119,7 @@ def events(name):
             for e in items: e["x"] = x
     for a, b, k in v["fb"]:
         im = feedback(k); A = m(a); B = m(b)
-        ev.append(dict(kind="fb", img=im, y=1440 - im.height // 2, a=A, b=B, txt="feedback " + k))
+        ev.append(dict(kind="fb", img=im, y=v.get("fb_y", 1440) - im.height // 2, a=A, b=B, txt="feedback " + k))
     br = [dict(a=m(a), b=m(b), src=s) for a, b, s in v["broll"]]
     return segs, m, dur, ev, br
 
