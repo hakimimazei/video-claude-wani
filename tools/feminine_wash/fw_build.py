@@ -77,6 +77,35 @@ def caption_pod(txt, em=None, th=None, sz=66):
     if em: e = emoji(em, es); im.alpha_composite(e, (int(x), (h - e.height) // 2))
     return shadowed(im, 8, (0, 5), 150)
 
+def caption_pill(txt, em=None, th=None, sz=48):
+    parts = [m_.group(0) for m_ in re.finditer(r"\*[^*]+\*|~[^~]+~|[^*~]+", txt)]
+    f = fnt("Poppins_600SemiBold.ttf", sz); fp = fnt("Poppins_600SemiBold.ttf", sz - 4)
+    PK = (255, 92, 158); px, py = 16, 7
+    runs = []
+    for p_ in parts:
+        if p_[0] in "*~": t_ = p_[1:-1]; runs.append((t_, True, D.textlength(t_, font=fp) + 2 * px + 8))
+        else: runs.append((p_, False, D.textlength(p_, font=f)))
+    es = int(sz * 0.95); ts = 84
+    w = int(sum(r[2] for r in runs)) + (es + 14 if em else 0) + (ts + 8 + 16 if th else 0) + 40
+    h = max(int(sz * 1.7), ts + 20 if th else 0)
+    txt_l = Image.new("RGBA", (w, h), (0, 0, 0, 0)); box_l = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(txt_l); db = ImageDraw.Draw(box_l); x = 20
+    if th: t = thumb(th, ts); box_l.alpha_composite(t, (x, (h - t.height) // 2)); x += t.width + 16
+    for t_, hl, lw in runs:
+        if hl:
+            bb = D.textbbox((0, 0), t_, font=fp, anchor="lm")
+            bh = (bb[3] - bb[1]) + 2 * py + 6
+            db.rounded_rectangle((x + 4, h / 2 - bh / 2, x + lw - 4, h / 2 + bh / 2), radius=int(bh / 2.2), fill=PK)
+            d.text((x + px + 4, h / 2 + 1), t_, font=fp, fill="white", anchor="lm")
+        else:
+            d.text((x, h / 2), t_, font=f, fill="white", anchor="lm")
+        x += lw
+    x += 14
+    if em: e = emoji(em, es); box_l.alpha_composite(e, (int(x), (h - e.height) // 2))
+    out = shadowed(box_l, 6, (0, 4), 110)
+    out.alpha_composite(shadowed(txt_l, 5, (0, 3), 235))
+    return out
+
 def title():
     f1 = fnt("Fredoka_700Bold.ttf", 100); f2 = fnt("Kalam_700Bold.ttf", 84)
     w, h = 1000, 270; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -133,11 +162,13 @@ def mapper(segs):
 
 def events(name):
     v = VIDEOS[name]; segs = segments(v); m = mapper(segs); dur = sum(b - a for a, b in segs)
-    ev = [dict(kind="title", img=title(), y=1270, a=0.0, b=2.4)]
+    TD = v.get("title_dur", 2.4)
+    ev = [dict(kind="title", img=title(), y=1270, a=0.0, b=TD)]
     for a, b, txt, em, y, th in v["cap"]:
-        A = max(m(a), 2.5 if m(a) < 2.5 else 0); B = m(b) if b else A + 2
-        pod = v.get("style") == "podcast"
-        ev.append(dict(kind="cap", img=(caption_pod if pod else caption)(txt, em, th), y=y if pod else y - 40, a=A, b=B, txt=txt, th=th, grp=round(B, 2), pop=pod))
+        A = max(m(a), TD + 0.1 if m(a) < TD + 0.1 else 0); B = m(b) if b else A + 2
+        pod = v.get("style") in ("podcast", "podcast2")
+        cf = {"podcast": caption_pod, "podcast2": caption_pill}.get(v.get("style"), caption)
+        ev.append(dict(kind="cap", img=cf(txt, em, th), y=y if pod else y - 40, a=A, b=B, txt=txt, th=th, grp=round(B, 2), pop=pod))
     for g in {e["grp"] for e in ev if e.get("th")}:
         items = [e for e in ev if e.get("th") and e["grp"] == g]
         if len(items) > 1:
@@ -147,6 +178,12 @@ def events(name):
         im = feedback(k); A = m(a); B = m(b)
         ev.append(dict(kind="fb", img=im, y=v.get("fb_y", 1440) - im.height // 2, a=A, b=B, txt="feedback " + k))
     br = [dict(a=m(a), b=m(b), src=s) for a, b, s in v["broll"]]
+    sp = v.get("speed", 1.0)
+    if sp != 1.0:
+        for e in ev:
+            if e["kind"] != "title": e["a"] = max(e["a"] / sp, TD + 0.1); e["b"] = e["b"] / sp
+        for b in br: b["a"] /= sp; b["b"] /= sp
+        dur /= sp
     return segs, m, dur, ev, br
 
 def grab(path, t, out):
@@ -210,6 +247,14 @@ def sfx():
     tr = tr / np.abs(tr).max() * 0.55; write_wav(W + "tring.wav", tr)
     dg = bell(1568, 1.4, sr, 3.2) + 0.5 * bell(2349, 1.4, sr, 4.0)
     dg = dg / np.abs(dg).max() * 0.6; write_wav(W + "ding.wav", dg)
+    t = np.arange(int(0.09 * sr)) / sr  # pop lembut
+    pp = np.sin(2 * np.pi * (520 + 900 * np.exp(-t * 60)) * t) * np.exp(-t * 45)
+    write_wav(W + "pop.wav", pp / np.abs(pp).max() * 0.5)
+    n = int(0.45 * sr); rng = np.random.default_rng(1); nz = rng.standard_normal(n)  # whoosh
+    env = np.sin(np.pi * np.arange(n) / n) ** 2; out = np.zeros(n); y = 0.0
+    for i in range(n):
+        a = 0.02 + 0.25 * (i / n); y += a * (nz[i] - y); out[i] = y
+    out = out * env; write_wav(W + "whoosh.wav", out / np.abs(out).max() * 0.45)
 
 # ---- render (hanya bila diminta) ----
 def render(name):
@@ -218,15 +263,17 @@ def render(name):
     lst = []; z = v.get("zoom"); close = False; last = 0.0; acc = 0.0
     for i, (a, b) in enumerate(segs):
         o = d + f"seg{i:02d}.mp4"; L = b - a
+        sp = v.get("speed", 1.0)
         vf = "scale=1080:1920,fps=30,format=yuv420p"
         if z:
             if acc - last >= 3.5 and acc > 2.4: close = not close; last = acc
             if close:
                 cw, chh = int(1080 / z) // 2 * 2, int(1920 / z) // 2 * 2; fx, fy = v["focus"]
                 vf = f"scale=1080:1920,crop={cw}:{chh}:{int(fx*(1-1/z))}:{int(fy*(1-1/z))},scale=1080:1920:flags=lanczos,fps=30,format=yuv420p"
+        if sp != 1.0: vf = vf.replace("fps=30", f"setpts=PTS/{sp},fps=30")
         acc += L
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", W + "raw/" + v["raw"] + ".mov", "-t", f"{L:.3f}",
-            "-vf", vf, "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{L:.3f}", "-i", W + "raw/" + v["raw"] + ".mov",
+            "-vf", vf, "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03" + (f",atempo={sp}" if sp != 1.0 else ""),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "pcm_s16le", "-ac", "2", d + f"seg{i:02d}.mov"], check=True)
         lst.append(f"file '{d}seg{i:02d}.mov'")
     open(d + "list.txt", "w").write("\n".join(lst))
@@ -252,9 +299,19 @@ def render(name):
             fc.append(f"[{k}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={max(0,L-0.2):.2f}:d=0.2:alpha=1,setpts=PTS+{e['a']:.3f}/TB[o{j}]")
             fc.append(f"[{prev}][o{j}]overlay=x={x}:y='{e['y']}+24*max(0\\,1-(t-{e['a']:.3f})/0.25)':eof_action=pass:enable='between(t,{e['a']:.3f},{e['b']:.3f})'[ov{j}]")
         prev = f"ov{j}"; k += 1
+    if v.get("flash"):
+        for j, b in enumerate(br):
+            t0 = max(0, b["a"] - 0.08)
+            fc.append(f"color=c=0xFFE2B8:s=1080x1920:r=30:d=0.4,format=rgba,colorchannelmixer=aa=0.75,fade=t=in:st=0:d=0.08:alpha=1,fade=t=out:st=0.1:d=0.3:alpha=1,setpts=PTS+{t0:.3f}/TB[fl{j}]")
+            fc.append(f"[{prev}][fl{j}]overlay=eof_action=pass:enable='between(t,{t0:.3f},{t0+0.4:.3f})'[flv{j}]"); prev = f"flv{j}"
     sounds = [(1, 0.05)] + [(2, e["a"]) for e in ev if e["kind"] == "fb"]
+    if v.get("sfx_extra"):
+        args += ["-i", W + "pop.wav", "-i", W + "whoosh.wav"]; ip, iw_ = k, k + 1; k += 2
+        sounds += [(ip, e["a"]) for e in ev if e["kind"] == "cap"]
+        sounds += [(iw_, max(0, b["a"] - 0.15)) for b in br] + [(iw_, max(0, b["b"] - 0.2)) for b in br]
     for j, (inp, t) in enumerate(sounds):
-        ms = int(t * 1000); fc.append(f"[{inp}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=0.7[s{j}]")
+        vol = 0.7 if inp in (1, 2) else 0.45
+        ms = int(t * 1000); fc.append(f"[{inp}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={vol}[s{j}]")
     fc.append("[0:a]aresample=48000,aformat=channel_layouts=stereo[va]")
     fc.append("[va]" + "".join(f"[s{j}]" for j in range(len(sounds))) + f"amix=inputs={len(sounds)+1}:normalize=0:duration=first[aout]")
     open(d + "fc.txt", "w").write(";".join(fc))
