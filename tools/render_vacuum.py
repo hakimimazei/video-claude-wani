@@ -53,58 +53,106 @@ def photo(path, w=600):
 TITLE = ["Vacuum Wireless", "Ringan Murah"]
 if VID == "A":
     RAW = "a.mov"
-    SEG = [(1.5, 4.15), (4.62, 8.75), (11.75, 21.4), (23.05, 38.2), (40.62, 54.55), (59.15, 67.8)]
-    BROLL = [(30.0, 35.65, 1.6)]   # (mula, tamat, offset dalam B-roll)
+    # KEEP = bahagian kandungan (buang take ulang / ayat berulang). Jeda dalam setiap bahagian dibuang automatik.
+    KEEP = [(1.6, 8.75), (11.85, 20.9), (23.05, 24.1), (29.95, 38.15), (40.65, 52.1), (59.2, 67.7)]
+    BROLL = [(31.9, 35.7, 1.6)]    # (mula, tamat, offset dalam B-roll)
     PHOTO = []                     # (mula, tamat, y)
-    T0 = 1.5                       # tajuk mula
+    T0 = 1.6                       # tajuk mula
     T_END = 6.6
     C = [  # (mula, tamat, parts, emoji, y)
-        (12.40, 15.45, [("Wireless", YEL)], "⚡", 1120),
-        (14.20, 15.45, [("Tak payah sambung plug", WHITE)], "🔌", 1200),
+        (12.36, 15.30, [("Wireless", YEL)], "⚡", 1120),
+        (14.20, 15.30, [("Tak payah sambung plug", WHITE)], "🔌", 1200),
         (15.90, 18.90, [("Charge sampai", WHITE), ("full", YEL)], "🔋", 1160),
-        (19.00, 24.20, [("Tekan je,", WHITE), ("terus on", YEL)], "👆", 1160),
-        (25.60, 29.20, [("Suction", YEL), ("power", YEL)], "💨", 1120),
-        (26.30, 29.20, [("Sedut segala kotoran", WHITE)], "🧹", 1200),
-        (28.24, 29.20, [("(segala dosa sekali)", WHITE)], "🤭", 1280),
-        (36.50, 41.20, [("Sangat-sangat", WHITE), ("ringan", YEL)], "🪶", 1160),
-        (44.30, 52.30, [("Dapat banyak kepala", YEL)], "🎁", 1080),
-        (46.48, 52.30, [("Saiz besar", WHITE)], "✅", 1160),
-        (47.40, 52.30, [("Saiz kecil", WHITE)], "✅", 1230),
-        (48.40, 52.30, [("Celah-celah", WHITE)], "✅", 1300),
-        (50.90, 52.30, [("Karpet", WHITE)], "✅", 1370),
+        (19.00, 24.10, [("Tekan je,", WHITE), ("terus on", YEL)], "👆", 1160),
+        (30.60, 31.90, [("Suction", YEL), ("power", YEL)], "💨", 1160),
+        (32.16, 35.70, [("Sedut segala dosa", WHITE)], "🤭", 1120),
+        (34.36, 35.70, [("& segala kotoran", YEL)], "🧹", 1200),
+        (36.50, 38.15, [("Sangat-sangat", WHITE), ("ringan", YEL)], "🪶", 1160),
+        (44.30, 52.10, [("Dapat banyak kepala", YEL)], "🎁", 1080),
+        (46.48, 52.10, [("Saiz besar", WHITE)], "✅", 1160),
+        (47.40, 52.10, [("Saiz kecil", WHITE)], "✅", 1230),
+        (48.40, 52.10, [("Celah-celah", WHITE)], "✅", 1300),
+        (50.90, 52.10, [("Karpet", WHITE)], "✅", 1370),
         (61.58, 65.60, [("Wireless", WHITE)], "✅", 1120),
         (62.90, 65.60, [("Ringan", WHITE)], "✅", 1190),
         (64.40, 65.60, [("Murah", YEL)], "✅", 1260),
-        (65.70, 67.80, [("Tengok beg kuning", WHITE)], "👇", 1180),
+        (65.70, 67.70, [("Tengok beg kuning", WHITE)], "👇", 1180),
     ]
 else:
     RAW = "b.mov"
-    SEG = [(1.0, 12.15), (14.75, 18.95), (20.2, 31.6), (37.05, 40.45), (44.0, 46.0), (48.2, 52.75), (66.1, 76.05), (76.35, 83.3)]
-    BROLL = [(66.1, 71.3, 8.0)]
+    KEEP = [(1.1, 12.05), (14.85, 18.95), (20.25, 31.55), (37.05, 40.45), (44.0, 46.2), (64.75, 76.05), (78.3, 83.25)]
+    BROLL = [(65.9, 71.3, 8.0)]
     PHOTO = [(24.0, 27.15, 960)]
-    T0 = 1.0
+    T0 = 1.1
     T_END = 4.15
     C = [
-        (4.20, 5.60, [("Dah tak guna penyapu", WHITE)], "🧹", 1160),
-        (8.00, 12.10, [("Lagi mudah", WHITE)], "✅", 1120),
-        (8.86, 12.10, [("Lagi senang", WHITE)], "✅", 1190),
-        (10.08, 12.10, [("Sedut rambut atas lantai", YEL)], None, 1270),
+        (4.60, 5.60, [("Dah tak guna penyapu", WHITE)], "🧹", 1160),
+        (8.00, 12.05, [("Lagi mudah", WHITE)], "✅", 1120),
+        (8.86, 12.05, [("Lagi senang", WHITE)], "✅", 1190),
+        (10.08, 12.05, [("Sedut rambut atas lantai", YEL)], None, 1270),
         (17.98, 18.95, [("Musim luruh", WHITE)], "🍂", 1160),
         (24.00, 27.15, [("Rambut gugur merata", WHITE)], "😩", 870),
-        (28.68, 31.50, [("Wireless", WHITE)], "✅", 1120),
-        (29.64, 31.50, [("Ringan", WHITE)], "✅", 1190),
-        (30.40, 31.50, [("Murah", YEL)], "✅", 1260),
+        (28.68, 31.55, [("Wireless", WHITE)], "✅", 1120),
+        (29.64, 31.55, [("Ringan", WHITE)], "✅", 1190),
+        (30.40, 31.55, [("Murah", YEL)], "✅", 1260),
         (37.66, 40.45, [("Power sedut", WHITE), ("kuat", YEL)], "💨", 1160),
-        (44.06, 46.00, [("Tekan je", WHITE)], "👆", 1160),
-        (51.04, 52.75, [("Power kuat", YEL)], "💪", 1160),
-        (66.26, 71.30, [("Sedut kotoran lantai", WHITE)], "✨", 1160),
-        (73.40, 76.00, [("Sedut senang je", WHITE)], "✅", 1120),
-        (75.14, 76.00, [("Tak payah susah-susah", WHITE)], "😌", 1200),
+        (44.06, 46.20, [("Tekan je", WHITE)], "👆", 1160),
+        (65.90, 71.30, [("Sedut kotoran lantai", WHITE)], "✨", 1160),
+        (73.40, 76.05, [("Sedut senang je", WHITE)], "✅", 1120),
+        (75.14, 76.05, [("Tak payah susah-susah", WHITE)], "😌", 1200),
         (78.46, 81.00, [("Ringan", WHITE)], "✅", 1120),
         (79.22, 81.00, [("Murah", YEL)], "✅", 1190),
         (80.04, 81.00, [("Wireless", WHITE)], "✅", 1260),
-        (82.20, 83.30, [("Tekan beg kuning", WHITE)], "👇", 1180),
+        (82.20, 83.25, [("Tekan beg kuning", WHITE)], "👇", 1180),
     ]
+
+# ---- buang jeda / masa berfikir automatik (ikut tahap bunyi), snap ke grid frame ----
+ASR = 48000
+_wavp = O + "_raw.wav"
+if not os.path.exists(_wavp):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", S + "raw/" + RAW, "-vn", "-ac", "2", "-ar", str(ASR), _wavp], check=True)
+_w = wave.open(_wavp); RAWA = np.frombuffer(_w.readframes(10**10), np.int16).reshape(-1, 2).astype(np.float32) / 32768
+_mono = RAWA.mean(1); HOP = ASR // 100
+_nf = len(_mono) // HOP
+ENV = 20 * np.log10(np.sqrt((_mono[:_nf * HOP].reshape(_nf, HOP) ** 2).mean(1)) + 1e-9)  # 10ms
+THR, MINP, PAD = -37.0, 0.22, 0.07
+def refine(keep):
+    out = []
+    for a, b in keep:
+        i0, i1 = int(a * 100), int(b * 100); q = ENV[i0:i1] < THR
+        cur = a; j = 0
+        while j < len(q):
+            if q[j]:
+                k = j
+                while k < len(q) and q[k]: k += 1
+                if (k - j) / 100 >= MINP:
+                    ps, pe = (i0 + j) / 100, (i0 + k) / 100
+                    if ps - cur > 0.05 and ps > a: out.append((cur, ps + PAD))
+                    cur = max(cur, pe - PAD)
+                j = k
+            else: j += 1
+        if b - cur > 0.05: out.append((cur, b))
+    seg = []
+    for a, b in out:
+        a, b = round(a * FPS) / FPS, round(b * FPS) / FPS
+        if b - a >= 2 / FPS: seg.append((a, b))
+    return seg
+import json as _json
+WORDS = [w for sg in _json.load(open(S + f"w{RAW[0]}/transcript.json")) for w in sg["words"]]
+def word_gaps(keep):
+    """jeda antara perkataan (ikut timestamp Whisper) yang senyap -> dipotong, tinggal ~0.12s"""
+    cuts = []
+    for w1, w2 in zip(WORDS, WORDS[1:]):
+        g0, g1 = w1["e"] + 0.06, w2["s"] - 0.06
+        if g1 - g0 >= 0.16 and ENV[int(g0 * 100):int(g1 * 100)].mean() < -28: cuts.append((g0, g1))
+    out = []
+    for a, b in keep:
+        cur = a
+        for c0, c1 in cuts:
+            if a < c0 and c1 < b and c0 > cur: out.append((cur, c0)); cur = c1
+        out.append((cur, b))
+    return out
+SEG = refine(word_gaps(KEEP))
 
 # peta masa sumber -> masa output (selepas cut)
 def m(t, end=False):
@@ -236,27 +284,35 @@ if MODE == "mock":
     sheet.save(S + f"mockup_{VID}.jpg", quality=85)
     print("durasi output", round(DUR, 1), "s; frame:", keep)
 else:
-    # 1) potong + B-roll
-    fc = []; n = len(SEG)
-    for i, (a, b) in enumerate(SEG):
-        fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps={FPS},scale={W}:{H}[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={b-a-0.03:.3f}:d=0.03[a{i}]")
-    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[cv][ca]")
+    # 1) potong video (select, ringan memori) + B-roll
+    sel = "+".join(f"between(t,{a - 0.5 / FPS:.4f},{b - 0.5 / FPS:.4f})" for a, b in SEG)
+    open(O + "sel.txt", "w").write(sel)
+    fc = [f"[0:v]fps={FPS},select='{sel}',setpts=N/{FPS}/TB,scale={W}:{H}[cv]"]
     prev = "cv"
     for j, (a, b, off) in enumerate(BROLL):
         d = m(b) - m(a)
         fc.append(f"[1:v]trim={off}:{off + d},setpts=PTS-STARTPTS+{m(a):.3f}/TB,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}[br{j}]")
         fc.append(f"[{prev}][br{j}]overlay=eof_action=pass:enable='between(t,{m(a):.3f},{m(b):.3f})'[bv{j}]"); prev = f"bv{j}"
-    wav(O + "sfx.wav", sfx_track())
-    fc.append(f"[ca][2:a]amix=inputs=2:normalize=0:duration=first[aout]")
     open(O + "fc1.txt", "w").write(";\n".join(fc))
     mid = O + "cut.mov"
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", S + "raw/" + RAW, "-i", S + "raw/IMG_0990.MOV", "-i", O + "sfx.wav",
-                    "-filter_complex_script", O + "fc1.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-c:a", "pcm_s16le", mid], check=True)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", S + "raw/" + RAW, "-i", S + "raw/IMG_0990.MOV",
+                    "-filter_complex_script", O + "fc1.txt", "-map", f"[{prev}]", "-an", "-c:v", "libx264", "-crf", "14", "-preset", "fast", mid], check=True)
+    # audio: potong tepat ikut sampel + crossfade 8ms, campur SFX
+    fd = int(ASR * 0.008); parts = []
+    for a, b in SEG:
+        x = RAWA[int(round(a * ASR)):int(round(b * ASR))].copy(); r = np.linspace(0, 1, fd)[:, None]
+        x[:fd] *= r; x[-fd:] *= r[::-1]; parts.append(x)
+    aud = np.concatenate(parts)
+    sf = sfx_track()
+    if ASR != SR: raise SystemExit("SR mismatch")
+    n = min(len(aud), len(sf)); aud[:n] += sf[:n, None]
+    with wave.open(O + "aud.wav", "wb") as f:
+        f.setnchannels(2); f.setsampwidth(2); f.setframerate(ASR); f.writeframes((np.clip(aud, -1, 1) * 32767).astype(np.int16).tobytes())
     # 2) overlay teks frame-by-frame (pipe)
     out = S + f"Vacuum_Wireless_{VID}.mp4"
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", mid, "-f", "rawvideo", "-pix_fmt", "rgba", "-"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mid,
-                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p",
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", O + "aud.wav",
+                            "-map", "0:v", "-map", "1:a", "-shortest", "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     fi = 0; sz = W * H * 4
     while True:
