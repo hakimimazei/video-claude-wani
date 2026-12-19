@@ -281,9 +281,13 @@ def render(name):
                 vf = f"scale=1080:1920,crop={cw}:{chh}:{int(fx*(1-1/z))}:{int(fy*(1-1/z))},scale=1080:1920:flags=lanczos,fps=30,format=yuv420p"
         if sp != 1.0: vf = vf.replace("fps=30", f"setpts=PTS/{sp},fps=30")
         acc += L
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{L:.3f}", "-i", W + "raw/" + v["raw"] + ".mov",
-            "-vf", vf, "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03" + (f",atempo={sp}" if sp != 1.0 else ""),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "pcm_s16le", "-ac", "2", d + f"seg{i:02d}.mov"], check=True)
+        # tepat ikut frame: video & audio sama panjang untuk setiap potongan (elak lari sync)
+        nout = max(1, round(L / sp * 30)); Lo = nout / 30; Li = Lo * sp
+        vf = vf + f",tpad=stop_mode=clone:stop=3,trim=end_frame={nout},setpts=PTS-STARTPTS"
+        af = (f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={max(0, Li-0.03):.3f}:d=0.03" + (f",atempo={sp}" if sp != 1.0 else "")
+              + f",apad,atrim=end_sample={round(Lo*48000)},asetpts=PTS-STARTPTS")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{Li+0.2:.3f}", "-i", W + "raw/" + v["raw"] + ".mov",
+            "-vf", vf, "-af", af, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "pcm_s16le", "-ac", "2", d + f"seg{i:02d}.mov"], check=True)
         lst.append(f"file '{d}seg{i:02d}.mov'")
     open(d + "list.txt", "w").write("\n".join(lst))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", d + "list.txt", "-c", "copy", d + "cut.mov"], check=True)

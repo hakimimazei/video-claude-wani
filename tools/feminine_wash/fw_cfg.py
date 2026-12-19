@@ -47,7 +47,7 @@ VIDEOS = {
    broll=[(64.2,66.4,4.0)],
  ),
  "V3": dict(raw="v2_78bc", sil="v2_78bc_t.sil", mingap=0.25, pad=0.08, fb_y=410,
-   keep=[(2.5,9.75),(11.95,16.97),(24.6,36.97),(37.3,44.35),(70.3,75.97),(79.3,87.95)],
+   keep=[(2.5,9.75),(11.95,16.97),(24.6,36.97),(37.3,44.35),(70.3,74.42),(79.3,87.95)],
    cap=[
     (8.52, 9.7, "2 kali sehari", "✌️", 1400, None),
     (12.70,36.9, "Prebiotik", None, 1250, "pre"),
@@ -56,7 +56,7 @@ VIDEOS = {
     (38.54,41.1, "Konsisten 4-5 hari", "⏳", 1330, None),
     (40.32,41.1, "Dah nampak kesan", "✨", 1425, None),
     (71.21,72.3, "Dermatology tested", "✅", 1400, None),
-    (73.34,75.97, "Tak ada bahan kimia", "🚫", 1400, None),
+    (73.34,74.42, "Tak ada bahan kimia", "🚫", 1400, None),
     (80.62,83.6, "Selalu gatal-gatal?", "😣", 1330, None),
     (82.26,83.6, "Keputihan banyak?", "😥", 1425, None),
     (84.86,87.95, "Pakai konsisten setiap hari", "✅", 1400, None),
