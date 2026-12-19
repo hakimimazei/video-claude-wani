@@ -194,3 +194,51 @@ def mock(v):
 if __name__ == "__main__":
     v = sys.argv[1]
     if (sys.argv[2] if len(sys.argv) > 2 else "mock") == "mock": mock(v)
+
+def render(v):
+    P = PLANS[v]; O = W + f"ov_{v}/"; os.makedirs(O, exist_ok=True)
+    K = P["keep"]; tm = lambda t: tmap(K, t); T = sum(b - a for a, b in K)
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", R + P["main"]]
+    fc = []; n = 1
+    # main: trim + concat
+    for i, (a, b) in enumerate(K):
+        fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,fps=30,scale=1080:1920,setsar=1[mv{i}]")
+        fc.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={b-a-0.03:.3f}:d=0.03[ma{i}]")
+    fc.append("".join(f"[mv{i}][ma{i}]" for i in range(len(K))) + f"concat=n={len(K)}:v=1:a=1[base][aud]")
+    prev = "base"
+    for src, s, e, off in P["broll"]:
+        a, b = tm(s), tm(e); d = b - a
+        args += ["-ss", f"{off:.2f}", "-t", f"{d+0.2:.2f}", "-i", R + src]
+        fc.append(f"[{n}:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,setpts=PTS-STARTPTS+{a:.3f}/TB[b{n}]")
+        fc.append(f"[{prev}][b{n}]overlay=0:0:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[x{n}]"); prev = f"x{n}"; n += 1
+    sfx = []
+    for k, it in enumerate(P["items"]):
+        im = asset(it); f = O + f"i{k}.png"; im.save(f)
+        a, b = tm(it[2]), tm(it[3]); d = b - a
+        if it[0] == "title": sfx.append(("tring.wav", a))
+        if it[0] == "fb": sfx.append(("ding.wav", a))
+        x, y = (1080 - im.width) // 2, it[4]
+        args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", f]
+        fo = min(0.2, d / 3)
+        fc.append(f"[{n}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={d-fo:.2f}:d={fo:.2f}:alpha=1,setpts=PTS+{a:.3f}/TB[o{n}]")
+        ye = f"'{y}+30*pow(max(0\\,1-(t-{a:.3f})/0.25)\\,2)'"
+        fc.append(f"[{prev}][o{n}]overlay=x={x}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[x{n}]"); prev = f"x{n}"; n += 1
+    amix = ["[aud]"]
+    for j, (s, t) in enumerate(sfx):
+        args += ["-i", W + "sfx/" + s]
+        vol = 0.55 if s == "tring.wav" else 0.45
+        fc.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={vol},adelay={int(t*1000)}|{int(t*1000)}[s{j}]"); amix.append(f"[s{j}]"); n += 1
+    fc.append("[aud]aresample=48000,aformat=channel_layouts=stereo[aud2]")
+    amix[0] = "[aud2]"
+    fc.append("".join(amix) + f"amix=inputs={len(amix)}:duration=first:normalize=0[aout]")
+    open(O + "fc.txt", "w").write(";\n".join(fc))
+    out = W + f"Magnesium_Spray_{v}.mp4"
+    args += ["-filter_complex_script", O + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-t", f"{T:.2f}",
+             "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "22"), "-maxrate", os.environ.get("MAXR", "20M"), "-bufsize", "12M", "-pix_fmt", "yuv420p", "-r", "30",
+             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out]
+    subprocess.run(args, check=True)
+    json.dump([(it[0], str(it[1]) if it[0] != "fb" else it[1][0], round(tm(it[2]), 2), round(tm(it[3]), 2)) for it in P["items"]], open(O + "times.json", "w"), ensure_ascii=False)
+    print(out)
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "render":
+    render(sys.argv[1])
