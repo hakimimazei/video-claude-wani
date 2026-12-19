@@ -54,13 +54,13 @@ TITLE = ["Vacuum Wireless", "Ringan Murah"]
 if VID == "A":
     RAW = "a.mov"
     # KEEP = bahagian kandungan (buang take ulang / ayat berulang). Jeda dalam setiap bahagian dibuang automatik.
-    KEEP = [(1.6, 8.75), (11.85, 20.9), (23.05, 24.1), (29.95, 38.15), (40.65, 52.1), (59.2, 67.7)]
-    BROLL = [(31.9, 35.7, 1.6)]    # (mula, tamat, offset dalam B-roll)
-    PHOTO = []                     # (mula, tamat, y)
+    KEEP = [(1.6, 8.75), (13.13, 20.9), (23.05, 24.1), (29.95, 38.15), (40.65, 49.48), (50.17, 52.1), (59.2, 67.7)]
+    BROLL = [(31.9, 35.7, 1.6, 17.0)]  # (mula, tamat, B-roll dari, B-roll hingga) -> dilajukan supaya semua tisu disedut
+    PHOTO = [(3.45, -2.0, 1170, 470)]  # (mula, tamat atau -durasi output, y, lebar)
     T0 = 1.6                       # tajuk mula
     T_END = 6.6
     C = [  # (mula, tamat, parts, emoji, y)
-        (12.36, 15.30, [("Wireless", YEL)], "⚡", 1120),
+        (13.25, 15.30, [("Wireless", YEL)], "⚡", 1120),
         (14.20, 15.30, [("Tak payah sambung plug", WHITE)], "🔌", 1200),
         (15.90, 18.90, [("Charge sampai", WHITE), ("full", YEL)], "🔋", 1160),
         (19.00, 24.10, [("Tekan je,", WHITE), ("terus on", YEL)], "👆", 1160),
@@ -81,8 +81,8 @@ if VID == "A":
 else:
     RAW = "b.mov"
     KEEP = [(1.1, 12.05), (14.85, 18.95), (20.25, 31.55), (37.05, 40.45), (44.0, 46.2), (64.75, 76.05), (78.3, 83.25)]
-    BROLL = [(65.9, 71.3, 8.0)]
-    PHOTO = [(24.0, 27.15, 960)]
+    BROLL = [(65.9, 71.3, 8.0, None)]
+    PHOTO = [(24.0, 27.15, 960, 600)]
     T0 = 1.1
     T_END = 4.15
     C = [
@@ -210,7 +210,7 @@ def sfx_track():
         o = int(at * SR); y[o:o + len(clip)] += clip[:len(y) - o]
     for i in range(NCH): put(tick(), m(T0) + TYPE_START + i / CPS)
     put(tring(), m(T0) + TYPE_DONE)
-    for a, b, _y in PHOTO: put(ding(), m(a))
+    for a, b, _y, _w in PHOTO: put(ding(), m(a))
     return y
 def wav(path, y):
     with wave.open(path, "wb") as f:
@@ -220,8 +220,10 @@ def wav(path, y):
 ITEMS = []  # (img, x, y, a, b)
 for k, (a, b, parts, em, y) in enumerate(C):
     im = caption(parts, 56, em); ITEMS.append((im, (W - im.width) // 2, y, m(a), m(b)))
-PH = photo(S + "raw/feedback.png")
-for a, b, y in PHOTO: ITEMS.append((PH, (W - PH.width) // 2, y, m(a), m(b)))
+for a, b, y, pw in PHOTO:
+    PH = photo(S + "raw/feedback.png", pw); mb = m(a) - b if b < 0 else m(b)
+    ITEMS.append((PH, (W - PH.width) // 2, y, m(a), mb))
+def br_speed(a, b, o0, o1): return 1.0 if o1 is None else (o1 - o0) / (m(b) - m(a))
 
 def alpha_rise(t, a, b):
     if t < a or t > b: return None
@@ -262,7 +264,7 @@ if MODE == "mock":
     # masa mockup: tajuk (separuh taip + siap), setiap caption bila penuh, foto, b-roll
     times = [m(T0) + TYPE_START + 6 / CPS, m(T0) + TYPE_DONE + 0.4]
     for im, x, y, a, b in ITEMS: times.append(min(b - 0.05, a + 0.35))
-    for a, b, off in BROLL: times.append(m(a) + 1.0)
+    for a, b, off, o1 in BROLL: times += [m(a) + 0.3, (m(a) + m(b)) / 2, m(b) - 0.15]
     times = sorted(set(round(t, 2) for t in times))
     # buang yang sama (caption bertingkat: ambil frame terakhir sahaja dalam kumpulan)
     keep = []
@@ -272,8 +274,8 @@ if MODE == "mock":
     frames = []
     for t in keep:
         st = src_time(t); fr = grab(S + "raw/" + RAW, st)
-        for a, b, off in BROLL:
-            if m(a) <= t <= m(b): fr = grab(S + "raw/IMG_0990.MOV", off + (t - m(a)))
+        for a, b, off, o1 in BROLL:
+            if m(a) <= t <= m(b): fr = grab(S + "raw/IMG_0990.MOV", off + (t - m(a)) * br_speed(a, b, off, o1))
         fr = compose(fr, t); d = ImageDraw.Draw(fr)
         d.text((24, 24), f"{int(t // 60)}:{t % 60:04.1f}", font=font(44, 600), fill=YEL, stroke_width=3, stroke_fill="black")
         frames.append(fr.convert("RGB"))
@@ -289,9 +291,10 @@ else:
     open(O + "sel.txt", "w").write(sel)
     fc = [f"[0:v]fps={FPS},select='{sel}',setpts=N/{FPS}/TB,scale={W}:{H}[cv]"]
     prev = "cv"
-    for j, (a, b, off) in enumerate(BROLL):
+    for j, (a, b, off, o1) in enumerate(BROLL):
+        sp = br_speed(a, b, off, o1)
         d = m(b) - m(a)
-        fc.append(f"[1:v]trim={off}:{off + d},setpts=PTS-STARTPTS+{m(a):.3f}/TB,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}[br{j}]")
+        fc.append(f"[1:v]trim={off}:{off + d * sp:.3f},setpts=(PTS-STARTPTS)/{sp:.4f}+{m(a):.3f}/TB,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}[br{j}]")
         fc.append(f"[{prev}][br{j}]overlay=eof_action=pass:enable='between(t,{m(a):.3f},{m(b):.3f})'[bv{j}]"); prev = f"bv{j}"
     open(O + "fc1.txt", "w").write(";\n".join(fc))
     mid = O + "cut.mov"
