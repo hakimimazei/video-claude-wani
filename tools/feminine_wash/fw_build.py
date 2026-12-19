@@ -187,34 +187,39 @@ def sfx():
 # ---- render (hanya bila diminta) ----
 def render(name):
     segs, m, dur, ev, br = events(name); v = VIDEOS[name]; d = OUT + name + "/"; os.makedirs(d, exist_ok=True)
-    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", W + "raw/" + v["raw"] + ".mov", "-i", W + "raw/IMG_0989.mov",
-            "-i", W + "tring.wav", "-i", W + "ding.wav"]
-    fc = []; n = len(segs)
+    # peringkat 1: potong setiap bahagian -> sambung
+    lst = []
     for i, (a, b) in enumerate(segs):
-        fc.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
-        fc.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={b-a-0.03:.3f}:d=0.03[a{i}]")
-    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[cv][ca]")
-    fc.append("[cv]scale=1080:1920,fps=30,format=yuv420p[base]"); prev = "base"
+        o = d + f"seg{i:02d}.mp4"; L = b - a
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", W + "raw/" + v["raw"] + ".mov", "-t", f"{L:.3f}",
+            "-vf", "scale=1080:1920,fps=30,format=yuv420p", "-af", f"aresample=48000,afade=t=in:d=0.02,afade=t=out:st={L-0.03:.3f}:d=0.03",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "pcm_s16le", "-ac", "2", d + f"seg{i:02d}.mov"], check=True)
+        lst.append(f"file '{d}seg{i:02d}.mov'")
+    open(d + "list.txt", "w").write("\n".join(lst))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", d + "list.txt", "-c", "copy", d + "cut.mov"], check=True)
+    for i in range(len(segs)): os.remove(d + f"seg{i:02d}.mov")
+    # peringkat 2: overlay + bunyi
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", d + "cut.mov", "-i", W + "tring.wav", "-i", W + "ding.wav"]
+    fc = ["[0:v]format=yuv420p[base]"]; prev = "base"; k = 3
     for j, b in enumerate(br):
         L = b["b"] - b["a"]
-        fc.append(f"[1:v]trim={b['src']:.3f}:{b['src']+L:.3f},setpts=PTS-STARTPTS+{b['a']:.3f}/TB,scale=1080:1920,fps=30,format=rgba,"
-                  f"fade=t=in:st={b['a']:.3f}:d=0.15:alpha=1,fade=t=out:st={b['b']-0.15:.3f}:d=0.15:alpha=1[b{j}]")
-        fc.append(f"[{prev}][b{j}]overlay=eof_action=pass:enable='between(t,{b['a']:.3f},{b['b']:.3f})'[bv{j}]"); prev = f"bv{j}"
-    k = 4
+        args += ["-ss", f"{b['src']:.3f}", "-t", f"{L:.3f}", "-i", W + "raw/IMG_0989.mov"]
+        fc.append(f"[{k}:v]scale=1080:1920,fps=30,format=rgba,fade=t=in:st=0:d=0.15:alpha=1,fade=t=out:st={L-0.15:.3f}:d=0.15:alpha=1,setpts=PTS-STARTPTS+{b['a']:.3f}/TB[b{j}]")
+        fc.append(f"[{prev}][b{j}]overlay=eof_action=pass:enable='between(t,{b['a']:.3f},{b['b']:.3f})'[bv{j}]"); prev = f"bv{j}"; k += 1
     for j, e in enumerate(ev):
         p = d + f"ov{j}.png"; e["img"].save(p); L = e["b"] - e["a"]; x = e.get("x", (1080 - e["img"].width) // 2)
         args += ["-loop", "1", "-framerate", "30", "-t", f"{L:.2f}", "-i", p]
         fc.append(f"[{k}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={max(0,L-0.2):.2f}:d=0.2:alpha=1,setpts=PTS+{e['a']:.3f}/TB[o{j}]")
         fc.append(f"[{prev}][o{j}]overlay=x={x}:y='{e['y']}+24*max(0\\,1-(t-{e['a']:.3f})/0.25)':eof_action=pass:enable='between(t,{e['a']:.3f},{e['b']:.3f})'[ov{j}]")
         prev = f"ov{j}"; k += 1
-    sounds = [(2, 0.0)] + [(3, e["a"]) for e in ev if e["kind"] == "fb"]
+    sounds = [(1, 0.05)] + [(2, e["a"]) for e in ev if e["kind"] == "fb"]
     for j, (inp, t) in enumerate(sounds):
-        ms = int(t * 1000); fc.append(f"[{inp}:a]aresample=48000,adelay={ms}|{ms},volume=0.8[s{j}]")
-    fc.append("[ca]aresample=48000[va]")
+        ms = int(t * 1000); fc.append(f"[{inp}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=0.7[s{j}]")
+    fc.append("[0:a]aresample=48000,aformat=channel_layouts=stereo[va]")
     fc.append("[va]" + "".join(f"[s{j}]" for j in range(len(sounds))) + f"amix=inputs={len(sounds)+1}:normalize=0:duration=first[aout]")
     open(d + "fc.txt", "w").write(";".join(fc))
     args += ["-filter_complex_script", d + "fc.txt", "-map", f"[{prev}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+             "-crf", "22", "-maxrate", "3200k", "-bufsize", "6400k", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-threads", "4",
              OUT + f"Feminine_Wash_{name}.mp4"]
     subprocess.run(args, check=True)
 
