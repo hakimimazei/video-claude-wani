@@ -31,17 +31,28 @@ def plan(n):
             fbs += [(k, off[i] + x - a, min(end, off[i] + y - a), fy) for k, x, y, fy in fs]
     over = [(off[i] + x - C["segs"][i][1], off[i] + z - C["segs"][i][1], bs, kind) for i, x, z, bs, kind, _ in C["over"]]
     return C, o, caps, fbs, over
+def audio(n):
+    """Bina trek audio penuh sample demi sample (elak audio terputus di hujung)."""
+    C, total, _, fbs, _ = plan(n); sr = 48000; srcs = {v for v, _, _ in C["segs"]}
+    L = {v: loud(v) for v in srcs} if len(srcs) > 1 else {}; ref = max(L.values()) if L else 0; out = []
+    for v, a, b in C["segs"]:
+        m = round(sn(b - a) * sr); raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-t", f"{b-a+.2:.3f}", "-i", S + f"raw/{v}.mov", "-vn", "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).reshape(-1, 2)[:m].copy(); assert len(x) == m
+        f = np.linspace(0, 1, 960)[:, None]; x[:960] *= f; x[-960:] *= f[::-1]; out.append(x * 10 ** ((min(6, ref - L[v]) if L else 0) / 20))
+    mix = np.concatenate(out)
+    for f, t, g in [("tring_intro.wav", T0 + TYPE, .55)] + [("ding_feedback.wav", a, .5) for _, a, _, _ in fbs]:
+        x = np.frombuffer(wave.open(O + f).readframes(10**9), np.int16) / 32768 * g; i = round(t * sr); x = x[:len(mix) - i]; mix[i:i + len(x)] += x[:, None]
+    p = O + n + "_audio.f32"; mix.astype(np.float32).tofile(p); return p
+def mux(n, name):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", O + n + "_video.mp4", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", audio(n), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "alimiter=limit=0.95:level=0", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", O + name], check=True)
 def render(n, th):
     C, total, caps, fbs, over = plan(n); T = O + n + "_"
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]; fc = []; k = 0
     def inp(*a): nonlocal k; args.extend(a); k += 1; return k - 1
-    srcs = {v for v, _, _ in C["segs"]}; L = {v: loud(v) for v in srcs} if len(srcs) > 1 else {}
-    ref = max(L.values()) if L else 0
     for i, (v, a, b) in enumerate(C["segs"]):
-        d = sn(b - a); j = inp("-ss", f"{a:.3f}", "-t", f"{d+.2:.3f}", "-i", S + f"raw/{v}.mov"); g = min(6, ref - L[v]) if L else 0
+        d = sn(b - a); j = inp("-ss", f"{a:.3f}", "-t", f"{d+.2:.3f}", "-i", S + f"raw/{v}.mov")
         fc.append(f"[{j}:v]fps={FPS},scale={W}:{H},setsar=1,format=yuv420p,trim=duration={d:.4f},setpts=PTS-STARTPTS[sv{i}]")
-        fc.append(f"[{j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration={d:.4f},asetpts=PTS-STARTPTS,volume={g:.2f}dB,afade=t=in:d=0.02,afade=t=out:st={d-.02:.4f}:d=0.02[sa{i}]")
-    m = len(C["segs"]); fc.append("".join(f"[sv{i}][sa{i}]" for i in range(m)) + f"concat=n={m}:v=1:a=1[base][voice]"); prev = "base"
+    m = len(C["segs"]); fc.append("".join(f"[sv{i}]" for i in range(m)) + f"concat=n={m}:v=1:a=0[base]"); prev = "base"
     for q, (a, b, bs, kind) in enumerate(over):
         d = b - a; en = f"enable='between(t,{a:.3f},{b:.3f})'"
         if kind == "bubble":
@@ -68,13 +79,9 @@ def render(n, th):
         im.save(f"{T}p{q}.png"); d = b - a; fo = min(.2, d / 3); j = inp("-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", f"{T}p{q}.png")
         fc.append(f"[{j}:v]format=rgba,fade=t=in:d=0.25:alpha=1,fade=t=out:st={d-fo:.3f}:d={fo:.3f}:alpha=1,setpts=PTS+{a:.3f}/TB[o{q}]")
         fc.append(f"[{prev}][o{q}]overlay=x={(W-im.width)//2}:y='{y}+24*max(0\\,1-(t-{a:.3f})/0.25)':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{q}]"); prev = f"v{q}"
-    snd = [("tring_intro.wav", T0 + TYPE, .55)] + [("ding_feedback.wav", a, .5) for _, a, _, _ in fbs]
-    for q, (f, t, g) in enumerate(snd):
-        j = inp("-i", O + f); ms = int(t * 1000); fc.append(f"[{j}:a]aformat=channel_layouts=stereo,volume={g},adelay={ms}|{ms}[s{q}]")
-    fc.append("[voice]" + "".join(f"[s{q}]" for q in range(len(snd))) + f"amix=inputs={len(snd)+1}:duration=first:normalize=0,alimiter=limit=0.95:level=0[aout]")
     fc.append(f"[{prev}]format=yuv420p[vout]"); open(T + "fc.txt", "w").write(";\n".join(fc))
     rate = int(27e6 * 8 / total / 1000 - 160); name = f"Rak_Bertingkat_{'V'+n[1] if n[0]=='v' else 'Gabung'+n[-1]}.mp4"
-    args += ["-filter_complex_threads", str(th), "-filter_complex_script", T + "fc.txt", "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.3f}", "-c:v", "libx264", "-threads", str(th), "-preset", "medium", "-crf", "21",
-             "-maxrate", f"{rate}k", "-bufsize", f"{rate}k", "-r", str(FPS), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", O + name]
-    subprocess.run(args, check=True); print(name, "%.2f" % total, {v: round(x, 1) for v, x in L.items()}, "ding", [round(a, 2) for _, a, _, _ in fbs], flush=True)
+    args += ["-filter_complex_threads", str(th), "-filter_complex_script", T + "fc.txt", "-map", "[vout]", "-t", f"{total:.3f}", "-c:v", "libx264", "-threads", str(th), "-preset", "medium", "-crf", "21",
+             "-maxrate", f"{rate}k", "-bufsize", f"{rate}k", "-r", str(FPS), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", O + n + "_video.mp4"]
+    subprocess.run(args, check=True); mux(n, name); print(name, "%.2f" % total, "ding", [round(a, 2) for _, a, _, _ in fbs], flush=True)
 if __name__ == "__main__": render(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 4)
