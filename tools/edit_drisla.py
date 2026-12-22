@@ -1,0 +1,192 @@
+# Pam Corong Dr Isla EB16 (4 video): pelan caption / overlay / cut + mockup still.
+# Guna: WORK=<folder ada raw/> python3 tools/edit_drisla.py v1|v2|v3|v4 mock|cutaudio
+# raw/: v1-v4.mov = video bercakap, b1.mov = IMG_1067, b2.mov = IMG_1068 (overlay, tanpa suara)
+# Masa dalam PLANS = masa RAW; label mockup = masa selepas cut.
+# Bunyi tring: guna tring() dalam tools/edit_sabun.py (branch claude/affectionate-fermat-mmbzkc).
+import os, sys, math, subprocess
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+S = os.environ["WORK"].rstrip("/") + "/"
+O = S + "out/"; os.makedirs(O, exist_ok=True)
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fonts/Fredoka.ttf")
+EMO = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+D = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+W, H = 1080, 1920
+WHITE, YEL, PLUM = (255, 255, 255), (255, 226, 130), (92, 34, 66)
+SZ, MX = 50, 44  # saiz caption, jarak tepi
+
+def font(sz, w=600):
+    f = ImageFont.truetype(FONT, sz)
+    f.set_variation_by_axes([w if a["maximum"] > 200 and a["minimum"] >= 300 else 100 for a in f.get_variation_axes()])
+    return f
+
+def emoji(ch, size):
+    im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((0, 0), ch, font=EMO, embedded_color=True)
+    im = im.crop(im.getbbox())
+    return im.resize((size, int(size * im.height / im.width)), Image.LANCZOS)
+
+def cap(txt, sz=SZ, em=None, col=WHITE, align="L"):
+    """Tiada kotak: Fredoka + outline plum + bayang lembut. \\n = 2 baris, emoji hujung baris akhir."""
+    f = font(sz); L = txt.split("\n"); es = int(sz * .95); pad = 20; lh = int(sz * 1.14); st = max(3, round(sz * .09))
+    ws = [int(D.textlength(t, font=f)) for t in L]
+    if em: ws[-1] += es + 12
+    w, h = max(ws) + 2 * pad, lh * len(L) + 2 * pad
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); sh = im.copy(); pos = []
+    for i, t in enumerate(L):
+        x = pad if align == "L" else (w - pad - ws[i] if align == "R" else (w - ws[i]) // 2)
+        pos.append((x, pad + lh * i + lh / 2))
+        ImageDraw.Draw(sh).text((x, pos[i][1] + 4), t, font=f, fill=(40, 15, 30, 150), anchor="lm", stroke_width=st, stroke_fill=(40, 15, 30, 150))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    for t, p in zip(L, pos): ImageDraw.Draw(im).text(p, t, font=f, fill=col, anchor="lm", stroke_width=st, stroke_fill=PLUM)
+    if em:
+        e = emoji(em, es); im.alpha_composite(e, (pos[-1][0] + ws[-1] - es, int(pos[-1][1] - e.height / 2)))
+    return im
+
+DISC = "*Harga tertakluk kepada perubahan semasa"
+HGS = "Hospital grade\nsuction"
+A, B = ("Pam Corong Dr Isla", "Hospital Grade Suction"), ("Pam Corong Dr Isla", "Siap ada vibration")
+L, R, C = "L", "R", "C"
+# caps: (teks, sisi, y, mula, tamat, emoji[, 1=kuning]) ; broll: (klip, mula_klip, mula, tamat)
+PLANS = {
+ "v1": dict(title=A, start=1.95, end=78.8, cuts=[(61.95, 68.98)],
+  broll=[("b2", 13.0, 7.0, 10.4), ("b1", 11.0, 14.75, 16.95), ("b1", 33.6, 46.2, 49.4), ("b2", 153.6, 69.95, 73.0)],
+  caps=[
+   ("Pump terbaru", C, 290, 7.06, 10.4, "✨"), ("Dr Isla EB16", C, 360, 8.28, 10.4, None, 1),
+   ("Harga\nmampu milik", L, 560, 13.08, 14.75, "💸"),
+   ("4 mode", C, 290, 15.44, 16.95, "✅"), ("12 level", C, 360, 15.96, 16.95, "✅"),
+   (HGS, R, 560, 18.12, 21.7, "💪", 1),
+   ("Puas", L, 560, 24.30, 27.2, "✅"), ("Selesa", L, 635, 25.16, 27.2, "✅"), ("Tak sakit", L, 710, 25.98, 27.2, "✅"),
+   ("First time\nmom", R, 560, 29.02, 31.6, "🤱"),
+   ("Bawa pergi\nhospital", R, 520, 32.08, 37.1, "🏥"), ("Buat backup", R, 660, 33.72, 37.1, "👜"), ("Waktu\npantang", R, 735, 35.72, 37.1, "💗"),
+   ("Sangat\nrecommend", L, 560, 39.46, 43.3, "💯"), ("Puas hati", R, 560, 41.48, 43.3, "🥰"), ("Wani\napprove", R, 640, 42.48, 43.3, "✅", 1),
+   ("Ada vibration", C, 290, 46.60, 49.4, "⚡", 1), ("3 level", C, 360, 47.84, 49.4, "✅"),
+   ("Vibration\ndari motor", R, 560, 49.98, 52.5, "⚡"),
+   ("Rasa vibration\nmasa pump", L, 560, 54.10, 57.3, "✨"),
+   ("Bantu lancarkan\naliran susu", L, 560, 57.68, 61.95, "💧"), ("Bantu relief\nclogged duct", R, 560, 59.90, 61.95, "💗"),
+   ("Pump corong terbaru", C, 290, 70.70, 73.0, "✨"),
+   ("Tengok\nbeg kuning", L, 560, 73.24, 78.8, "👇", 1), ("Harga murah", R, 560, 75.50, 78.8, "💸"), ("Quality\non top", R, 635, 77.44, 78.8, "✨")],
+  disc=[(11.74, 14.75), (74.36, 78.8)]),
+ "v2": dict(title=B, start=5.35, end=70.95, cuts=[],
+  broll=[("b2", 44.0, 23.6, 26.2), ("b2", 17.6, 32.3, 35.1), ("b1", 33.6, 40.1, 43.3), ("b2", 153.6, 64.5, 67.0)],
+  caps=[
+   ("Dr Isla EB16", R, 560, 9.18, 11.5, "✨", 1),
+   ("Pump terbaru", R, 560, 11.78, 15.0, "✨"), ("Dah upgrade", R, 635, 13.86, 15.0, "✅"),
+   ("Harga murah", L, 560, 15.48, 18.3, "💸"), (HGS, R, 560, 16.68, 18.3, "💪", 1),
+   ("Pergi\nhospital", R, 520, 19.18, 23.55, "🏥"), ("Buat backup", R, 660, 20.70, 23.55, "👜"), ("Waktu\npantang", R, 735, 22.62, 23.55, "💗"),
+   ("Pakai corong macam ni", C, 290, 23.98, 26.2, "👌"),
+   ("Waktu pantang\ndigalakkan\nguna corong", R, 540, 28.46, 30.6, "🤱"),
+   ("Harga murah", C, 290, 32.42, 35.1, "💸"), ("Warna cantik", C, 360, 33.72, 35.1, "💗"),
+   (HGS, L, 560, 35.56, 38.6, "💪", 1), ("4 mode", R, 560, 36.82, 38.6, "✅"), ("12 level", R, 635, 37.34, 38.6, "✅"),
+   ("Ada vibration mode", C, 290, 40.32, 43.3, "⚡", 1), ("3 level", C, 360, 41.96, 43.3, "✅"),
+   ("Getaran\ndari motor", R, 560, 47.06, 49.9, "⚡"),
+   ("Terasa sikit\nvibration", R, 560, 50.44, 52.6, "✨"),
+   ("Bantu lancarkan\naliran susu", R, 560, 53.18, 55.4, "💧"),
+   ("Tak tahu\nnak pilih\nyang mana?", R, 560, 57.88, 58.9, "🤔"),
+   ("Cuba Dr Isla", R, 560, 59.32, 61.6, "👌"), ("Wani\napprove", R, 635, 60.52, 61.6, "✅", 1),
+   ("Kualiti dah\nupgrade", R, 560, 62.32, 64.5, "✨"),
+   ("Harga murah", R, 560, 67.00, 70.95, "💸"), ("Berkualiti", R, 635, 68.18, 70.95, "✅"), ("Dr Isla EB16", R, 710, 69.50, 70.95, "✨", 1)],
+  disc=[(15.48, 18.3), (32.42, 35.1), (67.0, 70.95)]),
+ "v3": dict(title=A, start=3.2, end=133.75,
+  cuts=[(30.0, 30.65), (34.35, 35.05), (50.6, 51.4), (78.45, 80.95), (81.95, 85.9), (89.6, 90.25), (92.72, 100.40), (104.6, 105.9), (109.75, 115.1)],
+  broll=[("b2", 17.6, 8.4, 11.6), ("b2", 48.0, 31.98, 34.3), ("b2", 53.5, 36.5, 39.0), ("b1", 33.6, 45.4, 48.6),
+         ("b2", 107.6, 86.4, 89.6), ("b2", 118.6, 101.3, 104.1), ("b2", 8.8, 116.9, 119.0), ("b2", 153.6, 123.2, 125.9)],
+  caps=[
+   ("Motor dual tone", C, 290, 9.12, 11.6, "✨"), ("Warna pink", C, 360, 10.16, 11.6, "💗"),
+   ("Harga murah", R, 560, 15.38, 18.7, "💸"), (HGS, L, 560, 16.64, 18.7, "💪", 1),
+   ("4 mode", R, 540, 21.40, 25.3, "✅"), ("12 level", R, 615, 22.06, 25.3, "✅"), ("Medium\nto strong", R, 690, 23.32, 25.3, "💪"),
+   ("Selesa", R, 560, 27.88, 30.0, "✅"), ("Best", R, 635, 28.78, 30.0, "✅"), ("Puas", R, 710, 29.34, 30.0, "✅"),
+   ("Kedalaman corong", C, 290, 32.50, 34.3, "👌"), ("2 ruas jari", C, 360, 33.18, 34.3, None, 1),
+   ("Super elastic", C, 290, 36.94, 39.0, "✨"),
+   ("Yang paling\nmenarik...", R, 560, 39.52, 42.1, "😳"),
+   ("Vibration mode", C, 290, 45.48, 48.6, "⚡", 1), ("3 level", C, 360, 47.24, 48.6, "✅"),
+   ("Button\nkat sini", R, 560, 49.16, 52.4, "👆"),
+   ("Rasa getaran\nmasa pump", R, 560, 55.06, 57.4, "✨"),
+   ("Bantu lancarkan\naliran susu", R, 540, 60.14, 63.7, "💧"), ("Bantu relief\nclogged duct", R, 690, 61.72, 63.7, "💗"),
+   ("Vibration tak\nkuat sangat", R, 560, 63.94, 66.2, "👌"),
+   ("Vibration\ndari motor", R, 560, 66.34, 71.9, "⚡"),
+   ("Harga tak\nmahal sangat", R, 540, 74.54, 77.3, "💸"), ("Tak sampai\nberibu", R, 690, 75.64, 77.3, "✅"),
+   ("Still ada\nvibration", R, 560, 77.78, 81.95, "⚡", 1),
+   ("Dapat botol sekali", C, 290, 86.84, 89.6, "🍼"),
+   ("Penutup\nbotol susu", R, 560, 91.46, 92.72, "✅"),
+   ("Dapat tip", C, 290, 101.3, 104.1, "✅"), ("Lembut sangat", C, 360, 101.90, 104.1, "💗"),
+   ("Newborn pun\nboleh guna", R, 560, 107.64, 109.75, "👶"),
+   ("Dapat dust cover", C, 290, 117.66, 119.0, "✅"),
+   ("Pink", R, 560, 119.76, 122.6, "💗"), ("Biru", R, 635, 120.68, 122.6, "💙"), ("Purple", R, 710, 121.24, 122.6, "💜"),
+   ("Pump corong Dr Isla", C, 290, 124.58, 125.9, "✨"),
+   ("Harga\nmurah", R, 540, 125.96, 131.0, "💸"), (HGS, L, 560, 127.16, 131.0, "💪", 1), ("Dah\nupgrade", R, 680, 129.16, 131.0, "✅"),
+   ("Tengok\nbeg kuning", R, 560, 131.12, 133.75, "👇", 1)],
+  disc=[(15.38, 18.7), (74.54, 77.3), (125.96, 133.75)]),
+ "v4": dict(title=B, start=1.4, end=91.4, cuts=[(28.75, 33.05), (48.72, 49.38), (59.45, 64.25), (73.36, 82.2)],
+  broll=[("b2", 73.2, 14.75, 17.0), ("b1", 0.0, 24.9, 28.4), ("b1", 19.6, 35.3, 38.0), ("b2", 53.5, 50.7, 53.2), ("b2", 112.4, 64.6, 67.2), ("b2", 153.6, 82.3, 84.9)],
+  caps=[
+   ("Harga mesra\npoket", R, 560, 4.55, 6.0, "💸"),
+   ("Dr Isla EB16", R, 560, 6.12, 8.4, "✨", 1),
+   (HGS, R, 540, 8.80, 14.2, "💪"), ("Ada\nvibration", R, 690, 10.92, 14.2, "⚡", 1),
+   ("4 mode", C, 290, 15.02, 17.0, "✅"), ("12 level", C, 360, 15.54, 17.0, "✅"),
+   ("Medium\nto strong", R, 560, 17.05, 18.4, "💪"),
+   ("Waktu\npantang", R, 520, 19.26, 23.5, "💗"), ("Bawa pergi\nhospital", R, 660, 20.40, 23.5, "🏥"), ("Sesuai sangat", R, 800, 21.88, 23.5, "✅"),
+   ("Ada timer", C, 290, 25.02, 28.4, "⏱️", 1), ("Tahu berapa minit dah pump", C, 360, 26.82, 28.4),
+   ("Tekan button vibration", C, 290, 35.42, 38.0, "👆"),
+   ("Vibration\nsampai ke sini", R, 560, 38.62, 41.0, "⚡"),
+   ("Rasa vibration\nmasa pump", R, 560, 43.40, 45.2, "✨"),
+   ("Bantu relief\nclogged duct", R, 560, 45.46, 50.0, "💗"),
+   ("Corong lembut", C, 290, 51.94, 53.2, "💗"),
+   ("Bateri tahan\n4-5 kali sesi", R, 560, 53.90, 55.75, "🔋"),
+   ("Dapat botol\nsekali", R, 560, 56.48, 59.45, "🍼"),
+   ("Dapat penutup botol", C, 290, 65.0, 67.2, "✅"),
+   ("Ada tip", R, 560, 67.30, 70.6, "✅"), ("Boleh jadi\nbotol baby", R, 635, 67.98, 70.6, "🍼"),
+   ("Dust cover\npun dapat", R, 560, 72.20, 73.36, "✅"),
+   ("Pump corong", C, 290, 83.92, 84.9, "✨"),
+   ("Harga murah", R, 560, 85.0, 87.9, "💸"), ("Berkualiti", R, 635, 86.16, 87.9, "✅"),
+   ("Dr Isla EB16", R, 560, 88.42, 91.4, "✨"), ("Wani\napprove", R, 635, 90.16, 91.4, "✅", 1)],
+  disc=[(3.68, 6.0), (85.0, 87.9)]),
+}
+TYPE, TLEN = 1.7, 3.05
+TY = {"v1": 235, "v2": 215, "v3": 215, "v4": 235}
+
+def out_t(P, t): return t - P["start"] - sum(min(t, b) - a for a, b in P["cuts"] if t > a)
+def paste(fr, im, side, y):
+    fr.alpha_composite(im, (MX - 20 if side == L else W - MX + 20 - im.width if side == R else (W - im.width) // 2, y))
+
+def frame(P, vid, t):
+    src, ss = vid, t
+    for k, cs, a, b in P["broll"]:
+        if a <= t < b: src, ss = k, cs + t - a
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{ss:.3f}", "-i", f"{S}raw/{src}.mov", "-frames:v", "1", "-vf", f"scale={W}:{H}",
+                        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+    fr = Image.frombytes("RGB", (W, H), r.stdout).convert("RGBA"); snd = ""
+    dt = t - P["start"] - .15; T1, T2 = P["title"]; N = len(T1 + T2)
+    if dt < TLEN - .15:
+        n = max(0, min(N, int(dt / TYPE * N)))
+        for full, s, sz, y, col in ((T1, T1[:n], 88, TY[vid], WHITE), (T2, T2[:max(0, n - len(T1))], 60, TY[vid] + 104, YEL)):
+            if s: fr.alpha_composite(cap(s, sz, col=col), ((W - cap(full, sz).width) // 2, y))
+        snd = "typing..." if n < N else "TRINGGG~"
+    for c in P["caps"]:
+        if c[3] <= t < c[4]: paste(fr, cap(c[0], SZ, c[5] if len(c) > 5 else None, YEL if len(c) > 6 else WHITE, c[1]), c[1], c[2])
+    if any(a <= t < b for a, b in P["disc"]): paste(fr, cap(DISC, 32), C, 1400)
+    if src != vid: snd = "[overlay]"
+    return fr, snd
+
+def mock(vid):
+    P = PLANS[vid]
+    for c in P["caps"]: assert c[3] < c[4] and not any(a <= c[3] < b for a, b in P["cuts"]), c
+    ts = [P["start"] + 1.1, P["start"] + 2.4] + sorted({round(c[4] - .08, 2) for c in P["caps"]})
+    fs = font(26, 500); shots = []
+    for t in ts:
+        fr, snd = frame(P, vid, t); o = out_t(P, t)
+        s = Image.new("RGB", (460, 862), (24, 24, 30)); s.paste(fr.convert("RGB").resize((450, 800), Image.LANCZOS), (5, 5))
+        ImageDraw.Draw(s).text((12, 832), f"{int(o//60)}:{o%60:04.1f}  {snd}", font=fs, fill=YEL, anchor="lm"); shots.append(s)
+        fr.convert("RGB").save(f"{O}{vid}_{t:06.2f}.jpg", quality=90)
+    n = len(shots) if len(shots) <= 20 else 15; cols = 5
+    for k in range(0, len(shots), n):  # pecah 2 helai kalau panjang
+        part = shots[k:k + n]; sheet = Image.new("RGB", (cols * 460, math.ceil(len(part) / cols) * 862), (24, 24, 30))
+        for i, s in enumerate(part): sheet.paste(s, (i % cols * 460, i // cols * 862))
+        sheet.save(f"{O}DrIsla_{vid}_mockup{'_' + str(k // n + 1) if len(shots) > n else ''}.jpg", quality=86)
+    print(vid, len(shots), "durasi", round(out_t(P, P["end"]), 1))
+
+def cutaudio(vid):  # semak titik potong: audio 16k selepas cut
+    P = PLANS[vid]; cond = "+".join(f"between(t,{a},{b})" for a, b in P["cuts"]) or "0"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{S}raw/{vid}.mov", "-vn", "-ac", "1", "-ar", "16000", "-af",
+        f"asetnsamples=160,aselect='gte(t,{P['start']})*lt(t,{P['end']})*not({cond})',asetpts=N/SR/TB", f"{O}{vid}_cut.wav"], check=True)
+
+{"mock": mock, "cutaudio": cutaudio}[sys.argv[2]](sys.argv[1])
