@@ -107,9 +107,9 @@ PLANS = {
  "MIX": dict(title=[("Katil nampak bersih?", 74)], speed=1.17, top=430,
    title2=([("Spray Anti Hama", 74)], 19.2, 3.0),
    keep=[(1001.90, 1010.88), (7.20, 12.40), (1026.70, 1031.45), (16.15, 20.62), (2040.95, 2047.42), (21.10, 31.40), (32.68, 36.08), (48.77, 49.88), (56.40, 61.15), (1080.60, 1086.90)],
-   broll=[(11.0, 1001.90, 1005.3, 1.38, 1.5, 0, 0), (11.0, 1006.4, 1008.5, 1.5, 2.6, 0, .55), (5.0, 21.9, 22.85), (0.3, 22.85, 23.85), (15.0, 23.85, 24.65), (9.0, 24.65, 25.45)],
+   broll=[(11.0, 1001.90, 1005.3, 1.38, 1.5, 0, 0), ("bug", 1006.4, 1010.0), (5.0, 21.9, 22.85), (0.3, 22.85, 23.85), (15.0, 23.85, 24.65), (9.0, 24.65, 25.45)],
    fb=[("gatal", 56.9, 61.15), ("berbaloi", 1080.7, 1084.4)],
-   caps=[("Bila zoom in...", C, "top", 1006.4, 1008.5, "🔍", 54), ("Ada bed bug", L, 640, 1008.8, 1010.88, "😱"), ("Ada hama", L, 720, 1010.0, 1010.88, "😱"),
+   caps=[("Bila zoom in...", C, "top", 1006.4, 1008.7, "🔍", 54), ("Ada bed bug", C, "top", 1008.8, 1010.0, "😱", 54), ("*Gambaran sahaja", C, 1500, 1006.4, 1010.0, None, 30), ("Ada hama", C, "top", 1010.0, 1010.88, "😱", 54),
      ("Badan merah-merah", C, "top", 9.3, 10.8), ("Bukan gigitan nyamuk", C, "top", 10.9, 12.4, "❌"),
      ("Racun serangga biasa", C, "top", 1027.4, 1031.45, "❌"),
      ("Berkesan", R, 640, 17.1, 20.62, "✅"), ("Selamat", R, 720, 18.0, 20.62, "✅"),
@@ -145,7 +145,8 @@ def shot(vid, t):
     P = PLANS[vid]; k = int(t) // 1000; zoom = 1
     src, st = RAW + ("ABC"[k] if vid == "MIX" else vid) + ".mov", t - 1000 * k   # user tak nak flip
     for cs, a, b, *z in P["broll"]:   # z = still + zoom masuk
-        if a <= t < b:
+        if a <= t < b and cs == "bug": src, st = O + "bedbug.mp4", min(3.05, (t - a) / P["speed"])   # tools/bedbug_clip.py
+        elif a <= t < b:
             src, st = RAW + "D.mov", cs + (0 if z else t - a)
             if z: u = (t - a) / (b - a); zoom = z[0] + (z[1] - z[0]) * u; ay = z[2] + (z[3] - z[2]) * u
     r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{st:.3f}", "-i", src, "-frames:v", "1", "-vf",
