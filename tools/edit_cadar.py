@@ -1,8 +1,9 @@
 # Cadar 3D (2 video): pelan caption/design/feedback + mockup still.
-# Guna: WORK=<folder ada raw/> python3 tools/edit_cadar.py v1|v2
+# Guna: WORK=<folder ada raw/> python3 tools/edit_cadar.py v1|v2 mock|render
 # Masa dalam PLANS = masa RAW. "cuts" = bahagian yang dibuang; label mockup guna masa selepas cut.
 # Bunyi tring: sama macam tring() dalam tools/edit_sabun.py (branch claude/affectionate-fermat-mmbzkc).
 import os, sys, math, subprocess
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = os.environ["WORK"].rstrip("/") + "/"
 O = S + "out/"; os.makedirs(O, exist_ok=True)
@@ -101,10 +102,12 @@ PLANS = {
    ("Tidur buas pun okay", C, 600, 26.1, 28.95, "😴"), ("Tak terlondeh", C, 690, 27.5, 28.95, "✅"),
    ("Tak payah pasang hari-hari", C, 640, 29.12, 31.2, "🙌"),
    ("Saiz Single", C, 560, 32.18, 35.5, "🛏️"), ("1 cadar", C, 650, 33.22, 35.5, "✅"), ("1 sarung bantal", C, 740, 34.32, 35.5, "✅"),
-   ("Saiz Queen", C, 560, 37.6, 41.1, "👑"), ("1 cadar", C, 650, 38.92, 41.1, "✅"), ("4 sarung bantal", C, 740, 39.88, 41.1, "✅"),
+   ("Saiz Queen", C, 560, 37.6, 42.7, "👑"), ("1 cadar", C, 650, 38.92, 42.7, "✅"),
+   ("2 sarung bantal", C, 740, 39.85, 42.7, "✅"), ("1 sarung bolster", C, 830, 40.6, 42.7, "✅"),
    ("Check beg kuning", C, 560, 42.8, 46.75, "👇"), ("Semua design lawa-lawa", C, 650, 44.96, 46.75, "😍")],
   disc=[],
-  imgs=[("bunga", C, 720, 8.88, 9.8, "ding"), ("teddy", C, 720, 9.84, 10.72, "ding"), ("tom", C, 720, 11.9, 12.5, "ding"),
+  mute=[(39.77, 41.1)], swap=[(39.73, 41.4, "IMG_1071.MOV", 32.6)],  # tersalah sebut "4 sarung bantal" (user sahkan label: 2 bantal + 1 bolster)
+  imgs=[("bunga", C, 930, 39.85, 42.7, "ding"), ("bunga", C, 720, 8.88, 9.8, "ding"), ("teddy", C, 720, 9.84, 10.72, "ding"), ("tom", C, 720, 11.9, 12.5, "ding"),
    ("minion", C, 720, 12.5, 13.1, "ding"), ("fbS", C, 520, 13.28, 16.5, "DING"), ("fbY", C, 520, 21.1, 23.4, "DING"),
    ("getah", C, 760, 23.9, 26.0, "ding"), ("awan", C, 800, 44.96, 46.75, "ding")]),
 }
@@ -140,4 +143,81 @@ def mock(vid):
     for i, s in enumerate(shots): sheet.paste(s, (i % cols * 460, i // cols * 862))
     sheet.save(f"{O}Cadar3D_{vid}_mockup.jpg", quality=88); print(vid, len(shots), sheet.size, "durasi", round(out_t(P, P["end"]), 1))
 
-mock(sys.argv[1])
+
+FPS, SR = 30, 48000
+def tring(vol):  # sama dengan video sakura
+    t = np.arange(int(SR * 1.6)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2093, 1), (3136, .45), (4186, .3), (5274, .15)))
+    s *= np.exp(-t * 3.2) * (1 - np.exp(-t * 400)) * (1 + .25 * np.sin(2 * np.pi * 9 * t))
+    return s / np.abs(s).max() * .5 * vol
+
+def reader(src, ss=0):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{ss}", "-i", S + "raw/" + src, "-an", "-vf", f"fps={FPS},scale={W}:{H}",
+                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=W * H * 3)
+def getf(p):
+    b = p.stdout.read(W * H * 3)
+    return np.frombuffer(b, np.uint8).reshape(H, W, 3).copy() if len(b) == W * H * 3 else None
+
+def audio(vid, P, keep):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", S + "raw/" + P["src"], "-vn", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    for a, b in P.get("mute", []):  # ganti suara dengan bunyi bilik
+        room = x[int(41.15 * SR):int(41.45 * SR)]; i, j = int(a * SR), int(b * SR); n = j - i
+        amb = np.concatenate([room, room[::-1]] * (n // (2 * len(room)) + 1))[:n]
+        f = int(.02 * SR); g = np.ones(n); g[:f] = np.linspace(0, 1, f); g[-f:] = np.linspace(1, 0, f)
+        x[i:j] = x[i:j] * (1 - g[:, None]) + amb * g[:, None]
+    spf = SR // FPS; segs = []; st = keep[0]; prev = st
+    for k in keep[1:] + [None]:
+        if k is None or k != prev + 1:
+            s = x[st * spf:(prev + 1) * spf].copy(); f = int(.012 * SR)
+            s[:f] *= np.linspace(0, 1, f)[:, None]; s[-f:] *= np.linspace(1, 0, f)[:, None]; segs.append(s); st = k
+        prev = k
+    y = np.concatenate(segs)
+    hits = [(T0 + TYPE, .55)] + [(out_t(P, i[3]), .5 if i[5] == "DING" else .22) for i in P["imgs"]]
+    for t, v in hits:
+        i = int(t * SR); s = tring(v)[:len(y) - i]; y[i:i + len(s)] += s[:, None]
+    print(vid, "audio peak", round(float(np.abs(y).max()), 2)); np.clip(y, -.98, .98).astype(np.float32).tofile(f"{O}{vid}.f32")
+
+def render(vid):
+    P = PLANS[vid]; total = int(P["end"] * FPS)
+    keep = [n for n in range(total) if not any(a <= n / FPS < b for a, b in P["cuts"])]; ks = set(keep)
+    audio(vid, P, keep)
+    items = [(IMG[n](), x, y, a, b) for n, x, y, a, b, _ in P["imgs"]] + [(cap(t, 52, e), x, y, a, b) for t, x, y, a, b, e in P["caps"]]
+    items += [(cap(DISC, 34), C, 1400, a, b) for a, b in P["disc"]]
+    N = len(T1 + T2)
+    for n in range(1, N + 1):  # typing satu-satu huruf
+        a = T0 + TYPE * n / N; b = T0 + TYPE * (n + 1) / N if n < N else TEND
+        for full, s, sz, y, col in ((T1, T1[:n], 92, 560, WHITE), (T2, T2[:max(0, n - len(T1))], 56, 700, YEL)):
+            if s: items.append((cap(s, sz, col=col), (W - cap(full, sz).width) // 2, y, a, b, "hold" if n < N else "out"))
+    its = []
+    for it in items:
+        im, x, y, a, b = it[:5]; im = np.asarray(im).astype(np.float32); x = (W - im.shape[1]) // 2 if x == C else x
+        its.append((im[..., :3], im[..., 3:] / 255, x, y, a, b, it[5] if len(it) > 5 else "pop"))
+    out = f"{O}Cadar3D_{vid}.mp4"
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", f"{O}{vid}.f32", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+        "-maxrate", os.environ.get("MAXRATE", "3700k"), "-bufsize", "7400k", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
+    main = reader(P["src"]); alt = {}
+    for n in range(total):
+        fr = getf(main)
+        if fr is None: break
+        if n not in ks: continue
+        t = n / FPS
+        for a, b, src, ss in P.get("swap", []):
+            if a <= t < b:
+                if a not in alt: alt[a] = reader(src, ss)
+                fr = getf(alt[a])
+        for rgb, al, x, y, a, b, k in its:
+            if not a <= t < b: continue
+            fi = min(1, (t - a) / .25 + .1) if k == "pop" else 1
+            fo = min(1, (b - t) / .2) if k != "hold" else 1
+            yy = y + (int(24 * (1 - fi) ** 2) if k == "pop" else 0); h, w = al.shape[:2]
+            x0, x1 = max(0, x), min(W, x + w); sl = slice(x0 - x, x1 - x); g = al[:, sl] * (fi * fo)
+            reg = fr[yy:yy + h, x0:x1]; fr[yy:yy + h, x0:x1] = (reg * (1 - g) + rgb[:, sl] * g + .5).astype(np.uint8)
+        enc.stdin.write(fr.tobytes())
+    enc.stdin.close(); assert enc.wait() == 0
+    for p in [main, *alt.values()]: p.kill()
+    print(out, round(os.path.getsize(out) / 1e6, 1), "MB")
+
+(render if sys.argv[2:] == ["render"] else mock)(sys.argv[1])
