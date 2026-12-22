@@ -43,12 +43,13 @@ def shot(C, i, t):
         if x <= t < y: im = FB[k](); fr.alpha_composite(im, ((W - im.width) // 2, fy))
     ImageDraw.Draw(fr).text((24, 24), f"{o:.1f}s", fill="white", font=ImageFont.truetype(FONT, 46), stroke_width=4, stroke_fill="black")
     return fr.convert("RGB").resize((540, 960), Image.LANCZOS)
-for n, C in COMBO.items():
-    print(n, "%.1fs" % sum(b - a for _, a, b in C["segs"])); s = C["segs"][0][1]; ts = {(0, s + .9), (0, s + 2.2)}
-    for i in range(len(C["segs"])):
-        caps, fb = items(C, i); ts |= {(i, round(c[3] - .2, 2)) for c in caps} | {(i, round(f[2] - .2, 2)) for f in fb}
-        print(" ", C["segs"][i], [c[0] for c in caps], [f[0] for f in fb])
-    with ThreadPoolExecutor(4) as ex: fr = list(ex.map(lambda q: shot(C, *q), sorted(ts)))
-    sh = Image.new("RGB", (5 * 540, math.ceil(len(fr) / 5) * 960), "white")
-    for i, f in enumerate(fr): sh.paste(f, (i % 5 * 540, i // 5 * 960))
-    sh.save(O + f"mockup_{n}.jpg", quality=86)
+if __name__ == "__main__":
+  for n, C in COMBO.items():
+      print(n, "%.1fs" % sum(b - a for _, a, b in C["segs"])); s = C["segs"][0][1]; ts = {(0, s + .9), (0, s + 2.2)}
+      for i in range(len(C["segs"])):
+          caps, fb = items(C, i); ts |= {(i, round(c[3] - .2, 2)) for c in caps} | {(i, round(f[2] - .2, 2)) for f in fb}
+          print(" ", C["segs"][i], [c[0] for c in caps], [f[0] for f in fb])
+      with ThreadPoolExecutor(4) as ex: fr = list(ex.map(lambda q: shot(C, *q), sorted(ts)))
+      sh = Image.new("RGB", (5 * 540, math.ceil(len(fr) / 5) * 960), "white")
+      for i, f in enumerate(fr): sh.paste(f, (i % 5 * 540, i // 5 * 960))
+      sh.save(O + f"mockup_{n}.jpg", quality=86)
