@@ -1,5 +1,6 @@
 # Edit video Spray Anti Hama (Kido BabyBed): caption Kalam, tajuk typing, B-roll, kad feedback.
-# Guna: WORK=<folder kerja>/ python3 tools/edit_spray.py A|B|C|MIX   -> mockup still sahaja (tiada render)
+# Guna: WORK=<folder kerja>/ python3 tools/edit_spray.py A|B|C|MIX render   -> render MP4
+#       tanpa "render"  -> mockup still sahaja (tiada render)
 # WORK: raw/{A,B,C,D}.mov, raw/f1.png, raw/f2.png, fonts/Kalam-Bold.ttf
 # Semua masa dalam PLANS = masa raw; out() tukar ke masa video siap (lepas cut + speedup).
 import os, sys, math, subprocess
@@ -140,7 +141,9 @@ def raw(P, o):
         o -= b - a
     return b - .05
 
-def shot(vid, t):
+def xpos(im, z): return 8 if z == L else RX - 24 if z == R else (W - im.width) // 2
+
+def shot(vid, t, clean=False):
     """Satu frame siap pada masa raw t."""
     P = PLANS[vid]; k = int(t) // 1000; zoom = 1
     src, st = RAW + ("ABC"[k] if vid == "MIX" else vid) + ".mov", t - 1000 * k   # user tak nak flip
@@ -154,6 +157,7 @@ def shot(vid, t):
     fr = Image.frombytes("RGB", (W, H), r.stdout).convert("RGBA"); o = out(P, t)
     if zoom > 1:
         cw, ch = W / zoom, H / zoom; fr = fr.resize((W, H), Image.LANCZOS, box=(0, (H - ch) * ay, cw, (H - ch) * ay + ch))
+    if clean: return fr.convert("RGB"), o
     if "title2" in P:
         ln, t2, d2 = P["title2"]; o2 = o - out(P, t2)
         if 0 <= o2 < d2: fr.alpha_composite(title_frame(ln, int(min(1, o2 / 1.0) * sum(len(x) for x, _ in ln))), (0, TITLE_Y))
@@ -164,11 +168,70 @@ def shot(vid, t):
         txt, z, y, a, b = c[:5]
         if a <= t < b:
             im = cap(txt, c[6] if len(c) > 6 else 46, c[5] if len(c) > 5 else None)
-            fr.alpha_composite(im, (8 if z == L else RX - 24 if z == R else (W - im.width) // 2, P["top"] if y == "top" else y))
+            fr.alpha_composite(im, (xpos(im, z), P["top"] if y == "top" else y))
     for k, a, b in P["fb"]:
         if a <= t < b: im = FB[k](); fr.alpha_composite(im, ((W - im.width) // 2, 1120))
     return fr.convert("RGB"), o
 
+NAMES = {"A": "V1", "B": "V2", "C": "V3", "MIX": "V4"}
+
+def tring(path, sr=48000):   # sama dengan video Sabun Dobi Sakura
+    import wave, numpy as np
+    t = np.arange(int(sr * 1.6)) / sr; env = np.exp(-t * 3.2) * (1 - np.exp(-t * 400))
+    x = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2093, 1), (3136, .45), (4186, .3), (5274, .15))) * env * (1 + .25 * np.sin(2 * np.pi * 9 * t))
+    w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x / np.abs(x).max() * .5 * 32767).astype(np.int16).tobytes()); w.close()
+
+def render(vid):
+    P = PLANS[vid]; sp = P["speed"]; T = O + f"r_{vid}_"; args, fc, ni = [], [], 0
+    def inp(*a):
+        nonlocal ni; args.extend(a); ni += 1; return ni - 1
+    # segmen dibundarkan ke frame penuh supaya suara & gambar tak lari
+    ns = [round((b - a) / sp * 30) for a, b in P["keep"]]; P["keep"] = [(a, a + n / 30 * sp) for (a, b), n in zip(P["keep"], ns)]
+    for j, ((a, b), n) in enumerate(zip(P["keep"], ns)):
+        k = int(a) // 1000; q = inp("-ss", f"{a - 1000 * k:.4f}", "-t", f"{b - a + .3:.4f}", "-i", RAW + ("ABC"[k] if vid == "MIX" else vid) + ".mov"); d = n / 30
+        fc += [f"[{q}:v]setpts=(PTS-STARTPTS)/{sp},fps=30,trim=end_frame={n},setpts=PTS-STARTPTS,scale={W}:{H},setsar=1[sv{j}]",
+               f"[{q}:a]aresample=48000,asetpts=PTS-STARTPTS,atempo={sp},apad,atrim=end={d:.5f},afade=t=in:d=0.012,afade=t=out:st={d - .012:.5f}:d=0.012,asetpts=PTS-STARTPTS[sa{j}]"]
+    fc.append("".join(f"[sv{j}][sa{j}]" for j in range(len(ns))) + f"concat=n={len(ns)}:v=1:a=1[cv][ca]"); prev, m = "cv", 0
+    def over(lab, x, y, a, b):
+        nonlocal prev, m
+        fc.append(f"[{prev}][{lab}]overlay=x={x}:y={y}:eof_action=pass:enable='gte(t,{a - .001:.4f})*lt(t,{b - .001:.4f})'[m{m}]"); prev = f"m{m}"; m += 1
+    for j, (cs, a, b, *z) in enumerate(P["broll"]):
+        oa, ob = out(P, a), out(P, b); d = ob - oa
+        if z:   # still + zoom
+            n = round(d * 30); os.makedirs(T + "z", exist_ok=True)
+            for i in range(n): shot(vid, a + i / 30 * sp, clean=True)[0].save(T + f"z/{i:03d}.jpg", quality=95)
+            q = inp("-framerate", "30", "-i", T + "z/%03d.jpg"); v = ""
+        elif cs == "bug": q = inp("-i", O + "bedbug.mp4"); v = "tpad=stop_mode=clone:stop_duration=0.2,"
+        else: q = inp("-ss", str(cs), "-t", f"{b - a + .3:.3f}", "-i", RAW + "D.mov"); v = f"setpts=(PTS-STARTPTS)/{sp},"
+        fc.append(f"[{q}:v]{v}fps=30,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,setpts=PTS+{oa:.4f}/TB[b{j}]"); over(f"b{j}", 0, 0, oa, ob)
+    dings = []
+    titles = [(P["title"], TITLE_T0, TYPE_DUR, TITLE_END, P.get("title_y", TITLE_Y))]
+    if "title2" in P: ln, t2, d2 = P["title2"]; o2 = out(P, t2); titles.append((ln, o2, 1.0, o2 + d2, TITLE_Y))
+    for j, (ln, a, ty, b, y) in enumerate(titles):
+        N = sum(len(x) for x, _ in ln); os.makedirs(T + f"t{j}", exist_ok=True)
+        for i in range(N + 1): title_frame(ln, i).save(T + f"t{j}/{i:03d}.png")
+        q = inp("-framerate", f"{N / ty:.4f}", "-i", T + f"t{j}/%03d.png")
+        fc.append(f"[{q}:v]fps=30,tpad=stop_mode=clone:stop_duration={b - a:.2f},format=rgba,fade=t=out:st={b - a - .3:.2f}:d=0.3:alpha=1,setpts=PTS+{a:.4f}/TB[t{j}]")
+        over(f"t{j}", 0, y, a, b); dings.append(a + ty)
+    items = []
+    for c in P["caps"]:
+        im = cap(c[0], c[6] if len(c) > 6 else 46, c[5] if len(c) > 5 else None); items.append((im, xpos(im, c[1]), P["top"] if c[2] == "top" else c[2], c[3], c[4], 24))
+    for k, a, b in P["fb"]: im = FB[k](); items.append((im, (W - im.width) // 2, 1120, a, b, 70)); dings.append(out(P, a))
+    for j, (im, x, y, a, b, up) in enumerate(items):
+        a, b = out(P, a), out(P, b); d = b - a; im.save(T + f"c{j}.png"); fo = min(.2, d / 3)
+        q = inp("-loop", "1", "-framerate", "30", "-t", f"{d + .1:.3f}", "-i", T + f"c{j}.png")
+        fc.append(f"[{q}:v]format=rgba,fade=t=in:d=0.2:alpha=1,fade=t=out:st={d - fo:.3f}:d={fo:.3f}:alpha=1,setpts=PTS+{a:.4f}/TB[c{j}]")
+        over(f"c{j}", x, f"'{y}+{up}*pow(max(0\\,1-(t-{a:.4f})/0.25)\\,2)'", a, b)
+    tring(T + "tring.wav"); q = inp("-i", T + "tring.wav"); D_ = len(dings)
+    fc.append(f"[{q}:a]volume=0.55,asplit={D_}" + "".join(f"[d{j}]" for j in range(D_)))
+    fc += [f"[d{j}]adelay={int(t * 1000)}[e{j}]" for j, t in enumerate(dings)]
+    fc.append("[ca]" + "".join(f"[e{j}]" for j in range(D_)) + f"amix=inputs={D_ + 1}:duration=first:normalize=0,alimiter=limit=0.95:level=0[ao]")
+    open(T + "fc.txt", "w").write(";\n".join(fc)); dst = O + f"Spray_Anti_Hama_{NAMES[vid]}.mp4"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args, "-filter_complex_script", T + "fc.txt", "-map", f"[{prev}]", "-map", "[ao]", "-t", f"{sum(ns) / 30:.4f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "4500k", "-bufsize", "9000k", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", dst], check=True)
+    print(dst, "tring:", [round(x, 2) for x in dings])
+
+if __name__ == "__main__" and sys.argv[2:] == ["render"]: render(sys.argv[1]); sys.exit()
 if __name__ == "__main__":
     vid = sys.argv[1]; P = PLANS[vid]; end = length(P)
     assert end < 50, end
