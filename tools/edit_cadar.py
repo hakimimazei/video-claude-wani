@@ -67,7 +67,7 @@ L, C = 70, "C"
 DISC = "*Harga tertakluk kepada perubahan semasa"
 # caps: (teks, x, y, mula, tamat, emoji) ; imgs: (nama, x, y, mula, tamat, bunyi)
 PLANS = {
- "v1": dict(src="IMG_1071.MOV", end=63.75, cuts=[(41.25, 44.2), (46.62, 49.55), (59.25, 60.05)],
+ "v1": dict(src="IMG_1071.MOV", end=63.75, cuts=[(41.25, 44.2), (46.62, 49.55), (57.75, 60.05)],
   caps=[
    ("Cantik untuk anak", C, 600, 3.3, 5.8, "🧸"), ("Design 3D", C, 690, 4.14, 5.8, "✨"),
    ("Nampak timbul je", C, 640, 7.76, 9.7, "😍"),
@@ -83,9 +83,9 @@ PLANS = {
    ("Macam-macam design ada", C, 560, 44.25, 46.6, "🤩"),
    ("Cantik", C, 600, 51.5, 54.9, "😍"), ("Berkualiti", C, 690, 52.34, 54.9, "✨"),
    ("Harga tak mahal sangat", C, 780, 53.44, 54.9, "💸"),
-   ("Check beg kuning", C, 640, 55.1, 57.9, "👇"), ("Korang dapat harga berapa?", C, 730, 56.2, 57.9, "👀"),
+   ("Check beg kuning", C, 640, 55.1, 57.75, "👇"), ("Korang dapat harga berapa?", C, 730, 56.2, 57.75, "👀"),
    ("Saiz single", C, 640, 60.9, 63.75, "🛏️"), ("Design bear", C, 730, 62.24, 63.75, "🧸")],
-  disc=[(26.6, 31.4), (53.44, 57.9)],
+  disc=[(26.6, 31.4), (53.44, 57.75)],
   imgs=[("getah", C, 760, 19.54, 22.2, "ding"), ("fbN", C, 520, 26.6, 31.4, "DING"),
    ("bunga", C, 800, 35.38, 37.8, "ding"), ("teddy", C, 800, 37.92, 39.35, "ding"),
    ("minion_s", 60, 700, 44.3, 46.6, "ding"), ("tom_s", 540, 760, 44.9, 46.6, "ding"), ("awan_s", 270, 1080, 45.5, 46.6, "ding")]),
@@ -112,7 +112,7 @@ PLANS = {
    ("getah", C, 760, 23.9, 26.0, "ding"), ("awan", C, 800, 44.96, 46.75, "ding")]),
 }
 T0, TYPE, TEND = .15, 1.7, 3.1
-T1, T2 = "Cadar 3D", "Banyak design menarikuu ~"
+T1, T2 = "Cadar 3D", "Banyak design menarik"
 
 def out_t(P, t): return t - sum(min(t, b) - a for a, b in P["cuts"] if t > a)
 def paste(fr, im, x, y): fr.alpha_composite(im, ((W - im.width) // 2 if x == C else x, y))
