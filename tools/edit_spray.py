@@ -237,6 +237,7 @@ def render(vid):
         q = inp("-loop", "1", "-framerate", "30", "-t", f"{d + .1:.3f}", "-i", T + f"c{j}.png")
         fc.append(f"[{q}:v]format=rgba,fade=t=in:d=0.2:alpha=1,fade=t=out:st={d - fo:.3f}:d={fo:.3f}:alpha=1,setpts=PTS+{a:.4f}/TB[c{j}]")
         over(f"c{j}", x, f"'{y}+{up}*pow(max(0\\,1-(t-{a:.4f})/0.25)\\,2)'", a, b)
+    dings = [d for i, d in enumerate(sorted(dings)) if i == 0 or d - sorted(dings)[i - 1] > .6]   # elak tring bertindih
     tring(T + "tring.wav"); q = inp("-i", T + "tring.wav"); D_ = len(dings)
     fc.append(f"[{q}:a]volume=0.55,asplit={D_}" + "".join(f"[d{j}]" for j in range(D_)))
     fc += [f"[d{j}]adelay={int(t * 1000)}[e{j}]" for j, t in enumerate(dings)]
