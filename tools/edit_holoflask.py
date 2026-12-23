@@ -1,9 +1,10 @@
 # Holo Flask Tumbler (Wani): 3 video. Tajuk typing + "tring" (sama tring() video sakura), caption tanpa kotak,
 # pop-up feedback sebenar + "ding", disclaimer harga sepanjang video.
-# Guna: WORK=<folder> python3 tools/edit_holoflask.py v1   -> out/v1_*.jpg (mockup still sahaja, belum ada render)
+# Guna: WORK=<folder> python3 tools/edit_holoflask.py v1 mock|render
 # WORK: dl/v1..v3.mov, dl/8128..8133.png, fonts/{Fredoka,Poppins,Kalam-Bold}.ttf
 # Semua masa = masa raw. cuts = bahagian raw yang dibuang.
-import os, sys, math, subprocess
+import os, sys, math, subprocess, wave
+import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -142,16 +143,24 @@ def out_t(P, t):
     return t - sum(max(0, min(t, b) - a) for a, b in P["cuts"])
 
 
+SIDE_SZ, SIDE_M = 40, 80   # caption kiri/kanan: saiz & jarak dari tepi
+
+
+def place(P, c):
+    """Imej + kedudukan satu caption."""
+    txt, z, y = c[:3]
+    im = cap(txt, P["font"], 46 if z == C else SIDE_SZ, c[5] if len(c) > 5 else None, c[6] if len(c) > 6 else WHITE)
+    x = SIDE_M - 24 if z == L else W - SIDE_M + 14 - im.width if z == R else (W - im.width) // 2
+    return im, x, y if y is not None else P["top"]
+
+
 def layers(P, t):
     fn = P["font"]; a, b = P["title_t"]
     if a <= t < b:
         yield title(P["title"], fn, int((t - a) / TYPE_DUR * sum(len(l[0]) for l in P["title"]))), 0, P["title_y"]
     for c in P["caps"]:
-        txt, z, y, s, e = c[:5]
-        if s <= t < e:
-            im = cap(txt, fn, 46, c[5] if len(c) > 5 else None, c[6] if len(c) > 6 else WHITE)
-            x = 6 if z == L else W + 6 - im.width if z == R else (W - im.width) // 2
-            yield im, x, y if y is not None else P["top"]
+        if c[3] <= t < c[4]:
+            yield place(P, c)
     for key, s, e in P["fb"]:
         if s <= t < e:
             yield card(key), FB_XY[0] - 30, FB_XY[1] - 30
@@ -184,5 +193,76 @@ def mock(vid):
     print(vid, "durasi akhir", round(out_t(P, 99), 1), "s;", len(shots), "frame")
 
 
+def save_wav(path, y, sr=48000):
+    w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+    w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
+
+
+def tring(path, sr=48000):  # sama dengan video Sabun Dobi Sakura
+    t = np.arange(int(sr * 1.6)) / sr
+    env = np.exp(-t * 3.2) * (1 - np.exp(-t * 400))
+    s = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2093, 1), (3136, .45), (4186, .3), (5274, .15)))
+    s *= env * (1 + 0.25 * np.sin(2 * np.pi * 9 * t))
+    save_wav(path, s / np.abs(s).max() * .5)
+
+
+def ding(path, sr=48000):  # satu ketukan loceng, untuk feedback
+    t = np.arange(int(sr * 1.1)) / sr
+    s = sum(a * np.sin(2 * np.pi * 1318.5 * h * t) * np.exp(-t * (4 + 2 * h)) for h, a in ((1, 1), (2.76, .35), (5.4, .12)))
+    s *= 1 - np.exp(-t * 500)
+    save_wav(path, s / np.abs(s).max() * .5)
+
+
+def render(vid):
+    P = PLANS[vid]; T = O + vid + "/"; os.makedirs(T, exist_ok=True)
+    tring(T + "tring.wav"); ding(T + "ding.wav")
+    q = lambda t: round(t * 30) / 30
+    cuts = [(q(a), q(b)) for a, b in P["cuts"]]
+    keep = [(cuts[i][1], cuts[i + 1][0]) for i in range(len(cuts) - 1)]
+    dur = sum(b - a for a, b in keep)
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", f"{S}dl/{vid}.mov"]; fc = ["[0:v]fps=30,setsar=1[v0]"]
+    n = 1; prev = "v0"
+
+    def over(src_filters, x, y, a, b, rise):
+        nonlocal n, prev
+        ye = f"'{y}+24*max(0\\,1-(t-{a:.3f})/0.25)'" if rise else str(y)
+        fc.append(f"[{n}:v]{src_filters},setpts=PTS+{a:.3f}/TB[o{n}]")
+        fc.append(f"[{prev}][o{n}]overlay=x={x}:y={ye}:eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[v{n}]")
+        prev = f"v{n}"; n += 1
+
+    a, b = P["title_t"]; N = sum(len(l[0]) for l in P["title"])
+    for k in range(1, N + 1): title(P["title"], P["font"], k).save(f"{T}t{k:03d}.png")
+    args += ["-framerate", f"{N / TYPE_DUR:.4f}", "-start_number", "1", "-i", f"{T}t%03d.png"]
+    over(f"fps=30,tpad=stop_mode=clone:stop_duration={b - a - TYPE_DUR:.2f},format=rgba,fade=t=out:st={b - a - .3:.2f}:d=0.3:alpha=1", 0, P["title_y"], a, b, False)
+    items = [(*place(P, c), c[3], c[4]) for c in P["caps"]]
+    items += [(card(k), FB_XY[0] - 30, FB_XY[1] - 30, s, e) for k, s, e in P["fb"]]
+    for i, (im, x, y, s, e) in enumerate(items):
+        im.save(f"{T}i{i}.png"); d = e - s
+        args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", f"{T}i{i}.png"]
+        over(f"format=rgba,fade=t=in:d=0.25:alpha=1,fade=t=out:st={d - .2:.2f}:d=0.2:alpha=1", x, y, s, e, True)
+    d = cap(DISC, P["font"], 25); d.save(T + "disc.png")
+    args += ["-i", T + "disc.png"]; fc.append(f"[{prev}][{n}:v]overlay=x={(W - d.width) // 2}:y=1590[vd]"); n += 1
+    e = .01  # elak ralat pembundaran di sempadan frame
+    fc.append("[vd]select='" + "+".join(f"gte(t,{a - e:.3f})*lt(t,{b - e:.3f})" for a, b in keep) + "',setpts=N/30/TB[vout]")
+    # audio: potong dengan fade 15ms di setiap sambungan, kemudian campur bunyi pada masa akhir
+    fc.append(f"[0:a]aresample=48000,asplit={len(keep)}" + "".join(f"[s{i}]" for i in range(len(keep))))
+    for i, (a, b) in enumerate(keep):
+        fc.append(f"[s{i}]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .015:.4f}:d=0.015[k{i}]")
+    fc.append("".join(f"[k{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[voice]")
+    sfx = [("tring.wav", P["title_t"][0] + TYPE_DUR, .55)] + [("ding.wav", s, .5) for _, s, _ in P["fb"]]
+    for i, (f, t, vol) in enumerate(sfx):
+        args += ["-i", T + f]; ms = int(out_t(P, t) * 1000)
+        fc.append(f"[{n}:a]adelay={ms}:all=1,volume={vol}[x{i}]"); n += 1
+    fc.append("[voice]" + "".join(f"[x{i}]" for i in range(len(sfx))) + f"amix=inputs={len(sfx) + 1}:duration=first:normalize=0,alimiter=limit=0.95:level=0[aout]")
+    open(T + "fc.txt", "w").write(";\n".join(fc))
+    rate = int(28e6 * 8 / dur / 1000 - 200)  # kekal bawah 30MB
+    out = f"{O}Holo_Flask_{vid.upper()}.mp4"
+    args += ["-filter_complex_script", T + "fc.txt", "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "medium",
+             "-crf", "20", "-maxrate", f"{rate}k", "-bufsize", f"{rate * 2}k", "-pix_fmt", "yuv420p", "-r", "30",
+             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", out]
+    subprocess.run(args, check=True); print(out, round(dur, 2))
+
+
 if __name__ == "__main__":
-    mock(sys.argv[1])
+    {"mock": mock, "render": render}[sys.argv[2]](sys.argv[1])
