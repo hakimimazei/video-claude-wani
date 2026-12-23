@@ -1,9 +1,10 @@
 # Pam Corong Dr Isla EB16 (4 video): pelan caption / overlay / cut + mockup still.
-# Guna: WORK=<folder ada raw/> python3 tools/edit_drisla.py v1..v5 mock|cutaudio
+# Guna: WORK=<folder ada raw/> python3 tools/edit_drisla.py v1..v5 mock|cutaudio|render
 # raw/: v1-v4.mov = video bercakap, b1.mov = IMG_1067, b2.mov = IMG_1068 (overlay, tanpa suara)
 # Masa dalam PLANS = masa RAW; label mockup = masa selepas cut.
 # Bunyi tring: guna tring() dalam tools/edit_sabun.py (branch claude/affectionate-fermat-mmbzkc).
 import os, sys, math, subprocess
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = os.environ["WORK"].rstrip("/") + "/"
 O = S + "out/"; os.makedirs(O, exist_ok=True)
@@ -87,9 +88,9 @@ PLANS = {
    ("Harga murah", R, 560, 67.00, 70.95, "💸"), ("Berkualiti", R, 624, 68.18, 70.95, "✅"), ("Dr Isla EB16", R, 689, 69.50, 70.95, "✨", 1)],
   disc=[(15.48, 18.3), (32.42, 35.1), (67.0, 70.95)]),
  "v3": dict(title=A, start=3.2, end=133.75,
-  cuts=[(30.0, 30.65), (34.35, 35.05), (50.6, 51.4), (78.45, 80.95), (81.95, 85.9), (89.6, 90.25), (92.72, 100.40), (104.6, 105.9), (109.75, 115.1)],
+  cuts=[(30.0, 30.65), (34.35, 35.05), (50.6, 51.4), (78.45, 80.95), (81.95, 85.9), (87.62, 90.25), (92.72, 100.40), (104.6, 105.9), (109.75, 115.1)],
   broll=[("b2", 17.6, 8.4, 11.6), ("b2", 48.0, 31.98, 34.3), ("b2", 53.5, 36.5, 39.0), ("b1", 33.6, 45.4, 48.6),
-         ("b2", 107.6, 86.4, 89.6), ("b2", 118.6, 101.3, 104.1), ("b2", 8.8, 116.9, 119.0), ("b2", 153.6, 123.2, 125.9)],
+         ("b2", 107.6, 86.3, 91.4), ("b2", 118.6, 101.3, 104.1), ("b2", 8.8, 116.9, 119.0), ("b2", 153.6, 123.2, 125.9)],
   caps=[
    ("Motor dual tone", C, 300, 9.12, 11.6, "✨"), ("Warna pink", C, 358, 10.16, 11.6, "💗"),
    ("Harga murah", R, 560, 15.38, 18.7, "💸"), (HGS, L, 560, 16.64, 18.7, "💪", 1),
@@ -106,7 +107,7 @@ PLANS = {
    ("Vibration\ndari motor", R, 560, 66.34, 71.9, "⚡"),
    ("Harga tak\nmahal sangat", R, 543, 74.54, 77.3, "💸"), ("Tak sampai\nberibu", R, 672, 75.64, 77.3, "✅"),
    ("Still ada\nvibration", R, 560, 77.78, 81.95, "⚡", 1),
-   ("Dapat botol sekali", C, 300, 86.84, 89.6, "🍼"),
+   ("Dapat botol sekali", C, 300, 86.84, 91.4, "🍼"),
    ("Penutup\nbotol susu", R, 560, 91.46, 92.72, "✅"),
    ("Dapat tip", C, 300, 101.3, 104.1, "✅"), ("Lembut sangat", C, 358, 101.90, 104.1, "💗"),
    ("Newborn pun\nboleh guna", R, 560, 107.64, 109.75, "👶"),
@@ -116,7 +117,7 @@ PLANS = {
    ("Harga\nmurah", R, 543, 125.96, 131.0, "💸"), (HGS, L, 560, 127.16, 131.0, "💪", 1), ("Dah\nupgrade", R, 663, 129.16, 131.0, "✅"),
    ("Tengok\nbeg kuning", R, 560, 131.12, 133.75, "👇", 1)],
   disc=[(15.38, 18.7), (74.54, 77.3), (125.96, 133.75)]),
- "v4": dict(title=B, start=1.4, end=91.4, cuts=[(28.75, 33.05), (48.72, 49.38), (59.45, 64.25), (73.36, 82.2)],
+ "v4": dict(title=B, start=1.4, end=91.4, cuts=[(28.75, 33.05), (48.72, 49.38), (57.48, 64.25), (73.36, 82.2)],
   broll=[("b2", 73.2, 14.75, 17.0), ("b1", 0.0, 24.9, 28.4), ("b1", 19.6, 35.3, 38.0), ("b2", 53.5, 50.7, 53.2), ("b2", 112.4, 64.6, 67.2), ("b2", 153.6, 82.3, 84.9)],
   caps=[
    ("Harga mesra\npoket", R, 560, 4.55, 6.0, "💸"),
@@ -132,7 +133,7 @@ PLANS = {
    ("Bantu relief\nclogged duct", R, 560, 45.46, 50.0, "💗"),
    ("Corong lembut", C, 300, 51.94, 53.2, "💗"),
    ("Bateri tahan\n4-5 kali sesi", R, 560, 53.90, 55.75, "🔋"),
-   ("Dapat botol\nsekali", R, 560, 56.48, 59.45, "🍼"),
+   ("Dapat botol\nsekali", R, 560, 55.80, 64.55, "🍼"),
    ("Dapat penutup botol", C, 300, 65.0, 67.2, "✅"),
    ("Ada tip", R, 560, 67.30, 70.6, "✅"), ("Boleh jadi\nbotol baby", R, 624, 67.98, 70.6, "🍼"),
    ("Dust cover\npun dapat", R, 560, 72.20, 73.36, "✅"),
@@ -172,7 +173,7 @@ def paste(fr, im, side, y):
 def frame(P, vid, t):
     base = P.get("src", vid); src, ss = base, t
     for k, cs, a, b in P["broll"]:
-        if a <= t < b: src, ss = k, cs + t - a
+        if a <= t < b: src, ss = k, cs + out_t(P, t) - out_t(P, a)
     r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{ss:.3f}", "-i", f"{S}raw/{src}.mov", "-frames:v", "1", "-vf", f"scale={W}:{H}",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
     fr = Image.frombytes("RGB", (W, H), r.stdout).convert("RGBA"); snd = ""
@@ -210,4 +211,75 @@ def cutaudio(vid):  # semak titik potong: audio 16k selepas cut
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{S}raw/{vid}.mov", "-vn", "-ac", "1", "-ar", "16000", "-af",
         f"asetnsamples=160,aselect='gte(t,{P['start']})*lt(t,{P['end']})*not({cond})',asetpts=N/SR/TB", f"{O}{vid}_cut.wav"], check=True)
 
-{"mock": mock, "cutaudio": cutaudio}[sys.argv[2]](sys.argv[1])
+FPS, SR = 30, 48000
+def tring(vol):  # sama dengan video sakura
+    t = np.arange(int(SR * 1.6)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2093, 1), (3136, .45), (4186, .3), (5274, .15)))
+    s *= np.exp(-t * 3.2) * (1 - np.exp(-t * 400)) * (1 + .25 * np.sin(2 * np.pi * 9 * t))
+    return s / np.abs(s).max() * .5 * vol
+
+def reader(src, ss):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-threads", "2", "-ss", f"{ss}", "-i", f"{S}raw/{src}.mov", "-an", "-vf", f"fps={FPS},scale={W}:{H}",
+                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=W * H * 3)
+def getf(p):
+    b = p.stdout.read(W * H * 3)
+    return np.frombuffer(b, np.uint8).reshape(H, W, 3).copy() if len(b) == W * H * 3 else None
+
+def runs(P):  # (frame mula, frame tamat) bahagian yang disimpan
+    e = [P["start"]] + [x for c in P["cuts"] for x in c] + [P["end"]]
+    return [(round(a * FPS), round(b * FPS)) for a, b in zip(e[::2], e[1::2])]
+
+def audio(vid, P):
+    n = sum(b - a for a, b in runs(P)) * SR // FPS
+    if vid == "v5": y = np.zeros((n, 2), np.float32)  # tanpa suara
+    else:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{S}raw/{vid}.mov", "-vn", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).reshape(-1, 2); segs = []; f = int(.012 * SR); spf = SR // FPS
+        for a, b in runs(P):
+            g = x[a * spf:b * spf].copy(); g[:f] *= np.linspace(0, 1, f)[:, None]; g[-f:] *= np.linspace(1, 0, f)[:, None]; segs.append(g)
+        y = np.concatenate(segs)
+    i = int((.15 + TYPE) * SR); g = tring(.55); y[i:i + len(g)] += g[:, None]
+    print(vid, "audio peak", round(float(np.abs(y).max()), 2)); np.clip(y, -.98, .98).astype(np.float32).tofile(f"{O}{vid}.f32")
+
+def render(vid):
+    P = PLANS[vid]; base = P.get("src", vid); audio(vid, P); ot = lambda t: out_t(P, t)
+    items = []
+    def add(im, side, y, a, b, kind="pop"):
+        x = side if isinstance(side, int) else MX - 20 if side == L else W - MX + 20 - im.width if side == R else (W - im.width) // 2
+        q = np.asarray(im).astype(np.float32); items.append((q[..., :3], q[..., 3:] / 255, x, y, a, b, kind))
+    for c in P["caps"]: add(cap(c[0], SZ, c[5] if len(c) > 5 else None, YEL if len(c) > 6 else WHITE, c[1]), c[1], c[2], ot(c[3]), ot(c[4]))
+    for a, b in P["disc"]: add(cap(DISC, 30), C, 1400, ot(a), ot(b))
+    T1, T2 = P["title"]; N = len(T1 + T2)
+    for n in range(1, N + 1):
+        a = .15 + TYPE * n / N; b = .15 + TYPE * (n + 1) / N if n < N else TLEN
+        for full, s, sz, y, col in ((T1, T1[:n], 82, TY[vid], WHITE), (T2, T2[:max(0, n - len(T1))], 54, TY[vid] + 98, YEL)):
+            if s: add(cap(s, sz, col=col), (W - cap(full, sz).width) // 2, y, a, b, "hold" if n < N else "out")
+    rs = runs(P); total = sum(b - a for a, b in rs); rate = min(4500, int(28e6 * 8 / (total / FPS) / 1000 - 170))
+    out = f"{O}Pam_Corong_DrIsla_{vid.upper()}.mp4"
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", f"{O}{vid}.f32", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+        "-maxrate", f"{rate}k", "-bufsize", f"{2 * rate}k", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    bro = [(k, cs, round(ot(a) * FPS), round(ot(b) * FPS)) for k, cs, a, b in P["broll"]]; alt = {}; m = 0
+    for a, b in rs:
+        main = reader(base, a / FPS)
+        for _ in range(a, b):
+            fr = getf(main); assert fr is not None, (vid, m)
+            for k, cs, p, q in bro:
+                if p <= m < q:
+                    if p not in alt: alt[p] = reader(k, cs)
+                    fr = getf(alt[p])
+                    if m == q - 1: alt[p].kill()
+            t = m / FPS
+            for rgb, al, x, y, u, v, kind in items:
+                if not u <= t < v: continue
+                fi = min(1, (t - u) / .25 + .1) if kind == "pop" else 1
+                fo = min(1, (v - t) / .2) if kind != "hold" else 1
+                yy = y + (int(24 * (1 - fi) ** 2) if kind == "pop" else 0); h, w = al.shape[:2]; g = al * (fi * fo)
+                fr[yy:yy + h, x:x + w] = (fr[yy:yy + h, x:x + w] * (1 - g) + rgb * g + .5).astype(np.uint8)
+            enc.stdin.write(fr.tobytes()); m += 1
+        main.kill()
+    enc.stdin.close(); assert enc.wait() == 0
+    print(out, round(os.path.getsize(out) / 1e6, 1), "MB", round(total / FPS, 1), "s", flush=True)
+
+{"mock": mock, "cutaudio": cutaudio, "render": render}[sys.argv[2]](sys.argv[1])
