@@ -36,8 +36,8 @@ def card(work,n,label,w=850):
     pad=14; h=int(im.height*w/im.width); im=im.resize((w,h),Image.LANCZOS)
     c=Image.new("RGBA",(w+80,h+2*pad+80),(0,0,0,0)); s=Image.new("RGBA",c.size,(0,0,0,0)); box=(40,40,40+w,40+h+2*pad)
     ImageDraw.Draw(s).rounded_rectangle((box[0],box[1]+8,box[2],box[3]+8),28,fill=(0,0,0,110)); c.alpha_composite(s.filter(ImageFilter.GaussianBlur(12)))
-    ImageDraw.Draw(c).rounded_rectangle(box,28,fill="white"); c.paste(im,(40,40+pad))
-    m=Image.new("L",c.size,0); return c
+    ImageDraw.Draw(c).rounded_rectangle(box,28,fill="white"); m=Image.new("L",c.size,0); ImageDraw.Draw(m).rounded_rectangle(box,28,fill=255)
+    c.paste(im,(40,40+pad),m.crop((40,40+pad,40+w,40+pad+h))); return c
 class Ed:
     def __init__(s,work,n):
         s.work,s.n,s.c=work,n,V[n]; s.face=json.load(open(f"{work}/w/face{n}.json")); s.keep=s.segments()
