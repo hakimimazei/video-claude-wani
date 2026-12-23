@@ -143,17 +143,12 @@ class Ed:
                         im.alpha_composite(x,((W-full.width)//2,int(y-full.height/2)))
                     y+=80
             for tx,a,b in c["T"]:
-                if a<=t<b: _,_,top=s.span(a,b); put(text(tx,54),540,max(280,min(430,top-135)),a,b)
+                if a<=t<b: _,_,top=s.span(a,b); put(text(tx,56),540,max(280,min(430,top-135)),a,b)
             for items,e in c["L"]:
-                if items[0][1]<=t<e:
-                    x1,x2,top=s.span(items[0][1],e); w=max(text(i[0],46).width for i in items)-48
-                    sz=46; m=max(x1-75-30,W-30-(x2+75))        # ruang tepi muka (termasuk tudung)
-                    if w>m: sz=max(36,int(46*m/w)); w=max(text(i[0],sz).width for i in items)-48
-                    left=x1-75-w-30; right=W-30-(x2+75)-w
-                    x=min(x2+75,W-30-w) if right>=left or right>=0 else 30
-                    y=max(520,min(640,top+60))
-                    for k,(tx,a) in enumerate(items):
-                        if t>=a: paste(text(tx,sz),x-24,y+k*78-58,a,e)
+                if items[0][1]<=t<e:   # tengah atas kepala, satu-satu
+                    _,_,top=s.span(items[0][1],e); y=max(280,min(430,top-135))
+                    for (tx,a),b in zip(items,[i[1] for i in items[1:]]+[e]):
+                        if a<=t<b: put(text(tx,56),540,y,a,b)
         for a,b,n,l in c["F"]:
             if a<=t<b:
                 k=card(s.work,n,l); y=1450-k.height+40; paste(k,(W-k.width)//2-20,y,a,b); put(text(l,50),520,y+2,a,b)
@@ -185,10 +180,10 @@ def shots(e):
     c=e.c; _,o0,td=e.typing(); k=[(e.src(o0+td*.55),"Tajuk ditaip"),(e.src(o0+td+.25),"TRINGG")]
     ok=lambda t:min((max(a+.05,min(b-.05,t)) for a,b in e.keep),key=lambda v:abs(v-t))
     k+=[(e.src(e.out(x[0])+.32),"Efek bau+BOING") for x in c.get("X",[])]+[(min(a+.4,b-.1),"Lakonan") for a,b,_,_ in c.get("P",[])]+[((a+b)/2,"Gambar") for a,b,_,_ in c.get("I",[])]
-    k+=[(x-.15,"List penuh") for _,x in c["L"]]+[((a+b)/2,"Caption") for _,a,b in c["T"]]+[(max((b[0]+b[1])/2,b[4]+.3),"Overlay") for b in c["B"]]+[((a+b)/2,"Feedback+DINGG") for a,b,_,_ in c["F"]]
+    k+=[((a+b)/2,"Point") for it,x in c["L"] for (_,a),b in zip(it,[q[1] for q in it[1:]]+[x])]+[((a+b)/2,"Caption") for _,a,b in c["T"]]+[(max((b[0]+b[1])/2,b[4]+.3),"Overlay") for b in c["B"]]+[((a+b)/2,"Feedback+DINGG") for a,b,_,_ in c["F"]]
     return sorted((ok(t),l) for t,l in k)
 def main(work,n):
-    e=Ed(work,n); os.makedirs(work+"/out/f",exist_ok=True); S=shots(e); cols=5; tw,th=432,768; rows=-(-len(S)//cols)
+    e=Ed(work,n); os.makedirs(work+"/out/f",exist_ok=True); S=shots(e); cols=8; tw,th=270,480; rows=-(-len(S)//cols)
     sh=Image.new("RGB",(cols*(tw+12)+12,rows*(th+64)+84),(250,244,248)); d=ImageDraw.Draw(sh)
     mm=lambda x:f"{int(x//60)}:{x%60:04.1f}"
     d.text((16,16),f"Video {n}  |  {mm(e.raw if hasattr(e,'raw') else float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{work}/dl/v{n}.mov'],capture_output=True,text=True).stdout))} -> {mm(e.dur())} selepas cut",font=fnt(40),fill=(90,40,70))

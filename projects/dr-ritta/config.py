@@ -1,5 +1,5 @@
 # Semua masa = masa dalam video RAW (saat). Engine tukar ke masa selepas cut.
-# title_at=masa sebut "ubat gigi Dr Ritta" (tajuk mula ditaip). L=senarai tepi (satu-satu), T=caption atas kepala, B=overlay v8 (mula,tamat,mula_v8,caption,masa_caption)
+# title_at=masa sebut "ubat gigi Dr Ritta" (tajuk mula ditaip). L=point satu-satu di tengah atas kepala (yang baru ganti yang lama), T=caption atas kepala, B=overlay v8 (mula,tamat,mula_v8,caption,masa_caption)
 # F=feedback (mula,tamat,no,label), D=disclaimer harga
 N="Ubat Gigi Dr Ritta"
 # X=efek bau longkang (masa sebut "longkang",teks,bunyi)  I=gambar pop-up (mula,tamat,fail,label)  S=bunyi tambahan (masa,nama,kuat)  P=caption lakonan (masa,tamat,teks,saiz)
@@ -22,9 +22,9 @@ V={
  T=[("Siapa nak?",46.3,48.2),("Wajib pakai ni!",107.9,110.95)],
  B=[(13.7,15.7,18.0,"Warna biru 💙",13.8)],
  F=[(77.8,84.5,3,"Suka sebab bau best")],D=[],X=[(7.35,BL,"spring")]),
-3:dict(start=2.1,end=60.2,cut=[(34.4,46.85)],title=["Gigi Kuning Kena Guna",N],title_at=12.1,title_end=15.9,
+3:dict(start=2.1,end=60.2,cut=[(34.4,46.85)],title=["Gigi Kuning Kena Guna",N],title_at=12.1,title_end=15.2,
  L=[([("Karang gigi",5.3),("Stain gigi",6.9),("Minum kopi ☕",7.6),("Berasap 🚬",9.2)],11.0),
-    ([("Ada charcoal",15.95),("Double effect",16.4),("Putihkan gigi",18.0)],20.8),
+    ([("Ada charcoal",15.25),("Double effect",16.4),("Putihkan gigi",18.0)],20.8),
     ([("Ada mint 🌿",25.4),("Rasa segar",27.9),("Rasa fresh",28.7)],30.2),
     ([("Karang gigi takde",50.4),("Gigi lagi cerah",51.9),("Lagi putih ✨",53.0)],54.4),
     ([("Check beg kuning 💛",56.7),("Harga tak mahal",57.6),("Mesra poket 💸",58.9)],60.2)],
@@ -32,14 +32,14 @@ V={
  B=[(20.9,23.6,6.6,"Halal ✅",22.1),(23.6,25.3,17.6,"Warna biru 💙",24.3)],
  F=[(46.9,50.3,4,"Nafas segar, gigi putih")],D=[(57.4,60.2)],X=[(33.6,BL,"spring")],I=[(2.5,5.1,"gigi.png","Gigi macam ni?")]),
 4:dict(start=14.0,end=84.4,cut=[(16.65,17.85),(26.12,27.6),(30.52,44.4),(56.6,58.35),(66.3,79.25)],title=[N],title_at=14.6,title_end=18.7,
- L=[([("Cegah karang gigi",22.8),("Hapuskan karang gigi",24.4)],28.9),
-    ([("Karang gigi",46.1),("Minum kopi ☕",47.1),("Berasap 🚬",48.0),("Gigi kuning",48.6)],50.6),
-    ([("Selamat",53.2),("Tiada bahan terlarang",53.8),("Halal ✅",56.0)],58.8),
+ L=[([("Cegah karang gigi",22.8)],25.6),
+    ([("Karang gigi",46.1),("Minum kopi ☕",47.1),("Berasap 🚬",48.0),("Gigi kuning",48.75)],50.6),
+    ([("Selamat",53.0),("Tiada bahan terlarang",53.8),("Halal ✅",56.0)],58.8),
     ([("Nafas segar",79.7),("Mulut bersih",80.8),("Mulut wangi",81.6)],82.4)],
  T=[("Mesra poket 💸",60.6,62.4),("Check beg kuning 💛",82.6,84.4)],
  B=[(18.7,21.6,38.4,"Warna biru 💙",19.6),(50.9,53.0,7.2,N,51.3)],
  F=[(62.5,66.25,1,"Harga yang murah")],D=[(60.3,66.25)],X=[(30.0,BL,"spring")]),
-5:dict(start=2.1,end=90.2,cut=[(16.8,18.97),(23.85,29.85),(37.9,39.75),(51.1,52.0),(55.35,57.25),(63.6,80.4),(83.12,87.4)],title=["Kuat Berasap Suka Minum Kopi,","Pakai Ubat Gigi Dr Ritta"],title_at=12.8,title_end=15.9,
+5:dict(start=2.1,end=90.2,cut=[(16.8,18.97),(23.85,29.85),(37.9,39.75),(51.1,52.0),(55.35,57.25),(63.6,80.4),(83.12,87.4)],title=["Kuat Berasap Suka Minum Kopi,","Pakai Ubat Gigi Dr Ritta"],title_at=12.8,title_end=15.4,
  L=[([("Gosok tiap hari",2.8),("Tak putih-putih 😩",4.3)],6.0),
     ([("Setiap hari",46.4),("2 kali sehari",47.3),("Pagi & malam",48.1)],49.3),
     ([("Cerahkan gigi",50.2),("Kuatkan gigi",52.1)],53.2)],
@@ -62,8 +62,8 @@ V={
  T=[("Mulut bau? 😷",8.3,10.8),("Check beg kuning 💛",60.4,62.5)],
  B=[(35.25,36.72,7.2,"Halal ✅",35.8),(45.8,48.7,38.2,"Warna biru 💙",46.8),(57.95,60.0,58.4,N,58.8)],
  F=[(24.3,28.7,5,"Nampak perbezaan")],D=[],X=[(4.5,"Bau longkang?! 🤢","spring")],
- P=[(2.75,3.45,"Eh? 🤨",84),(3.5,4.1,"sniff sniff 👃",56)],Z=[(2.2,1),(4.1,1.13),(4.5,1.13),(4.58,1.24),(5.75,1.2),(6.42,1),(99,1)],
- S=[(2.75,"pop",.35),(3.45,"sniff",.5),(4.52,"dum",.5),(5.12,"lalat",.22),(6.4,"whoosh",.45),(35.8,"bling",.2)]),
+ P=[(2.75,3.45,"Eh? 🤨",84)],Z=[(2.2,1),(4.1,1.13),(4.5,1.13),(4.58,1.24),(5.75,1.2),(6.42,1),(99,1)],
+ S=[(2.75,"pop",.35),(4.52,"dum",.5),(5.12,"lalat",.22),(6.4,"whoosh",.45),(35.8,"bling",.2)]),
 }
 # feedback: (atas,bawah crop dalam screenshot, highlight [(x1,y1,x2,y2) relatif pada crop])
 FB={1:(595,1070,{None:[(470,305,835,352)]}),2:(775,1075,{None:[(1075,135,1160,182),(48,189,385,236)]}),
