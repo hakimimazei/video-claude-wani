@@ -17,6 +17,21 @@ SECTIONS=[
 ("9D Cinema","🎬",None,[(1035,2.0,1.5),(1059,13.0,2.0)]),
 ("Jom bawa family!","💛","Berjaya Megamall Kuantan, Level LG",[(7864,4.6,1.3),(1060,20.0,1.2),(1028,0.0,1.9)]),
 ]
+# versi panjang (~1:32): VERSI=panjang
+if os.environ.get("VERSI")=="panjang":
+    CL=[
+    [(1051,6.3,1.5),(1029,38.9,1.2),(7847,0.2,1.0),(1028,1.9,1.2)],
+    [(1022,1.0,1.3),(1025,0.8,2.8)],
+    # slide bulat atas->bawah, lompat ball pit, slide sama-sama, main pasir
+    [(1028,25.6,1.8),(1029,18.0,2.4),(1029,33.9,7.0),(1029,41.7,3.5),(7846,3.0,4.0),(1032,7.0,4.6),(7844,0.0,3.2),(7927,2.5,1.8),(1030,0.5,1.8),(7843,4.0,1.5),(1028,66.0,1.8)],
+    [(1044,9.0,1.5),(1047,4.5,2.0),(7856,12.8,2.5),(7863,0.0,4.0),(1048,8.3,6.2),(1050,1.6,5.0),(7859,27.6,4.0),(1051,9.6,1.3)],
+    [(1052,15.5,1.5),(1054,21.2,1.8),(1053,6.0,1.8),(1052,84.6,1.8),(1053,42.0,1.2)],
+    [(1058,16.8,1.6),(1058,23.8,1.3)],
+    [(1028,33.6,1.4),(1057,3.2,1.8),(1055,1.4,1.3)],
+    [(1035,2.0,1.5),(1059,13.0,2.0)],
+    [(7864,4.6,1.3),(1060,20.0,1.2),(1028,0.0,1.9)]]
+    SECTIONS=[(*x[:3],c) for x,c in zip(SECTIONS,CL)]
+RATE=os.environ.get("RATE","3700")
 def font(sz,w):
     f=ImageFont.truetype(f"{HERE}/../fonts/Baloo2.ttf",sz); f.set_variation_by_axes([w]); return f
 EMO=ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",109)
@@ -49,5 +64,5 @@ for i,(ti,em,sub,a,b) in enumerate(marks,1):
     args+=["-loop","1","-framerate","30","-t",f"{d:.3f}","-i",f"{OUT}/t{i}.png"]
     fc+=[f"[{i}:v]format=rgba,fade=in:st=0:d=0.25:alpha=1,fade=out:st={d-.2:.3f}:d=0.2:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]",
          f"[{prev}][o{i}]overlay=0:'270+28*max(0,1-(t-{a:.3f})/0.25)':eof_action=pass[v{i}]"]; prev=f"v{i}"
-args+=["-filter_complex",";".join(fc),"-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset","veryfast","-crf","22","-maxrate","3700k","-bufsize","7400k","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","128k","-movflags","+faststart",f"{W}/out.mp4"]
+args+=["-filter_complex",";".join(fc),"-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset",os.environ.get("PRESET","veryfast"),"-crf","22","-maxrate",RATE+"k","-bufsize",str(int(RATE)*2)+"k","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","128k","-movflags","+faststart",f"{W}/out.mp4"]
 subprocess.run(args,check=True)
