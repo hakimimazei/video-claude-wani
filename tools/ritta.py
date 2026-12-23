@@ -25,6 +25,10 @@ def text(t,sz,fill=(255,255,255)):
     return im
 def card(work,n,label,w=850):
     a,b,hl=FB[n]; im=Image.open(f"{work}/dl/fb{n}.png").convert("RGB").crop((14,a,1192,b))
+    if n==4:  # petikan: buang bahagian ulser/gusi, tinggal "Nafas segar,gigi putih..."
+        o=Image.new("RGB",(im.width,215),"white"); o.paste(im.crop((0,0,im.width,125)),(0,0)); d=ImageDraw.Draw(o)
+        for k in range(3): d.ellipse((38+k*14,178,44+k*14,184),fill=(20,20,20))
+        o.paste(im.crop((1000,345,1130,400)),(88,137)); o.paste(im.crop((32,398,870,460)),(212,130)); im=o
     av=(34,26,108,102); im.paste(im.crop(av).filter(ImageFilter.GaussianBlur(9)),av)   # blur gambar profil
     y=Image.new("RGB",im.size,"white"); d=ImageDraw.Draw(y)
     for x1,y1,x2,y2 in hl.get(label,hl.get(None)): d.rounded_rectangle((x1-20,y1,x2-8,y2),8,fill=(255,232,120))
@@ -40,7 +44,11 @@ class Ed:
     def segments(s):
         o=subprocess.run(["ffmpeg","-hide_banner","-i",f"{s.work}/w/v{s.n}.wav","-af","silencedetect=n=-35dB:d=0.7","-f","null","-"],capture_output=True,text=True).stderr
         st=[float(x) for x in re.findall(r"silence_start: ([-\d.]+)",o)]; en=[float(x) for x in re.findall(r"silence_end: ([\d.]+)",o)]
-        cuts=list(s.c["cut"])
+        import wave,numpy as np
+        x=np.frombuffer(wave.open(f"{s.work}/w/v{s.n}.wav").readframes(10**9),np.int16).astype(float)
+        def snap(t):  # alih titik cut ke bahagian paling senyap (+-0.12s)
+            c=[t+d/100 for d in range(-12,13)]; return min(c,key=lambda u:np.mean(x[int((u-.02)*16000):int((u+.02)*16000)]**2)*(1+abs(u-t)))
+        cuts=[(snap(a),snap(b)) for a,b in s.c["cut"]]
         for a,b in zip(st,en):   # delay >0.7s -> tinggal ~0.3s
             a,b=a+.18,b-.12
             if b>s.c["start"] and a<s.c["end"]-1.2 and not any(x<=a<=y for x,y in s.c.get("hold",[])) and not any(x<=b and a<=y for x,y in s.c["cut"]): cuts.append((max(a,s.c["start"]),b))
@@ -117,7 +125,7 @@ def main(work,n):
     mm=lambda x:f"{int(x//60)}:{x%60:04.1f}"
     d.text((16,16),f"Video {n}  |  {mm(e.raw if hasattr(e,'raw') else float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{work}/dl/v{n}.mov'],capture_output=True,text=True).stdout))} -> {mm(e.dur())} selepas cut",font=fnt(40),fill=(90,40,70))
     for i,(t,l) in enumerate(S):
-        ov=[b for b in e.c["B"] if b[0]<=t<b[1]]; f=frame(f"{work}/dl/v{n}.mov",t); o=frame(f"{work}/dl/v8.mov",ov[0][2]+t-ov[0][0]) if ov else None
+        ov=[b for b in e.c["B"] if b[0]<=t<b[1]]; f=frame(f"{work}/dl/v{n}.mov",t); o=frame(f"{work}/dl/v8.mov",ov[0][2]+e.out(t)-e.out(ov[0][0])) if ov else None
         g=e.compose(t,f,o); g.save(f"{work}/out/f/v{n}_{i:02d}.jpg",quality=90)
         x,y=12+(i%cols)*(tw+12),76+(i//cols)*(th+64); sh.paste(g.resize((tw,th),Image.LANCZOS),(x,y)); d.text((x+4,y+th+6),f"{mm(e.out(t))}  {l}",font=fnt(30),fill=(90,40,70))
         bad=[1 for a,b in e.keep if a<=t<=b]
