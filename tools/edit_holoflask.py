@@ -1,7 +1,7 @@
 # Holo Flask Tumbler (Wani): 3 video. Tajuk typing + "tring" (sama tring() video sakura), caption tanpa kotak,
 # pop-up feedback sebenar + "ding", disclaimer harga sepanjang video.
 # Guna: WORK=<folder> python3 tools/edit_holoflask.py v1 mock|render
-# WORK: dl/v1..v3.mov, dl/8128..8133.png, fonts/{Fredoka,Poppins,Kalam-Bold}.ttf
+# WORK: pics/ (salin dari assets/holoflask), dl/v1..v3.mov, dl/8128..8133.png, fonts/{Fredoka,Poppins,Kalam-Bold}.ttf
 # Semua masa = masa raw. cuts = bahagian raw yang dibuang.
 import os, sys, math, subprocess, wave
 import numpy as np
@@ -84,21 +84,38 @@ def card(key, width=760):
     return out
 
 
+def pic(i, h):
+    """Tumbler dipotong keluar (pics/<no>.png) gaya sticker: tepi putih + bayang."""
+    im = Image.open(f"{S}pics/{i}.png"); im = im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+    p = 26; out = Image.new("RGBA", (im.width + 2 * p, h + 2 * p), (0,)*4); m = Image.new("L", out.size, 0); m.paste(im.getchannel("A"), (p, p))
+    edge = m.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(1.2))
+    sh = Image.new("RGBA", out.size, (30, 12, 24, 0)); sh.putalpha(edge.filter(ImageFilter.GaussianBlur(8)).point(lambda v: v * 6 // 10))
+    out.alpha_composite(sh); w = Image.new("RGBA", out.size, (255, 255, 255, 0)); w.putalpha(edge); out.alpha_composite(w)
+    out.alpha_composite(im, (p, p)); return out
+
+
+def pics(P):
+    for i, xc, s, e in P.get("pics", []):
+        im = pic(i, P["pic_h"]); yield im, xc - im.width // 2, 1540 - im.height + 26, s, e
+
+
 DISC = "*Harga tertakluk kepada promosi & boleh berubah bila-bila masa"
 T24 = [("Holo Flask Tumbler", 70, WHITE, None), ("24h Tahan Sejuk", 54, ICE, "❄️"), ("12h Tahan Panas", 54, HOT, "🔥")]
 TSP = [("Tumbler", 74, WHITE, None), ("Tahan Sejuk", 62, ICE, "❄️"), ("Tahan Panas", 62, HOT, "🔥")]
 # caps: (teks, zon, y, mula, tamat, emoji, warna)   y=None -> baris atas kepala
 PLANS = {
- "v1": dict(font="Fredoka", title=T24, title_t=(1.25, 4.15), title_y=290, top=440,
-   cuts=[(0, 1.2), (38.36, 40.35), (54.3, 99)],
+ "v1": dict(font="Fredoka", title=T24, title_t=(2.38, 5.3), title_y=290, top=440,
+   cuts=[(0, 2.33), (37.55, 40.35), (54.3, 99)],
    fb=[("sejuk", 14.0, 17.4), ("puas", 21.9, 25.2), ("suka", 50.2, 52.6)],
+   pics=[(8143, 108, 29.45, 32.2), (8150, 252, 29.7, 32.2), (8147, 396, 29.95, 32.2), (8144, 540, 30.2, 32.2), (8148, 684, 30.45, 32.2),
+         (8146, 828, 30.7, 32.2), (8149, 972, 30.95, 32.2)], pic_h=440,
    caps=[
      ("Sejuk 24 jam", R, 620, 4.2, 8.9, "❄️", ICE), ("Panas 12 jam", R, 705, 5.6, 8.9, "🔥", HOT),
      ("Memang viral", R, 620, 10.1, 12.7, "✨"), ("Memang berkualiti", R, 705, 11.2, 12.7),
      ("Sejuk tahan lama", C, None, 13.1, 17.4, "❄️", ICE),
      ("Ada straw", R, 620, 17.5, 20.8, "🥤"), ("Ada pemegang", R, 705, 19.4, 20.8, "👌"),
      ("Design lawa-lawa", C, None, 21.1, 25.3, "🎀", PINK), ("Tak sampai RM30!", R, 640, 22.9, 25.3, None, YEL),
-     ("Macam-macam design cantik", C, None, 29.4, 31.5, "🎀", PINK),
+     ("Macam-macam design cantik", C, None, 29.4, 32.2, "🎀", PINK),
      ("Kenapa dah beli 2?", C, None, 32.3, 36.2, "🤔"), ("Sebab dia best!", R, 640, 33.5, 36.2, None, YEL),
      ("Senang nak bawa", C, None, 36.4, 44.5, "👜"), ("Bawa keluar", R, 620, 40.6, 44.5, "✅"), ("Pergi taman", R, 705, 41.8, 44.5, "✅"),
      ("Ada pemegang", R, 790, 43.4, 44.5, "✅"),
@@ -106,24 +123,26 @@ PLANS = {
      ("Approve sangat-sangat", C, None, 49.8, 52.5, "👍", YEL),
      ("Tekan beg kuning", C, None, 52.7, 54.3, "👇", YEL)]),
  "v2": dict(font="Poppins", title=T24, title_t=(1.75, 4.9), title_y=310, top=480,
-   cuts=[(0, 1.7), (26.5, 27.25), (60.55, 99)],
-   fb=[("straw", 17.4, 20.8), ("sejuk24", 30.0, 34.0), ("star", 48.7, 52.2)],
+   cuts=[(0, 1.7), (18.33, 20.7), (25.8, 27.27), (60.55, 99)],
+   fb=[("straw", 16.6, 21.8), ("sejuk24", 30.0, 34.0), ("star", 48.7, 52.2)],
+   pics=[(8143, 150, 12.9, 15.5), (8150, 410, 13.25, 15.5), (8147, 670, 13.6, 15.5), (8144, 930, 13.95, 15.5),
+         (8150, 130, 52.95, 57.2), (8149, 335, 53.35, 57.2), (8146, 540, 53.85, 57.2), (8143, 745, 54.7, 57.2), (8147, 950, 55.1, 57.2)], pic_h=560,
    caps=[
      ("Bukan RM50", R, 660, 2.8, 8.4, "❌"), ("Bukan RM30", R, 745, 4.4, 8.4, "❌"),
      ("Tengok harga dekat beg kuning", C, None, 6.3, 10.5, "👇", YEL),
-     ("Holo Flask Tumbler", C, None, 11.0, 12.6), ("Design semua lawa-lawa", C, None, 12.7, 14.5, "🎀", PINK),
-     ("Ada straw", R, 660, 16.5, 20.5, "🥤"), ("Senang minum", R, 745, 17.4, 20.5), ("Tak payah togok", C, None, 18.5, 20.5),
+     ("Holo Flask Tumbler", C, None, 11.0, 12.6), ("Design semua lawa-lawa", C, None, 12.7, 15.5, "🎀", PINK),
+     ("Ada straw", R, 660, 16.5, 21.2, "🥤"), ("Senang minum", R, 745, 17.4, 21.2),
      ("Ada pemegang", C, None, 21.3, 25.7, "👜"), ("Bawa keluar", R, 660, 22.9, 25.7, "✅"), ("Pergi taman", R, 745, 23.9, 25.7, "✅"),
      ("Sejuk 24 jam", R, 660, 29.0, 34.0, "❄️", ICE), ("Panas 12 jam", R, 745, 30.6, 34.0, "🔥", HOT),
      ("Best & berkualiti", C, None, 32.8, 35.2, "✨"),
      ("Tak calar", R, 640, 36.7, 41.5, "✅"), ("Tak luntur", R, 725, 38.7, 41.5, "✅"),
      ("Design 3D", C, 400, 42.7, 48.4, "✨", YEL), ("Corak timbul", R, 640, 45.3, 48.4),
-     ("Macam-macam warna", C, 420, 48.7, 55.8, "🌈"),
-     ("Pink", R, 640, 50.1, 55.8, "💗", PINK), ("Biru", R, 725, 51.0, 55.8, "💙", ICE), ("Putih", R, 810, 51.9, 55.8, "🤍"),
-     ("Bunga", L, 640, 52.9, 55.8, "🌸"), ("Reben", L, 725, 54.7, 55.8, "🎀"),
+     ("Macam-macam warna", C, 420, 48.7, 57.2, "🌈"),
+     ("Pink", R, 640, 50.1, 57.2, "💗", PINK), ("Biru", R, 725, 51.0, 57.2, "💙", ICE), ("Putih", R, 810, 51.9, 57.2, "🤍"),
+     ("Bunga", L, 640, 52.9, 57.2, "🌸"), ("Corak", L, 725, 53.8, 57.2, "✨"), ("Reben", L, 810, 54.7, 57.2, "🎀"),
      ("Check beg kuning", C, None, 57.6, 60.5, "👇", YEL)]),
  "v3": dict(font="Kalam-Bold", title=TSP, title_t=(.65, 3.6), title_y=310, top=480,
-   cuts=[(0, .6), (6.55, 24.62), (32.9, 33.78), (50.2, 99)],
+   cuts=[(0, .6), (6.55, 24.62), (31.2, 33.8), (50.2, 99)],
    fb=[("leak", 27.4, 31.1), ("straw", 37.2, 40.6), ("ribbon", 41.7, 45.0)],
    caps=[
      ("Husband bagi", R, 640, 2.6, 6.5, "🎁"), ("Wani beli sendiri", R, 725, 4.8, 6.5, "🛒"),
@@ -164,6 +183,8 @@ def layers(P, t):
     for key, s, e in P["fb"]:
         if s <= t < e:
             yield card(key), FB_XY[0] - 30, FB_XY[1] - 30
+    for im, x, y, s, e in pics(P):
+        if s <= t < e: yield im, x, y
     d = cap(DISC, fn, 25); yield d, (W - d.width) // 2, 1590
 
 
@@ -181,7 +202,7 @@ def shot(vid, t):
 def mock(vid):
     P = PLANS[vid]; a = P["title_t"][0]
     # satu frame setiap kumpulan: sejurus sebelum sesuatu caption/kad tamat
-    ts = {a + .7, a + 1.9} | {round(c[4] - .15, 2) for c in P["caps"]} | {round((s + e) / 2, 2) for _, s, e in P["fb"]}
+    ts = {a + .7, a + 1.9} | {round(c[4] - .15, 2) for c in P["caps"]} | {round((s + e) / 2, 2) for _, s, e in P["fb"]} | {round(p[2] + .3, 2) for p in P.get("pics", [])}
     keep = []
     for t in sorted(ts):
         if not keep or t - keep[-1] > .3: keep.append(t)
@@ -236,6 +257,7 @@ def render(vid):
     over(f"fps=30,tpad=stop_mode=clone:stop_duration={b - a - TYPE_DUR:.2f},format=rgba,fade=t=out:st={b - a - .3:.2f}:d=0.3:alpha=1", 0, P["title_y"], a, b, False)
     items = [(*place(P, c), c[3], c[4]) for c in P["caps"]]
     items += [(card(k), FB_XY[0] - 30, FB_XY[1] - 30, s, e) for k, s, e in P["fb"]]
+    items += list(pics(P))
     for i, (im, x, y, s, e) in enumerate(items):
         im.save(f"{T}i{i}.png"); d = e - s
         args += ["-loop", "1", "-framerate", "30", "-t", f"{d:.2f}", "-i", f"{T}i{i}.png"]
@@ -250,6 +272,8 @@ def render(vid):
         fc.append(f"[s{i}]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .015:.4f}:d=0.015[k{i}]")
     fc.append("".join(f"[k{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[voice]")
     sfx = [("tring.wav", P["title_t"][0] + TYPE_DUR, .55)] + [("ding.wav", s, .5) for _, s, _ in P["fb"]]
+    # satu "ding" lembut bila kumpulan gambar design mula keluar
+    ps = [p[2] for p in P.get("pics", [])]; sfx += [("ding.wav", t, .35) for k, t in enumerate(ps) if k == 0 or t - ps[k - 1] > 3]
     for i, (f, t, vol) in enumerate(sfx):
         args += ["-i", T + f]; ms = int(out_t(P, t) * 1000)
         fc.append(f"[{n}:a]adelay={ms}:all=1,volume={vol}[x{i}]"); n += 1
