@@ -1,0 +1,126 @@
+"""Engine edit Dr Ritta. python3 tools/ritta.py <WORK> <no video>  -> storyboard still (WORK/out/storyboard_v<n>.jpg)
+WORK/dl: v1..v7.mov, v8.mov (overlay), fb1..5.png | WORK/w: v<n>.wav (16k), face<n>.json"""
+import sys,json,os,re,subprocess,functools
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,R+"/projects/dr-ritta")
+from config import V,FB,DISC
+W,H=1080,1920
+KAL=R+"/fonts/Kalam-Bold.ttf"; EMO=ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",109)
+fnt=functools.lru_cache(None)(lambda s:ImageFont.truetype(KAL,s))
+D0=ImageDraw.Draw(Image.new("RGBA",(1,1)))
+def emoji(ch,s):
+    im=Image.new("RGBA",(150,150),(0,0,0,0)); ImageDraw.Draw(im).text((0,0),ch,font=EMO,embedded_color=True)
+    im=im.crop(im.getbbox()); return im.resize((int(s*im.width/im.height),s),Image.LANCZOS)
+@functools.lru_cache(None)
+def text(t,sz,fill=(255,255,255)):
+    """Kalam putih + bayang lembut, tanpa kotak. Pad 24px."""
+    m=re.match(r"^(.*?)\s*([\U0001F000-\U0001FFFF\u2600-\u27BF]\uFE0F?)?$",t); s,em=m.group(1),m.group(2)
+    f=fnt(sz); tw=int(D0.textlength(s,font=f)); e=emoji(em,int(sz*.82)) if em else None
+    w=tw+48+(e.width+14 if e else 0); h=int(sz*1.5)+48; im=Image.new("RGBA",(w,h),(0,0,0,0))
+    sh=Image.new("RGBA",(w,h),(0,0,0,0)); ImageDraw.Draw(sh).text((26,h//2+4),s,font=f,fill=(25,10,20,235),anchor="lm",stroke_width=4,stroke_fill=(25,10,20,235))
+    if e: q=Image.new("RGBA",e.size,(25,10,20,255)); q.putalpha(e.getchannel("A")); [sh.alpha_composite(q,(24+tw+14+dx,(h-e.height)//2-2+dy)) for dx in(-3,0,3) for dy in(-2,1,4)]
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+    ImageDraw.Draw(im).text((24,h//2),s,font=f,fill=fill,anchor="lm",stroke_width=2,stroke_fill=(60,35,50,255))
+    if e: im.alpha_composite(e,(24+tw+14,(h-e.height)//2-2))
+    return im
+def card(work,n,label,w=850):
+    a,b,hl=FB[n]; im=Image.open(f"{work}/dl/fb{n}.png").convert("RGB").crop((14,a,1192,b))
+    av=(34,26,108,102); im.paste(im.crop(av).filter(ImageFilter.GaussianBlur(9)),av)   # blur gambar profil
+    y=Image.new("RGB",im.size,"white"); d=ImageDraw.Draw(y)
+    for x1,y1,x2,y2 in hl.get(label,hl.get(None)): d.rounded_rectangle((x1-20,y1,x2-8,y2),8,fill=(255,232,120))
+    from PIL import ImageChops; im=ImageChops.multiply(im,y)
+    pad=14; h=int(im.height*w/im.width); im=im.resize((w,h),Image.LANCZOS)
+    c=Image.new("RGBA",(w+80,h+2*pad+80),(0,0,0,0)); s=Image.new("RGBA",c.size,(0,0,0,0)); box=(40,40,40+w,40+h+2*pad)
+    ImageDraw.Draw(s).rounded_rectangle((box[0],box[1]+8,box[2],box[3]+8),28,fill=(0,0,0,110)); c.alpha_composite(s.filter(ImageFilter.GaussianBlur(12)))
+    ImageDraw.Draw(c).rounded_rectangle(box,28,fill="white"); c.paste(im,(40,40+pad))
+    m=Image.new("L",c.size,0); return c
+class Ed:
+    def __init__(s,work,n):
+        s.work,s.n,s.c=work,n,V[n]; s.face=json.load(open(f"{work}/w/face{n}.json")); s.keep=s.segments()
+    def segments(s):
+        o=subprocess.run(["ffmpeg","-hide_banner","-i",f"{s.work}/w/v{s.n}.wav","-af","silencedetect=n=-35dB:d=0.7","-f","null","-"],capture_output=True,text=True).stderr
+        st=[float(x) for x in re.findall(r"silence_start: ([-\d.]+)",o)]; en=[float(x) for x in re.findall(r"silence_end: ([\d.]+)",o)]
+        cuts=list(s.c["cut"])
+        for a,b in zip(st,en):   # delay >0.7s -> tinggal ~0.3s
+            a,b=a+.18,b-.12
+            if b>s.c["start"] and a<s.c["end"]-1.2 and not any(x<=a<=y for x,y in s.c.get("hold",[])) and not any(x<=b and a<=y for x,y in s.c["cut"]): cuts.append((max(a,s.c["start"]),b))
+        k=[];p=s.c["start"]
+        for a,b in sorted(cuts):
+            if a>p: k.append((p,a))
+            p=max(p,b)
+        k.append((p,s.c["end"])); return k
+    def out(s,t):
+        o=0
+        for a,b in s.keep:
+            if t<a: return o
+            if t<=b: return o+t-a
+            o+=b-a
+        return o
+    def src(s,o):
+        for a,b in s.keep:
+            if o<=b-a: return a+o
+            o-=b-a
+        return s.keep[-1][1]
+    def dur(s): return sum(b-a for a,b in s.keep)
+    def span(s,a,b):
+        f=[x for x in s.face if a-.3<=x[0]<=b+.3 and x[3]<520]
+        if not f: f=s.face
+        q=lambda v,p:sorted(v)[min(len(v)-1,int(p*len(v)))]
+        return q([x[1] for x in f],.05),q([x[1]+x[3] for x in f],.95),q([x[2] for x in f],.15)
+    def compose(s,t,base,over=None):
+        """base/over: frame PIL pada masa raw t. Semua caption statik (keadaan selepas fade masuk)."""
+        c=s.c; im=(over or base).convert("RGBA")
+        def put(x,cx,y): im.alpha_composite(x,(max(0,min(W-x.width,int(cx-x.width/2))),int(y-x.height/2)))
+        inB=[b for b in c["B"] if b[0]<=t<b[1]]
+        if inB:
+            b=inB[0]
+            if t>=b[4]: put(text(b[3],60),540,430)
+        else:
+            t0=s.src(.2); ot=s.out(t)-.2
+            if t0<=t<c["title_end"]:
+                x1,x2,top=s.span(t0,c["title_end"]); y=max(320,min(410,top-118)); n=int(ot*18); ls=c["title"]; szs=[74 if len(ls[0])<20 else 66 if len(ls[0])<25 else 58, 58]
+                y-=80*(len(ls)-1)
+                for l,z in zip(ls,szs):
+                    full=text(l,z); part=l[:n]; n-=len(l)
+                    if part.strip():
+                        x=text(part,z); im.alpha_composite(x,((W-full.width)//2,int(y-full.height/2)))
+                    y+=80
+            for tx,a,b in c["T"]:
+                if a<=t<b:
+                    _,_,top=s.span(a,b); put(text(tx,54),540,max(280,min(430,top-135)))
+            for items,e in c["L"]:
+                if items[0][1]<=t<e:
+                    x1,x2,top=s.span(items[0][1],e); w=max(text(i[0],46).width for i in items)-48
+                    sz=46; m=max(x1-75-30,W-30-(x2+75))        # ruang tepi muka (termasuk tudung)
+                    if w>m: sz=max(36,int(46*m/w)); w=max(text(i[0],sz).width for i in items)-48
+                    left=x1-75-w-30; right=W-30-(x2+75)-w
+                    x=min(x2+75,W-30-w) if right>=left or right>=0 else 30
+                    y=max(520,min(640,top+60))
+                    for k,(tx,a) in enumerate(items):
+                        if t>=a: im.alpha_composite(text(tx,sz),(int(x)-24,int(y+k*78-58)))
+        for a,b,n,l in c["F"]:
+            if a<=t<b:
+                k=card(s.work,n,l); y=1450-k.height+40; im.alpha_composite(k,((W-k.width)//2-20,y)); put(text(l,50),520,y+2)
+        if any(a<=t<b for a,b in c["D"]): put(text(DISC,32),520,1490)
+        return im.convert("RGB")
+def frame(p,t):
+    r=subprocess.run(["ffmpeg","-v","error","-ss",f"{t:.3f}","-i",p,"-frames:v","1","-vf","scale=1080:1920","-f","rawvideo","-pix_fmt","rgb24","-"],capture_output=True).stdout
+    return Image.frombytes("RGB",(W,H),r)
+def shots(e):
+    c=e.c; n=sum(map(len,c["title"])); k=[(e.src(.2+n*.55/18),"Tajuk ditaip"),(e.src(.2+n/18+.25),"TRINGG")]
+    ok=lambda t:min((max(a+.05,min(b-.05,t)) for a,b in e.keep),key=lambda v:abs(v-t))
+    k+=[(x-.15,"List penuh") for _,x in c["L"]]+[((a+b)/2,"Caption") for _,a,b in c["T"]]+[(max((b[0]+b[1])/2,b[4]+.3),"Overlay") for b in c["B"]]+[((a+b)/2,"Feedback+DINGG") for a,b,_,_ in c["F"]]
+    return sorted((ok(t),l) for t,l in k)
+def main(work,n):
+    e=Ed(work,n); os.makedirs(work+"/out/f",exist_ok=True); S=shots(e); cols=5; tw,th=432,768; rows=-(-len(S)//cols)
+    sh=Image.new("RGB",(cols*(tw+12)+12,rows*(th+64)+84),(250,244,248)); d=ImageDraw.Draw(sh)
+    mm=lambda x:f"{int(x//60)}:{x%60:04.1f}"
+    d.text((16,16),f"Video {n}  |  {mm(e.raw if hasattr(e,'raw') else float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{work}/dl/v{n}.mov'],capture_output=True,text=True).stdout))} -> {mm(e.dur())} selepas cut",font=fnt(40),fill=(90,40,70))
+    for i,(t,l) in enumerate(S):
+        ov=[b for b in e.c["B"] if b[0]<=t<b[1]]; f=frame(f"{work}/dl/v{n}.mov",t); o=frame(f"{work}/dl/v8.mov",ov[0][2]+t-ov[0][0]) if ov else None
+        g=e.compose(t,f,o); g.save(f"{work}/out/f/v{n}_{i:02d}.jpg",quality=90)
+        x,y=12+(i%cols)*(tw+12),76+(i//cols)*(th+64); sh.paste(g.resize((tw,th),Image.LANCZOS),(x,y)); d.text((x+4,y+th+6),f"{mm(e.out(t))}  {l}",font=fnt(30),fill=(90,40,70))
+        bad=[1 for a,b in e.keep if a<=t<=b]
+        if not bad: print("AMARAN: shot dalam bahagian dipotong",n,t,l)
+    sh.save(f"{work}/out/storyboard_v{n}.jpg",quality=90); print(n,round(e.dur(),1),[(round(a,1),round(b,1)) for a,b in e.keep])
+if __name__=="__main__": main(sys.argv[1],int(sys.argv[2]))
