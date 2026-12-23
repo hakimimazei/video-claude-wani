@@ -1,4 +1,4 @@
-# Edit video MeryCode Lip Serum (v1, v2, v4) + info live UV (v3). Gaya ikut Sabun Dobi Sakura.
+# Edit video MeryCode Lip Serum (v1, v2, v4) + info live EUFY (v3). Gaya ikut Sabun Dobi Sakura.
 # Guna: WORK=<folder> python3 tools/edit_lipserum.py v1 mock    -> mockup still sahaja
 #       WORK=<folder> python3 tools/edit_lipserum.py v1 render  -> MP4
 # WORK: raw/1.mov..4.mov, fb/8123.png dll.  Semua masa dalam PLANS = masa raw asal.
@@ -77,63 +77,78 @@ def card(key, width=800):
 
 
 DISC = "*Harga tertakluk kepada perubahan & promosi semasa"
-R, C = "R", "C"
+C = "C"
+A3, B3, C3 = 215, 520, 840          # 3 point sebaris (pusat x)
+A2, B2 = 360, 720                   # 2 point sebaris
 T = ("MeryCode Lip Serum", "Bibir Gelap Bibir Kering")
-MC = ("MeryCode Lip Serum", C, 1130)
-# caps: (teks, zon, y, mula, tamat, emoji) ; fb: (key, mula, tamat, y)
+MC = ("MeryCode Lip Serum", C, 1110)
+Y1, Y2, Y3 = 1050, 1125, 1200       # paras dada, bawah dagu
+# caps: (teks, C / pusat x, y, mula, tamat, emoji) ; fb: (key, mula, tamat, y) ; cuts dibuang, tepi dilaras automatik ke titik senyap
 PLANS = {
- "v1": dict(title=T, t0=1.3, t1=4.6, ty=1120, end=108.9,
-   cuts=[(0, 1.2), (19.0, 20.15), (24.1, 32.75), (37.75, 38.45), (45.0, 50.1), (80.0, 80.85), (88.2, 96.15)],
-   fb=[("pink", 39.6, 45.0, 1110), ("malam", 72.6, 76.6, 1110), ("kering", 100.4, 105.3, 1110)],
+ "v1": dict(title=T, t0=1.3, t1=6.4, ty=1110, end=108.9,
+   cuts=[(0, 1.2), (5.4, 6.45), (14.15, 16.95), (18.75, 20.15), (24.1, 41.5), (45.0, 56.15), (61.2, 64.35), (70.4, 71.45), (75.35, 76.65),
+         (80.0, 80.85), (82.4, 98.65)],
+   fb=[("pink", 41.6, 45.0, 1150), ("malam", 71.6, 75.35, 1150), ("kering", 100.3, 105.4, 1150)],
    disc=[],
-   caps=[("Lebam sini", R, 560, 6.5, 10.9), ("Lebam sana", R, 640, 7.7, 10.9), ("Tak moist", R, 720, 9.7, 10.9),
-     (*MC, 12.3, 14.2, "💄"), ("Sejuk je", R, 600, 17.3, 19.0, "❄️"), ("Efek instant", C, 1130, 20.9, 24.0, "✨"),
-     ("Terus pink", R, 560, 39.3, 45.0, "💗"), ("Terus cantik", R, 640, 42.8, 45.0), ("Terus munggil", R, 720, 43.5, 45.0),
-     ("Cantik", R, 460, 53.7, 62.8), ("Pink", R, 540, 55.1, 62.8, "💗"), ("Moist", R, 620, 57.4, 62.8), ("Lembap", R, 700, 58.3, 62.8, "💧"),
-     ("Sihat", R, 780, 59.3, 62.8), ("Segar", R, 860, 60.4, 62.8, "✨"),
-     ("Lelaki pun boleh pakai", C, 1130, 66.2, 68.4, "🙌"), ("Tiap malam", R, 640, 72.7, 76.6, "🌙"),
-     ("Jadi cerah", R, 560, 77.4, 83.0, "✨"), ("Lebih sihat", R, 640, 78.6, 83.0), ("Sedap mata memandang", C, 1130, 79.5, 83.0, "😍"),
-     ("Bukan sebab merokok je", C, 1090, 86.9, 98.6), ("Kadang-kadang genetik", C, 1170, 97.1, 98.6),
-     ("Bibir kering", R, 560, 100.1, 105.3), ("Bibir crack", R, 640, 101.8, 105.3), ("Bibir gelap", R, 720, 103.6, 105.3),
-     ("Lelaki & perempuan boleh pakai", C, 1130, 105.7, 108.9, "💗")]),
- "v2": dict(title=T, t0=2.2, t1=5.6, ty=215, end=75.3, cuts=[(0, 2.1), (57.45, 58.0)],
-   fb=[("merah", 34.6, 39.4, 1110), ("kusam", 46.4, 50.4, 1110)], disc=[(58.4, 63.4)],
-   caps=[("Bukan sebab smoking je", C, 1090, 9.6, 13.2), ("Boleh jadi keturunan", C, 1170, 11.4, 13.2),
-     ("Pink balik", R, 600, 18.0, 23.6, "💗"), ("Lagi segar", R, 680, 21.0, 23.6, "✨"), ("Sedap mata memandang", C, 1130, 22.0, 23.6, "😍"),
-     (*MC, 24.7, 26.4, "💄"), ("Sangat puas hati", C, 1130, 27.0, 28.9, "🥰"), ("Instant effect", C, 1130, 30.5, 31.8, "✨"),
-     ("Semua boleh pakai", C, 1130, 32.2, 34.0, "🙌"),
-     ("Cerah", R, 460, 35.2, 41.8, "✨"), ("Munggil", R, 540, 36.2, 41.8), ("Segar", R, 620, 37.3, 41.8), ("Fresh", R, 700, 38.2, 41.8),
-     ("Lembut", R, 780, 38.8, 41.8), ("Moist", R, 860, 39.7, 41.8, "💧"),
-     ("Wani dah pakai lama", C, 1130, 43.7, 46.2, "💯"), ("Bibir gelap", R, 600, 47.2, 50.4), ("Bibir kusam", R, 680, 47.9, 50.4),
-     ("Lagi fresh", R, 600, 51.4, 55.0, "✨"), ("Lagi segar", R, 680, 52.3, 55.0), ("Sedap mata memandang", C, 1130, 53.3, 55.0, "😍"),
-     ("Harga pun tak mahal", C, 1130, 58.6, 61.2, "💸"), ("Sesuai bagi partner", C, 1130, 61.6, 63.4, "🎁"),
-     ("Untuk merawat bibir", C, 1130, 67.9, 69.7, "💗"), ("Bukan untuk cantik semata-mata", C, 1130, 70.2, 73.8)]),
- "v3": dict(title=("Save The Date!", "24 & 25 hb, 12 - 2 petang"), t0=1.6, t1=5.0, ty=330, end=34.0, cuts=[(0, 1.5)],
+   caps=[("Lebam sini", C, Y1, 6.6, 10.9), ("Lebam sana", C, Y2, 7.7, 10.9), ("Tak moist", C, Y3, 9.7, 10.9),
+     (*MC, 12.3, 14.1, "💄"), ("Sejuk je", C, 1110, 17.3, 18.7, "❄️"), ("Efek instant", C, 1110, 20.9, 24.0, "✨"),
+     ("Terus pink", A3, Y1, 41.6, 45.0, "💗"), ("Terus cantik", B3, Y1, 42.6, 45.0), ("Terus munggil", C3, Y1, 43.4, 45.0),
+     ("Moist", A2, Y1, 57.4, 61.2), ("Lembap", B2, Y1, 58.3, 61.2, "💧"), ("Sihat", A2, Y2, 59.3, 61.2), ("Segar", B2, Y2, 60.4, 61.2, "✨"),
+     ("Lelaki pun boleh pakai", C, 1110, 66.2, 68.4, "🙌"), ("Pakai tiap malam", C, Y1, 72.6, 75.35, "🌙"),
+     ("Jadi cerah", C, Y1, 77.4, 82.4, "✨"), ("Lebih sihat", C, Y2, 78.5, 82.4), ("Sedap mata memandang", C, Y3, 79.5, 82.4, "😍"),
+     ("Bibir kering", A3, Y1, 100.2, 105.4), ("Bibir crack", B3, Y1, 101.8, 105.4), ("Bibir gelap", C3, Y1, 103.6, 105.4),
+     ("Lelaki & perempuan boleh pakai", C, 1110, 105.7, 108.9, "💗")]),
+ "v2": dict(title=T, t0=2.2, t1=5.5, ty=215, end=75.3,
+   cuts=[(0, 2.1), (5.6, 7.95), (13.05, 15.05), (19.05, 20.5), (31.65, 33.85), (40.35, 42.85), (55.0, 58.2), (63.15, 69.75)],
+   fb=[("merah", 18.0, 23.6, 1150), ("kusam", 46.9, 50.9, 1150)], disc=[(58.3, 63.1)],
+   caps=[("Bukan sebab smoking je", C, Y1, 9.6, 13.0), ("Boleh jadi keturunan", C, Y2, 11.4, 13.0),
+     ("Pink balik", A2, Y1, 18.0, 21.95, "💗"), ("Lagi segar", B2, Y1, 21.0, 21.95, "✨"), ("Sedap mata memandang", C, Y1, 22.0, 23.6, "😍"),
+     (*MC, 24.7, 26.4, "💄"), ("Sangat puas hati", C, 1110, 27.0, 28.5, "🥰"), ("Instant effect", C, 1110, 30.5, 31.6, "✨"),
+     ("Cerah", A2, Y1, 35.2, 40.35, "✨"), ("Munggil", B2, Y1, 36.2, 40.35), ("Segar", A2, Y2, 37.3, 40.35), ("Fresh", B2, Y2, 38.2, 40.35),
+     ("Lembut", A2, Y3, 38.8, 40.35), ("Moist", B2, Y3, 39.5, 40.35, "💧"),
+     ("Wani dah pakai lama", C, 1110, 43.7, 46.1, "💯"), ("Bibir gelap", A2, Y1, 47.2, 50.9), ("Bibir kusam", B2, Y1, 47.9, 50.9),
+     ("Lagi fresh", C, Y1, 51.4, 55.0, "✨"), ("Lagi segar", C, Y2, 52.3, 55.0), ("Sedap mata memandang", C, Y3, 53.3, 55.0, "😍"),
+     ("Harga pun tak mahal", C, 1110, 58.6, 61.1, "💸"), ("Hadiah untuk partner pun sesuai", C, 1110, 61.4, 63.1, "🎁"),
+     ("Bukan untuk cantik semata-mata", C, Y1, 70.2, 75.3), ("Untuk merawat bibir juga", C, Y2, 72.6, 75.3, "💗")]),
+ "v3": dict(title=("EUFY Live - Save The Date!", "24 & 25 hb, 12 - 2 petang"), t0=1.6, t1=5.0, ty=330, end=34.0, cuts=[(0, 1.5)],
    fb=[], disc=[(23.0, 27.0)],
-   caps=[("Nak beli UV?", C, 1050, 7.1, 12.6), ("S2 Pro", R, 640, 8.5, 12.6, "✅"), ("Bottle washer", R, 720, 9.4, 12.6, "✅"), ("Bundle", R, 800, 11.0, 12.6, "✅"),
-     ("24 & 25 hb", C, 1050, 13.0, 19.3, "🔔"), ("12 - 2 petang", C, 1130, 15.8, 19.3, "⏰"),
-     ("Lucky draw", R, 640, 21.0, 24.8, "🎉"), ("Free gift", R, 720, 22.0, 24.8, "🎁"), ("Lagi murah", R, 800, 23.0, 24.8, "💸"),
-     ("24 & 25 hb", C, 1050, 27.2, 31.0, "🔔"), ("12 - 2 petang", C, 1130, 29.1, 31.0, "⏰"),
-     ("Jumpa dalam live", C, 1050, 31.1, 34.0, "👋")]),
+   caps=[("Nak beli EUFY?", C, 1035, 7.1, 12.6, "🍼"), ("S2 Pro", C, 1120, 8.5, 12.6, "✅"), ("Bottle washer", C, 1195, 9.4, 12.6, "✅"), ("Bundle", C, 1270, 11.0, 12.6, "✅"),
+     ("24 & 25 hb", C, Y1, 13.0, 19.3, "🔔"), ("12 - 2 petang", C, Y2, 15.8, 19.3, "⏰"),
+     ("Lucky draw", C, Y1, 21.0, 24.8, "🎉"), ("Free gift", C, Y2, 22.0, 24.8, "🎁"), ("Harga lagi murah", C, Y3, 23.0, 24.8, "💸"),
+     ("24 & 25 hb", C, Y1, 27.2, 31.0, "🔔"), ("12 - 2 petang", C, Y2, 29.1, 31.0, "⏰"),
+     ("Jumpa dalam live", C, Y1, 31.1, 34.0, "👋")]),
  "v4": dict(title=T, t0=1.7, t1=5.0, ty=215, end=78.6,
-   cuts=[(0, 1.6), (28.45, 31.2), (45.4, 56.1), (72.35, 75.65)],
-   fb=[("kering", 16.9, 21.2, 1110), ("malam", 34.2, 38.2, 1110)], disc=[],
-   caps=[("Bibir kering", R, 600, 2.4, 10.9, "✅"), ("Bibir gelap", R, 680, 5.2, 10.9, "✅"), ("Bibir merekah", R, 760, 8.2, 10.9, "✅"),
-     (*MC, 12.1, 13.8, "💄"), ("Lelaki & perempuan boleh pakai", C, 1130, 13.9, 16.0, "💗"),
-     ("Nampak fresh", R, 600, 22.0, 25.5, "✨"), ("Munggil", R, 680, 23.7, 25.5, "💋"), ("Sedap mata memandang", C, 1130, 31.3, 33.4, "😍"),
-     ("Tiap malam", R, 600, 34.4, 38.2, "✅"), ("Siang boleh", R, 680, 35.9, 38.2, "☀️"), ("Malam boleh", R, 760, 37.1, 38.2, "🌙"),
-     ("Untuk merawat bibir", C, 1130, 39.3, 41.3, "💗"), ("Bibir kusam pun boleh", C, 1130, 41.5, 43.6),
-     ("Selamat digunakan", C, 1130, 56.9, 59.4, "🤍"), ("Cantiknya bibir", C, 1130, 60.6, 63.0, "😍"),
-     ("Bibir gelap", R, 600, 67.8, 72.2), ("Bibir lebam", R, 680, 68.6, 72.2), ("Pakai tiap malam", C, 1130, 70.4, 72.2, "🌙"),
-     ("Konsisten, nampak hasil", C, 1130, 76.6, 78.6, "💗")]),
+   cuts=[(0, 1.6), (24.7, 31.2), (43.6, 56.1), (58.35, 59.5), (62.6, 66.0), (72.35, 75.65)],
+   fb=[("kering", 17.0, 21.3, 1150), ("malam", 34.3, 38.2, 1150)], disc=[],
+   caps=[("Bibir kering", C, Y1, 2.4, 10.9, "✅"), ("Bibir gelap", C, Y2, 5.2, 10.9, "✅"), ("Bibir merekah", C, Y3, 8.2, 10.9, "✅"),
+     (*MC, 12.1, 13.8, "💄"), ("Lelaki & perempuan boleh pakai", C, 1110, 13.9, 16.0, "💗"),
+     ("Bibir kering", A3, Y1, 17.0, 21.3), ("Bibir gelap", B3, Y1, 17.7, 21.3), ("Bibir merekah", C3, Y1, 18.4, 21.3),
+     ("Nampak fresh", C, Y1, 22.0, 33.2, "✨"), ("Nampak munggil", C, Y2, 23.2, 33.2, "💋"), ("Sedap mata memandang", C, Y3, 31.5, 33.2, "😍"),
+     ("Tiap malam", A3, Y1, 34.4, 38.2, "✅"), ("Siang", B3, Y1, 35.9, 38.2, "☀️"), ("Malam", C3, Y1, 37.1, 38.2, "🌙"),
+     ("Untuk merawat bibir", C, 1110, 39.3, 41.3, "💗"), ("Bibir kusam pun boleh", C, 1110, 41.5, 43.6),
+     ("Selamat digunakan", C, 1110, 56.8, 58.35, "🤍"), ("Cantiknya bibir", C, 1110, 60.6, 62.6, "😍"),
+     ("Bibir gelap", C, Y1, 67.8, 72.3), ("Bibir lebam", C, Y2, 68.6, 72.3), ("Pakai tiap malam", C, Y3, 70.4, 72.3, "🌙"),
+     ("Konsisten, nampak hasil", C, 1110, 76.4, 78.6, "💗")]),
 }
 
 
+def snap(v, w=.12):
+    """Laras tepi potongan ke titik paling senyap (±w saat) supaya suku kata tak terpotong."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{S}raw/{v[1]}.mov", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.int16).astype(float) ** 2
+    e = np.convolve(x, np.ones(640) / 640, "same")
+    def f(t):
+        if t == 0: return 0
+        i, r = int(t * 16000), int(w * 16000)
+        return round((i - r + int(np.argmin(e[i - r:i + r]))) / 16000, 3)
+    return [(f(a), f(b)) for a, b in PLANS[v]["cuts"]]
+
+
 def build(v):
-    P = PLANS[v]; it = []
+    P = dict(PLANS[v], cuts=snap(v)); it = []
     for c in P["caps"]:
         im = cap(c[0], 46, c[5] if len(c) > 5 else None)
-        it.append((im, W - 36 + 24 - im.width if c[1] == R else (W - im.width) // 2, c[2], c[3], c[4]))
+        it.append((im, (W - im.width) // 2 if c[1] == C else c[1] - im.width // 2, c[2], c[3], c[4]))
     for a, b in P["disc"]:
         im = cap(DISC, 36); it.append((im, (W - im.width) // 2, 1390, a, b))
     for key, a, b, y in P["fb"]:
@@ -209,7 +224,7 @@ def render(v):
         fc.append(f"[{i0 + k}:a]volume={vol},adelay={ms}:all=1[s{k}]")
     fc.append("[a0]" + "".join(f"[s{k}]" for k in range(len(snd))) + f"amix=inputs={len(snd) + 1}:duration=first:normalize=0,alimiter=limit=0.97[ao]")
     open(f"{O}{v}_fc.txt", "w").write(";\n".join(fc))
-    out = f"{O}MeryCode_Lip_Serum_{v}.mp4" if v != "v3" else f"{O}Live_UV_{v}.mp4"
+    out = f"{O}MeryCode_Lip_Serum_{v}.mp4" if v != "v3" else f"{O}Live_EUFY_{v}.mp4"
     T_ = outt(P, dur); br = min(6000, int(28.5 * 8192 / T_ - 160))   # kekal bawah 30MB
     args += ["-filter_complex_script", f"{O}{v}_fc.txt", "-map", "[vo]", "-map", "[ao]", "-t", f"{T_:.2f}", "-c:v", "libx264",
              "-preset", os.environ.get("PRESET", "medium"), "-crf", "22", "-maxrate", f"{br}k", "-bufsize", f"{br * 2}k", "-pix_fmt", "yuv420p", "-r", "30",
@@ -217,5 +232,11 @@ def render(v):
     subprocess.run(args, check=True); print(out)
 
 
+def audio(v):
+    cuts = snap(v); cond = "+".join(f"between(t,{a},{b})" for a, b in cuts)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", str(PLANS[v]["end"]), "-i", f"{S}raw/{v[1]}.mov", "-af",
+                    f"aresample=16000,asetnsamples=64,aselect='not({cond})',asetpts=N/SR/TB", "-ac", "1", f"{S}c_{v}.wav"], check=True)
+
+
 if __name__ == "__main__":
-    {"mock": mock, "render": render}[sys.argv[2]](sys.argv[1])
+    {"mock": mock, "render": render, "audio": audio}[sys.argv[2]](sys.argv[1])
