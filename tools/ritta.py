@@ -1,6 +1,7 @@
 """Engine edit Dr Ritta. python3 tools/ritta.py <WORK> <no video>  -> storyboard still (WORK/out/storyboard_v<n>.jpg)
 WORK/dl: v1..v7.mov, v8.mov (overlay), fb1..5.png | WORK/w: v<n>.wav (16k), face<n>.json"""
-import sys,json,os,re,subprocess,functools
+import sys,json,os,re,subprocess,functools,wave
+import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,R+"/projects/dr-ritta")
 from config import V,FB,DISC
@@ -23,6 +24,7 @@ def text(t,sz,fill=(255,255,255)):
     ImageDraw.Draw(im).text((24,h//2),s,font=f,fill=fill,anchor="lm",stroke_width=2,stroke_fill=(60,35,50,255))
     if e: im.alpha_composite(e,(24+tw+14,(h-e.height)//2-2))
     return im
+@functools.lru_cache(None)
 def card(work,n,label,w=850):
     a,b,hl=FB[n]; im=Image.open(f"{work}/dl/fb{n}.png").convert("RGB").crop((14,a,1192,b))
     if n==4:  # petikan: buang bahagian ulser/gusi, tinggal "Nafas segar,gigi putih..."
@@ -56,7 +58,8 @@ class Ed:
         for a,b in sorted(cuts):
             if a>p: k.append((p,a))
             p=max(p,b)
-        k.append((p,s.c["end"])); return k
+        k.append((p,s.c["end"])); q=lambda v:round(v*30)/30   # ikut grid frame
+        return [(q(a),q(b)) for a,b in k if b-a>.1]
     def out(s,t):
         o=0
         for a,b in s.keep:
@@ -70,32 +73,43 @@ class Ed:
             o-=b-a
         return s.keep[-1][1]
     def dur(s): return sum(b-a for a,b in s.keep)
+    @functools.lru_cache(None)
     def span(s,a,b):
         f=[x for x in s.face if a-.3<=x[0]<=b+.3 and x[3]<520]
         if not f: f=s.face
         q=lambda v,p:sorted(v)[min(len(v)-1,int(p*len(v)))]
         return q([x[1] for x in f],.05),q([x[1]+x[3] for x in f],.95),q([x[2] for x in f],.15)
+    def typing(s):
+        """(masa raw mula, masa output mula, tempoh menaip)"""
+        n=sum(map(len,s.c["title"])); return s.c["title_at"],s.out(s.c["title_at"]),n/max(18,n/1.5)
     def compose(s,t,base,over=None):
-        """base/over: frame PIL pada masa raw t. Semua caption statik (keadaan selepas fade masuk)."""
-        c=s.c; im=(over or base).convert("RGBA")
-        def put(x,cx,y): im.alpha_composite(x,(max(0,min(W-x.width,int(cx-x.width/2))),int(y-x.height/2)))
+        """base/over: frame PIL pada masa raw t. Elemen fade masuk + naik sikit 0.25s, fade keluar 0.15s."""
+        c=s.c; im=(over or base).convert("RGBA"); o=s.out(t)
+        def paste(x,px,py,a,b):
+            i=min(1,(o-s.out(a)+1/30)/.25); k=min(i,max(0,(s.out(b)-o)/.15)); 
+            if k<1:
+                x=x.copy(); x.putalpha(x.getchannel("A").point(lambda v:int(v*k)))
+            px=int(px);py=int(py+26*(1-i)**2)
+            im.alpha_composite(x,(max(0,px),py),(max(0,-px),0))
+        def put(x,cx,y,a,b): paste(x,max(0,min(W-x.width,cx-x.width/2)),y-x.height/2,a,b)
         inB=[b for b in c["B"] if b[0]<=t<b[1]]
         if inB:
             b=inB[0]
-            if t>=b[4]: put(text(b[3],60),540,430)
+            if t>=b[4]: put(text(b[3],60),540,430,b[4],b[1]+1)
         else:
-            t0=s.src(.2); ot=s.out(t)-.2
-            if t0<=t<c["title_end"]:
-                x1,x2,top=s.span(t0,c["title_end"]); y=max(320,min(410,top-118)); n=int(ot*18); ls=c["title"]; szs=[74 if len(ls[0])<20 else 66 if len(ls[0])<25 else 58, 58]
-                y-=80*(len(ls)-1)
-                for l,z in zip(ls,szs):
-                    full=text(l,z); part=l[:n]; n-=len(l)
+            t0,o0,td=s.typing(); e=c["title_end"]
+            if t0<=t<e:
+                _,_,top=s.span(t0,e); ls=c["title"]; y=max(320,min(410,top-118))-80*(len(ls)-1)
+                n=int((o-o0)/td*sum(map(len,ls)))+1; k=min(1,max(0,(s.out(e)-o)/.15))
+                for l,z in zip(ls,[74 if len(ls[0])<20 else 66 if len(ls[0])<25 else 58,58]):
+                    full=text(l,z); part=l[:max(0,n)]; n-=len(l)
                     if part.strip():
-                        x=text(part,z); im.alpha_composite(x,((W-full.width)//2,int(y-full.height/2)))
+                        x=text(part,z)
+                        if k<1: x=x.copy(); x.putalpha(x.getchannel("A").point(lambda v:int(v*k)))
+                        im.alpha_composite(x,((W-full.width)//2,int(y-full.height/2)))
                     y+=80
             for tx,a,b in c["T"]:
-                if a<=t<b:
-                    _,_,top=s.span(a,b); put(text(tx,54),540,max(280,min(430,top-135)))
+                if a<=t<b: _,_,top=s.span(a,b); put(text(tx,54),540,max(280,min(430,top-135)),a,b)
             for items,e in c["L"]:
                 if items[0][1]<=t<e:
                     x1,x2,top=s.span(items[0][1],e); w=max(text(i[0],46).width for i in items)-48
@@ -105,17 +119,18 @@ class Ed:
                     x=min(x2+75,W-30-w) if right>=left or right>=0 else 30
                     y=max(520,min(640,top+60))
                     for k,(tx,a) in enumerate(items):
-                        if t>=a: im.alpha_composite(text(tx,sz),(int(x)-24,int(y+k*78-58)))
+                        if t>=a: paste(text(tx,sz),x-24,y+k*78-58,a,e)
         for a,b,n,l in c["F"]:
             if a<=t<b:
-                k=card(s.work,n,l); y=1450-k.height+40; im.alpha_composite(k,((W-k.width)//2-20,y)); put(text(l,50),520,y+2)
-        if any(a<=t<b for a,b in c["D"]): put(text(DISC,32),520,1490)
+                k=card(s.work,n,l); y=1450-k.height+40; paste(k,(W-k.width)//2-20,y,a,b); put(text(l,50),520,y+2,a,b)
+        for a,b in c["D"]:
+            if a<=t<b: put(text(DISC,32),520,1490,a,b)
         return im.convert("RGB")
 def frame(p,t):
     r=subprocess.run(["ffmpeg","-v","error","-ss",f"{t:.3f}","-i",p,"-frames:v","1","-vf","scale=1080:1920","-f","rawvideo","-pix_fmt","rgb24","-"],capture_output=True).stdout
     return Image.frombytes("RGB",(W,H),r)
 def shots(e):
-    c=e.c; n=sum(map(len,c["title"])); k=[(e.src(.2+n*.55/18),"Tajuk ditaip"),(e.src(.2+n/18+.25),"TRINGG")]
+    c=e.c; _,o0,td=e.typing(); k=[(e.src(o0+td*.55),"Tajuk ditaip"),(e.src(o0+td+.25),"TRINGG")]
     ok=lambda t:min((max(a+.05,min(b-.05,t)) for a,b in e.keep),key=lambda v:abs(v-t))
     k+=[(x-.15,"List penuh") for _,x in c["L"]]+[((a+b)/2,"Caption") for _,a,b in c["T"]]+[(max((b[0]+b[1])/2,b[4]+.3),"Overlay") for b in c["B"]]+[((a+b)/2,"Feedback+DINGG") for a,b,_,_ in c["F"]]
     return sorted((ok(t),l) for t,l in k)
@@ -131,4 +146,36 @@ def main(work,n):
         bad=[1 for a,b in e.keep if a<=t<=b]
         if not bad: print("AMARAN: shot dalam bahagian dipotong",n,t,l)
     sh.save(f"{work}/out/storyboard_v{n}.jpg",quality=90); print(n,round(e.dur(),1),[(round(a,1),round(b,1)) for a,b in e.keep])
-if __name__=="__main__": main(sys.argv[1],int(sys.argv[2]))
+def tring(sr):
+    t=np.arange(int(1.55*sr))/sr
+    return sum(a*np.sin(2*np.pi*f*t) for f,a in((2093,.041),(3136,.0185),(4186,.0125),(5274,.006)))*np.exp(-3.1*t)*np.minimum(1,t/.004)*np.minimum(1,(1.55-t)/.05)
+def audio(e,p):
+    sr=48000; r=subprocess.run(["ffmpeg","-v","error","-i",f"{e.work}/dl/v{e.n}.mov","-map","0:a:0","-ac","2","-ar",str(sr),"-f","f32le","-"],capture_output=True).stdout
+    x=np.frombuffer(r,np.float32).reshape(-1,2).astype(float); y=[]
+    for a,b in e.keep:
+        n=round((b-a)*sr); g=x[round(a*sr):round(a*sr)+n].copy(); g=np.pad(g,((0,n-len(g)),(0,0))); f=np.linspace(0,1,480)[:,None]; g[:480]*=f; g[-480:]*=f[::-1]; y.append(g)
+    y=np.concatenate(y); fr=np.sqrt((y[:len(y)//4800*4800].reshape(-1,9600)**2).mean(1)); v=np.sqrt((fr[fr>np.median(fr)*.4]**2).mean()); y*=.11/v   # paras suara sama video Sakura
+    y=np.where(abs(y)>.8,np.sign(y)*(.8+.18*np.tanh((abs(y)-.8)/.18)),y)
+    _,o0,td=e.typing(); q=tring(sr)*1.5
+    for o in [o0+td]+[e.out(f[0]) for f in e.c["F"]]:
+        i=round(o*sr); m=min(len(q),len(y)-i); y[i:i+m]+=q[:m,None]
+    w=wave.open(p,"wb"); w.setparams((2,2,sr,0,"NONE","")); w.writeframes((np.clip(y,-.99,.99)*32767).astype("<i2").tobytes()); w.close()
+def reader(p,vf,pre=()):
+    return subprocess.Popen(["ffmpeg","-v","error",*pre,"-i",p,"-an","-vf",vf+",scale=1080:1920:in_color_matrix=bt709","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE,bufsize=W*H*3*2)
+def rd(q): b=q.stdout.read(W*H*3); return Image.frombytes("RGB",(W,H),b) if len(b)==W*H*3 else None
+def render(work,n):
+    e=Ed(work,n); audio(e,f"{work}/out/a{n}.wav"); R3=lambda v:round(v*30)
+    sel="+".join(f"between(n,{R3(a)},{R3(b)-1})" for a,b in e.keep); base=reader(f"{work}/dl/v{n}.mov",f"fps=30,select='{sel}'")
+    out=f"{work}/out/DrRitta_V{n}.mp4"
+    enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1080x1920","-r","30","-i","-","-i",f"{work}/out/a{n}.wav","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","22","-maxrate","3600k","-bufsize","7200k","-threads","2","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",out],stdin=subprocess.PIPE)
+    N=sum(R3(b)-R3(a) for a,b in e.keep); ov=None;cur=None;last=None;k=0
+    for a,b in e.keep:
+        for i in range(R3(a),R3(b)):
+            t=i/30+1e-4; f=rd(base) or last; last=f; B=next((x for x in e.c["B"] if x[0]<=t<x[1]),None); g=None
+            if B is not cur:
+                if ov: ov.kill()
+                cur=B; ov=reader(f"{work}/dl/v8.mov","fps=30",("-ss",str(B[2]))) if B else None
+            if B: g=rd(ov)
+            enc.stdin.write(e.compose(t,f,g).tobytes()); k+=1
+    enc.stdin.close(); enc.wait(); print(n,"siap",k,N,round(k/30,2),os.path.getsize(out)//10**6,"MB",enc.returncode,flush=True)
+if __name__=="__main__": (render if len(sys.argv)>3 and sys.argv[3]=="render" else main)(sys.argv[1],int(sys.argv[2]))
