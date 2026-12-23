@@ -154,9 +154,9 @@ def audio(e,p):
     x=np.frombuffer(r,np.float32).reshape(-1,2).astype(float); y=[]
     for a,b in e.keep:
         n=round((b-a)*sr); g=x[round(a*sr):round(a*sr)+n].copy(); g=np.pad(g,((0,n-len(g)),(0,0))); f=np.linspace(0,1,480)[:,None]; g[:480]*=f; g[-480:]*=f[::-1]; y.append(g)
-    y=np.concatenate(y); fr=np.sqrt((y[:len(y)//4800*4800].reshape(-1,9600)**2).mean(1)); v=np.sqrt((fr[fr>np.median(fr)*.4]**2).mean()); y*=.11/v   # paras suara sama video Sakura
+    y=np.concatenate(y); fr=np.sqrt((y[:len(y)//4800*4800].reshape(-1,9600)**2).mean(1)); v=np.sqrt((fr[fr>np.median(fr)*.4]**2).mean()); y*=.155/v   # paras suara sama video Sakura
     y=np.where(abs(y)>.8,np.sign(y)*(.8+.18*np.tanh((abs(y)-.8)/.18)),y)
-    _,o0,td=e.typing(); q=tring(sr)*1.5
+    _,o0,td=e.typing(); q=tring(sr)*2.1
     for o in [o0+td]+[e.out(f[0]) for f in e.c["F"]]:
         i=round(o*sr); m=min(len(q),len(y)-i); y[i:i+m]+=q[:m,None]
     w=wave.open(p,"wb"); w.setparams((2,2,sr,0,"NONE","")); w.writeframes((np.clip(y,-.99,.99)*32767).astype("<i2").tobytes()); w.close()
