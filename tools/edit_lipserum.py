@@ -61,7 +61,19 @@ FB = {
 }
 
 
+def photo(path, crop, width):
+    c = Image.open(path).convert("RGBA").crop(crop); c = c.resize((width, int(c.height * width / c.width)), Image.LANCZOS)
+    n = cap("*Gambar hiasan", 28); c.alpha_composite(n, (c.width - n.width, c.height - n.height))
+    m = Image.new("L", c.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, c.width - 1, c.height - 1), 28, fill=255); c.putalpha(m)
+    out = Image.new("RGBA", (c.width + 60, c.height + 60), (0, 0, 0, 0)); sh = out.copy()
+    ImageDraw.Draw(sh).rounded_rectangle((30, 38, 30 + c.width, 38 + c.height), 28, fill=(0, 0, 0, 110))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14))); out.alpha_composite(c, (30, 30))
+    return out
+
+
 def card(key, width=800):
+    if key == "bibir":   # gambar dari user: "partner bibir macam ni"
+        return photo(f"{S}fb/bibir.png", (90, 300, 1164, 960), 640)
     f, crop, av, marks = FB[key]
     src = Image.open(f"{S}fb/{f}.png").convert("RGB")
     src.paste(src.crop(av).filter(ImageFilter.GaussianBlur(14)), av[:2])
@@ -88,25 +100,25 @@ PLANS = {
  "v1": dict(title=T, t0=1.3, t1=6.4, ty=1110, end=108.9,
    cuts=[(0, 1.2), (5.4, 6.45), (14.15, 16.95), (18.75, 20.15), (24.1, 41.5), (45.0, 56.15), (61.2, 64.35), (70.4, 71.45), (75.35, 76.65),
          (80.0, 80.85), (82.4, 98.65)],
-   fb=[("pink", 41.6, 45.0, 1150), ("malam", 71.6, 75.35, 1150), ("kering", 100.3, 105.4, 1150)],
+   fb=[("bibir", 67.9, 71.55, 1060), ("pink", 41.6, 45.0, 1150), ("malam", 71.6, 75.35, 1150), ("kering", 100.3, 105.4, 1150)],
    disc=[],
    caps=[("Lebam sini", C, Y1, 6.6, 10.9), ("Lebam sana", C, Y2, 7.7, 10.9), ("Tak moist", C, Y3, 9.7, 10.9),
      (*MC, 12.3, 14.1, "💄"), ("Sejuk je", C, 1110, 17.3, 18.7, "❄️"), ("Efek instant", C, 1110, 20.9, 24.0, "✨"),
-     ("Terus pink", A3, Y1, 41.6, 45.0, "💗"), ("Terus cantik", B3, Y1, 42.6, 45.0), ("Terus munggil", C3, Y1, 43.4, 45.0),
+     ("Terus pink", A3, Y1, 41.6, 45.0, "💗"), ("Terus cantik", B3, Y1, 42.6, 45.0), ("Terus mungil", C3, Y1, 43.4, 45.0),
      ("Moist", A2, Y1, 57.4, 61.2), ("Lembap", B2, Y1, 58.3, 61.2, "💧"), ("Sihat", A2, Y2, 59.3, 61.2), ("Segar", B2, Y2, 60.4, 61.2, "✨"),
-     ("Lelaki pun boleh pakai", C, 1110, 66.2, 68.4, "🙌"), ("Pakai tiap malam", C, Y1, 72.6, 75.35, "🌙"),
+     ("Lelaki pun boleh pakai", C, 1110, 66.2, 67.6, "🙌"), ("Pakai tiap malam", C, Y1, 72.6, 75.35, "🌙"),
      ("Jadi cerah", C, Y1, 77.4, 82.4, "✨"), ("Lebih sihat", C, Y2, 78.5, 82.4), ("Sedap mata memandang", C, Y3, 79.5, 82.4, "😍"),
      ("Bibir kering", A3, Y1, 100.2, 105.4), ("Bibir crack", B3, Y1, 101.8, 105.4), ("Bibir gelap", C3, Y1, 103.6, 105.4),
      ("Lelaki & perempuan boleh pakai", C, 1110, 105.7, 108.9, "💗")]),
  "v2": dict(title=T, t0=2.2, t1=5.5, ty=215, end=75.3,
-   cuts=[(0, 2.1), (5.6, 7.95), (13.05, 15.05), (19.05, 20.5), (31.65, 33.85), (40.35, 42.85), (55.0, 58.2), (63.15, 69.75)],
-   fb=[("merah", 18.0, 23.6, 1150), ("kusam", 46.9, 50.9, 1150)], disc=[(58.3, 63.1)],
+   cuts=[(0, 2.1), (5.6, 7.95), (13.05, 15.05), (19.05, 20.5), (31.65, 33.85), (40.35, 42.85), (49.95, 51.2, 1), (55.0, 58.2), (63.15, 69.75)],
+   fb=[("bibir", 4.3, 9.5, 1060), ("merah", 18.0, 23.6, 1150), ("kusam", 46.9, 51.35, 1150)], disc=[(58.3, 63.1)],
    caps=[("Bukan sebab smoking je", C, Y1, 9.6, 13.0), ("Boleh jadi keturunan", C, Y2, 11.4, 13.0),
      ("Pink balik", A2, Y1, 18.0, 21.95, "💗"), ("Lagi segar", B2, Y1, 21.0, 21.95, "✨"), ("Sedap mata memandang", C, Y1, 22.0, 23.6, "😍"),
      (*MC, 24.7, 26.4, "💄"), ("Sangat puas hati", C, 1110, 27.0, 28.5, "🥰"), ("Instant effect", C, 1110, 30.5, 31.6, "✨"),
-     ("Cerah", A2, Y1, 35.2, 40.35, "✨"), ("Munggil", B2, Y1, 36.2, 40.35), ("Segar", A2, Y2, 37.3, 40.35), ("Fresh", B2, Y2, 38.2, 40.35),
+     ("Cerah", A2, Y1, 35.2, 40.35, "✨"), ("Mungil", B2, Y1, 36.2, 40.35), ("Segar", A2, Y2, 37.3, 40.35), ("Fresh", B2, Y2, 38.2, 40.35),
      ("Lembut", A2, Y3, 38.8, 40.35), ("Moist", B2, Y3, 39.5, 40.35, "💧"),
-     ("Wani dah pakai lama", C, 1110, 43.7, 46.1, "💯"), ("Bibir gelap", A2, Y1, 47.2, 50.9), ("Bibir kusam", B2, Y1, 47.9, 50.9),
+     ("Wani dah pakai lama", C, 1110, 43.7, 46.1, "💯"), ("Bibir gelap", A2, Y1, 47.2, 51.35), ("Bibir kusam", B2, Y1, 47.9, 51.35),
      ("Lagi fresh", C, Y1, 51.4, 55.0, "✨"), ("Lagi segar", C, Y2, 52.3, 55.0), ("Sedap mata memandang", C, Y3, 53.3, 55.0, "😍"),
      ("Harga pun tak mahal", C, 1110, 58.6, 61.1, "💸"), ("Hadiah untuk partner pun sesuai", C, 1110, 61.4, 63.1, "🎁"),
      ("Bukan untuk cantik semata-mata", C, Y1, 70.2, 75.3), ("Untuk merawat bibir juga", C, Y2, 72.6, 75.3, "💗")]),
@@ -118,12 +130,12 @@ PLANS = {
      ("24 & 25 hb", C, Y1, 27.2, 31.0, "🔔"), ("12 - 2 petang", C, Y2, 29.1, 31.0, "⏰"),
      ("Jumpa dalam live", C, Y1, 31.1, 34.0, "👋")]),
  "v4": dict(title=T, t0=1.7, t1=5.0, ty=215, end=78.6,
-   cuts=[(0, 1.6), (24.7, 31.2), (43.6, 56.1), (58.35, 59.5), (62.6, 66.0), (72.35, 75.65)],
-   fb=[("kering", 17.0, 21.3, 1150), ("malam", 34.3, 38.2, 1150)], disc=[],
+   cuts=[(0, 1.6), (19.42, 20.68, 1), (24.7, 31.2), (43.6, 56.1), (58.35, 59.5), (62.6, 66.0), (72.35, 75.65)],
+   fb=[("kering", 17.0, 21.9, 1150), ("malam", 34.3, 38.2, 1150)], disc=[],
    caps=[("Bibir kering", C, Y1, 2.4, 10.9, "✅"), ("Bibir gelap", C, Y2, 5.2, 10.9, "✅"), ("Bibir merekah", C, Y3, 8.2, 10.9, "✅"),
      (*MC, 12.1, 13.8, "💄"), ("Lelaki & perempuan boleh pakai", C, 1110, 13.9, 16.0, "💗"),
-     ("Bibir kering", A3, Y1, 17.0, 21.3), ("Bibir gelap", B3, Y1, 17.7, 21.3), ("Bibir merekah", C3, Y1, 18.4, 21.3),
-     ("Nampak fresh", C, Y1, 22.0, 33.2, "✨"), ("Nampak munggil", C, Y2, 23.2, 33.2, "💋"), ("Sedap mata memandang", C, Y3, 31.5, 33.2, "😍"),
+     ("Bibir kering", A3, Y1, 17.0, 21.9), ("Bibir gelap", B3, Y1, 17.7, 21.9), ("Bibir merekah", C3, Y1, 18.4, 21.9),
+     ("Nampak fresh", C, Y1, 22.0, 33.2, "✨"), ("Nampak mungil", C, Y2, 23.2, 33.2, "💋"), ("Sedap mata memandang", C, Y3, 31.5, 33.2, "😍"),
      ("Tiap malam", A3, Y1, 34.4, 38.2, "✅"), ("Siang", B3, Y1, 35.9, 38.2, "☀️"), ("Malam", C3, Y1, 37.1, 38.2, "🌙"),
      ("Untuk merawat bibir", C, 1110, 39.3, 41.3, "💗"), ("Bibir kusam pun boleh", C, 1110, 41.5, 43.6),
      ("Selamat digunakan", C, 1110, 56.8, 58.35, "🤍"), ("Cantiknya bibir", C, 1110, 60.6, 62.6, "😍"),
@@ -141,7 +153,7 @@ def snap(v, w=.12):
         if t == 0: return 0
         i, r = int(t * 16000), int(w * 16000)
         return round((i - r + int(np.argmin(e[i - r:i + r]))) / 16000, 3)
-    return [(f(a), f(b)) for a, b in PLANS[v]["cuts"]]
+    return [(c[0], c[1]) if len(c) > 2 else (f(c[0]), f(c[1])) for c in PLANS[v]["cuts"]]
 
 
 def build(v):
