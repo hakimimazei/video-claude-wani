@@ -79,5 +79,5 @@ for i,(ti,em,sub,a,b) in enumerate(marks,1):
     args+=["-loop","1","-framerate","30","-t",f"{d:.3f}","-i",f"{OUT}/t{i}.png"]
     fc+=[f"[{i}:v]format=rgba,fade=in:st=0:d=0.25:alpha=1,fade=out:st={d-.2:.3f}:d=0.2:alpha=1,setpts=PTS+{a:.3f}/TB[o{i}]",
          f"[{prev}][o{i}]overlay=0:'270+28*max(0,1-(t-{a:.3f})/0.25)':eof_action=pass[v{i}]"]; prev=f"v{i}"
-args+=["-filter_complex",";".join(fc),"-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset",os.environ.get("PRESET","veryfast"),"-crf","22","-maxrate",RATE+"k","-bufsize",str(int(RATE)*2)+"k","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","128k","-movflags","+faststart",f"{W}/out.mp4"]
+args+=["-filter_complex",";".join(fc),"-map",f"[{prev}]","-map","0:a","-c:v","libx264","-preset",os.environ.get("PRESET","veryfast"),"-crf",os.environ.get("CRF","22"),"-maxrate",RATE+"k","-bufsize",str(int(RATE)*2)+"k","-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","128k","-movflags","+faststart",f"{W}/out.mp4"]
 subprocess.run(args,check=True)
