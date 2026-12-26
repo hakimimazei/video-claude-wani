@@ -59,6 +59,16 @@ if os.environ.get("VERSI")=="vlog":
     (*V["Arcade Games"][:3],[(1028,32.4,4.0)]),
     (*V["9D Cinema"][:3],[(1059,12.0,3.8)]),
     ("Jumpa lagi!","👋",None,[(1060,18.6,4.1)])]
+# vlog v2 ~1:45, tiada claw/arcade, snow & mirror maze lebih panjang: VERSI=vlog2
+if os.environ.get("VERSI")=="vlog2":
+    SECTIONS=[
+    ("Vlog Family Day","🍭",None,[(1028,0.0,3.6)]),
+    ("Lollipop Playland","📍","Kuantan",[(1025,0.5,4.2),(1024,19.8,3.4)]),
+    ("Indoor Playground","🛝",None,[(1029,33.9,7.0),(7846,2.6,4.8),(1032,6.8,4.9),(1030,0.0,3.6),(1029,42.13,6.6),(1028,65.8,3.2)]),
+    ("Snow House","❄️",None,[(1044,8.6,4.0),(1047,2.2,4.2),(7851,11.6,4.3),(7856,12.9,4.2),(7864,2.6,3.9),(7863,0.0,4.2),(1048,8.3,6.2),(1050,1.6,5.0),(1051,5.0,5.2)]),
+    ("Mirror Maze","🪞",None,[(1052,14.6,3.0),(1053,5.0,4.4),(1054,10.0,4.2),(1052,83.4,4.4)]),
+    ("9D Cinema","🎬",None,[(1059,12.0,3.9)]),
+    ("Bye bye!","👋",None,[(1060,18.6,3.0)])]
 AMB=os.environ.get("AMB","0.25")
 RATE=os.environ.get("RATE","3700")
 def font(sz,w):
