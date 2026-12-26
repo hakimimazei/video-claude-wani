@@ -46,6 +46,20 @@ if os.environ.get("VERSI")=="happy":
     [(1035,2.0,1.3),(1059,13.0,1.6)],
     [(1060,20.0,1.2),(1028,0.0,1.9)]]
     SECTIONS=[(*x[:3],c) for x,c in zip(SECTIONS,CL)]
+# vlog ~1:46 dengan VO (satu ayat satu scene): VERSI=vlog, kemudian tools/mix_vo.py
+if os.environ.get("VERSI")=="vlog":
+    V={x[0]:x for x in SECTIONS}
+    SECTIONS=[
+    ("Vlog Family Day","🍭",None,[(1028,0.0,3.9),(1024,19.8,4.0)]),
+    (*V["Lollipop Playland"][:3],[(1025,0.5,4.0)]),
+    (*V["Indoor Playground"][:3],[(1028,25.2,4.2),(1029,17.6,5.2),(1029,33.9,7.0),(1029,42.13,4.0),(7846,2.6,4.8),(1032,7.0,4.5),(1030,0.0,4.0),(1028,65.8,4.0)]),
+    (*V["Snow House"][:3],[(1044,8.5,4.4),(7851,11.6,4.2),(7864,2.6,3.9),(7863,0.0,4.0),(1048,8.3,5.6),(1050,1.6,4.2),(7859,27.6,4.0)]),
+    (*V["Mirror Maze"][:3],[(1052,14.6,3.5),(1053,5.0,4.2),(1052,84.4,4.0)]),
+    (*V["Claw Machine"][:3],[(1058,16.8,3.8)]),
+    (*V["Arcade Games"][:3],[(1028,32.4,4.0)]),
+    (*V["9D Cinema"][:3],[(1059,12.0,3.8)]),
+    ("Jumpa lagi!","👋",None,[(1060,18.6,4.1)])]
+AMB=os.environ.get("AMB","0.25")
 RATE=os.environ.get("RATE","3700")
 def font(sz,w):
     f=ImageFont.truetype(f"{HERE}/../fonts/Baloo2.ttf",sz); f.set_variation_by_axes([w]); return f
@@ -69,7 +83,7 @@ def cut(j):
     i,n,s,fr=j; d=fr/30
     subprocess.run(["ffmpeg","-loglevel","error","-y","-threads","1","-ss",str(s),"-t",str(d+.3),"-i",f"{W}/raw/IMG_{n}.MOV","-map","0:v:0","-map","0:a:0",
      "-vf","fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,eq=brightness=0.015:saturation=1.05,format=yuv420p",
-     "-af",f"aresample=48000,volume=0.25,apad,atrim=0:{d},afade=t=in:d=0.04,afade=t=out:st={d-.04}:d=0.04","-frames:v",str(fr),
+     "-af",f"aresample=48000,volume={AMB},apad,atrim=0:{d},afade=t=in:d=0.04,afade=t=out:st={d-.04}:d=0.04","-frames:v",str(fr),
      "-c:v","libx264","-preset","ultrafast","-crf","14","-threads","1","-c:a","pcm_s16le","-ac","2",f"{OUT}/{i:02}.mov"],check=True)
 with ThreadPoolExecutor(4) as p: list(p.map(cut,jobs))
 open(f"{OUT}/l.txt","w").write("".join(f"file '{j[0]:02}.mov'\n" for j in jobs))
