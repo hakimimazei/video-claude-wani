@@ -77,7 +77,7 @@ def fx(fr,i,k):
     if nx=="flash" and r<4: p=1-(r+1)/5; fr=cv2.addWeighted(fr,1-p*.8,np.full_like(fr,255),p*.8,0)
     if nx=="end" and r<14: fr=(fr*((r+1)/15)).astype(np.uint8)
     return fr
-def out(i): return f"{B}/work/seg2/{i:02d}.mp4"
+def out(i): return f"{B}/work/seg3/{i:02d}.mp4"
 X264=["-c:v","libx264","-preset","medium","-crf","20","-profile:v","high","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv","-video_track_timescale","15360"]
 def seg(i,still=None):
     c,a,n,x,f0=SEG[i]
@@ -89,7 +89,7 @@ def seg(i,still=None):
         if len(b)<W*H*3: raise RuntimeError(f"seg {i} pendek {k}/{n}")
         if still is not None and k!=still: continue
         fr=fx(np.frombuffer(b,np.uint8).reshape(H,W,3).copy(),i,k); f=f0+k
-        for lines,T,lo,hi in ((OPEN,T_OPEN,0,SEG[7][4]),(CLOSE,T_CLOSE,CS,TOTAL)):
+        for lines,T,lo,hi in ((OPEN,T_OPEN,0,SEG[7][4]),):
             if lo<=f<hi:
                 m=sum(t<=f for t in T); done=m==len(T); cur=(not done) or ((f-T[-1])//8)%2==1; key=(lo,m,cur)
                 if key not in ims: ims[key]=typed(lines,m,cur)
@@ -103,7 +103,7 @@ def seg(i,still=None):
         e.stdin.write(fr.tobytes())
     e.stdin.close(); d.wait(); assert e.wait()==0; return i
 if __name__=="__main__":
-    os.makedirs(f"{B}/work/seg2",exist_ok=True)
+    os.makedirs(f"{B}/work/seg3",exist_ok=True)
     if sys.argv[1]=="still":
         def st(j):pass
         ids=[int(v) for v in sys.argv[2].split(",")]

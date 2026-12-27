@@ -27,3 +27,9 @@ Balas dalam Bahasa Melayu santai. Ikut skill `videozainur` untuk asas, dan perat
 4. Render: `tools/render_template.py` (edit senarai pop-up / subtitle ikut peraturan di atas). Output 1080x1920, 30fps, H.264 CRF 22 + AAC, bawah 30MB.
 5. Kalau user kata "jangan render, nak review dulu" → hantar mockup still sahaja.
 6. Semak frame setiap pop-up/subtitle sebelum hantar.
+
+## Gaya vlog (skrip: `tools/vlog/`)
+- Opening: tajuk menaip huruf satu-satu + bunyi keyboard, montaj laju 5-7 saat pertama. Lepas opening terus masuk cerita, jangan letak scene perjalanan/lif/tiket.
+- **Transition senyap** (tiada whoosh atau sound effect).
+- **Teks sikit sahaja**, di scene yang menarik, bukan setiap scene.
+- **Closing bersih**, tiada caption atau tajuk.

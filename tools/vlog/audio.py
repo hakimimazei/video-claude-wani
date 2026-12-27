@@ -34,15 +34,9 @@ def ding(fs=(1318.5,1976,2637)):
         d=(t-k*.07).clip(0); o+=np.sin(2*np.pi*f*d)*np.exp(-d*5)*(t>=k*.07)*.35
     return o
 def riser(d=1.0): t=T(d); return bp(rng.normal(size=len(t)),600,5000)*(t/d)**3*.7
-for f in T_OPEN+T_CLOSE: put(key(),f/30,.42,rng.uniform(-.25,.25))
-put(ding((1568,2093)),T_OPEN[-1]/30+.05,.22); put(ding((1568,2093)),T_CLOSE[-1]/30+.08,.25)
-for i,s in enumerate(SEG):
-    t=s[4]/30
-    if 1<=i<=6: put(thump(),t,.6)
-    if s[3] in("whip","zoom"): put(whoosh(),t-.23,.34)
-    if s[3]=="flash": put(riser(.7),t-.7,.25); put(thump(),t,.55); put(whoosh(.5),t-.1,.25)
-for a,b,t in CAPS: put(pop(),a/30+.02,.13)
-for i in (13, 20, 49, 53, 59): put(ding(),SEG[i][4]/30+.12,.2)
+# SFX: keyboard opening sahaja (transition senyap)
+for f in T_OPEN: put(key(),f/30,.42,rng.uniform(-.25,.25))
+put(ding((1568,2093)),T_OPEN[-1]/30+.05,.22)
 mix=nat+fx[:N]; k=int(.5*R); mix[-k:]*=np.linspace(1,0,k)[:,None]
 pk=np.abs(mix).max(); mix=np.tanh(mix/max(pk,1)*1.1)
 wave_=(np.clip(mix,-1,1)*32767).astype("<i2")
