@@ -42,7 +42,7 @@ for i,s in enumerate(SEG):
     if s[3] in("whip","zoom"): put(whoosh(),t-.23,.34)
     if s[3]=="flash": put(riser(.7),t-.7,.25); put(thump(),t,.55); put(whoosh(.5),t-.1,.25)
 for a,b,t in CAPS: put(pop(),a/30+.02,.13)
-for i in (16,24,53,57,63): put(ding(),SEG[i][4]/30+.12,.2)
+for i in (13, 20, 49, 53, 59): put(ding(),SEG[i][4]/30+.12,.2)
 mix=nat+fx[:N]; k=int(.5*R); mix[-k:]*=np.linspace(1,0,k)[:,None]
 pk=np.abs(mix).max(); mix=np.tanh(mix/max(pk,1)*1.1)
 wave_=(np.clip(mix,-1,1)*32767).astype("<i2")

@@ -77,7 +77,7 @@ def fx(fr,i,k):
     if nx=="flash" and r<4: p=1-(r+1)/5; fr=cv2.addWeighted(fr,1-p*.8,np.full_like(fr,255),p*.8,0)
     if nx=="end" and r<14: fr=(fr*((r+1)/15)).astype(np.uint8)
     return fr
-def out(i): return f"{B}/work/seg/{i:02d}.mp4"
+def out(i): return f"{B}/work/seg2/{i:02d}.mp4"
 X264=["-c:v","libx264","-preset","medium","-crf","20","-profile:v","high","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv","-video_track_timescale","15360"]
 def seg(i,still=None):
     c,a,n,x,f0=SEG[i]
@@ -103,7 +103,7 @@ def seg(i,still=None):
         e.stdin.write(fr.tobytes())
     e.stdin.close(); d.wait(); assert e.wait()==0; return i
 if __name__=="__main__":
-    os.makedirs(f"{B}/work/seg",exist_ok=True)
+    os.makedirs(f"{B}/work/seg2",exist_ok=True)
     if sys.argv[1]=="still":
         def st(j):pass
         ids=[int(v) for v in sys.argv[2].split(",")]
@@ -113,4 +113,4 @@ if __name__=="__main__":
         cv2.imwrite(sys.argv[3],S)
     else:
         with Pool(4) as p:
-            for r in p.imap_unordered(seg,sorted(range(len(SEG)),key=lambda i:-SEG[i][2])): print(r,flush=True)
+            for r in p.imap_unordered(seg,sorted([int(v) for v in sys.argv[2].split(',')] if len(sys.argv)>2 else range(len(SEG)),key=lambda i:-SEG[i][2])): print(r,flush=True)

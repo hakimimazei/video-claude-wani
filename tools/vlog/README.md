@@ -4,4 +4,4 @@
 - `audio.py`: bunyi asal + SFX (keyboard, whoosh, pop, ding), semua dijana sendiri.
 
 Folder kerja: `work/` (skrip ni) dan `dl/raw/IMG_xxxx.MOV`. Run dari folder induk.
-Lepas tu concat `work/seg/*.mp4` + `work/mix.wav` dengan ffmpeg.
+Lepas tu concat `work/seg2/*.mp4` + `work/mix.wav` dengan ffmpeg.
