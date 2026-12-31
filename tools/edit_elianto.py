@@ -86,14 +86,14 @@ DISC = "Harga mungkin berubah ikut promosi semasa"
 # G = kumpulan caption: (y mula, tamat, [(mula, teks, emoji), ...]) -> keluar satu-satu, bertingkat
 RAWPLAN = {
  1: dict(title=(10.05, 12.8), title_y=235, disc=[(25.3, 31.2)],
-    fb=[("tahan", 20.4, 24.85), ("perfume", 34.4, 38.0)],
+    fb=[("tahan", 19.9, 25.2), ("perfume", 34.4, 47.0)],
     G=[(620, 9.1, [(7.1, "*Wanginya!*", "🌸")]),
        (620, 15.3, [(13.1, "Boleh spray\nkat *baju*", "👕")]),
-       (560, 24.85, [(16.8, "Bau *fresh*", "🌿"), (18.4, "Sangat *wangi*", "🌸"), (20.2, "*Tahan lama*", "✨"),
+       (560, 24.85, [(16.8, "Bau *fresh*", "🌿"), (18.4, "Sangat *wangi*", None), (20.2, "*Tahan lama*", "✨"),
                      (23.0, "Pagi sampai\n*petang*", "☀️")]),
        (600, 31.2, [(26.0, "Tak sampai\nberatus", None), (27.6, "Tak sampai\nRM50", None), (28.8, "Tak sampai\n*RM30!*", "😱")]),
-       (620, 38.0, [(34.5, "Macam pakai\n*perfume mahal*", None)]),
-       (620, 42.1, [(39.0, "Jangan pakai\n*banyak²*", "🤭"), (40.1, "Nanti orang\n*tegur*", None)]),
+       (620, 47.0, [(34.5, "Macam pakai\n*perfume mahal*", None)]),
+       (620, 48.4, [(47.25, "Jangan pakai\n*banyak²*", "🤭")]),
        (620, 52.45, [(48.5, "Orang tanya\n*perfume apa?*", None), (50.7, "Bau *mahal*\nsangat", "💕")]),
        (600, 65.75, [(62.1, "Nak *wangi*", None), (63.1, "Tak nak\nkeluar *duit*\n*banyak*", None)]),
        (620, 68.3, [(66.2, "*Jimat,*\n*berbaloi!*", "💕"), (67.1, "Tekan\n*beg kuning*", "👇")])]),
@@ -122,14 +122,16 @@ RAWPLAN = {
        (620, 57.05, [(52.7, "Ada stock?\nTerus *checkout*", "🛒"), (55.2, "Cepat\n*sold out!*", "🔥")])]),
 }
 VIDS = {
- "v1": [(1, 6.35, 22.2), (1, 22.8, 42.1), (1, 44.9, 52.45), (1, 60.72, 68.3)],
- "v2": [(2, 3.9, 11.95), (2, 13.2, 42.0), (2, 43.55, 55.5)],
+ "v1": [(1, 6.35, 21.0), (1, 22.8, 36.12), (1, 44.92, 52.45), (1, 60.72, 68.3)],
+ "v2": [(2, 3.9, 11.95), (2, 13.2, 40.68), (2, 43.6, 55.5)],
  "v3": [(3, 6.68, 16.85), (3, 17.8, 44.15), (3, 48.35, 57.05)],
  # V4 = gabungan bahagian terbaik V1-V3
- "v4": [(3, 6.68, 16.85), (1, 15.45, 22.2), (1, 22.8, 24.85), (2, 24.0, 29.55), (2, 43.55, 48.8), (2, 52.25, 54.9), (3, 52.3, 57.05)],
+ "v4": [(3, 6.68, 16.85), (1, 15.45, 21.0), (1, 22.8, 24.85), (2, 24.0, 29.55), (2, 43.55, 48.8), (2, 52.25, 54.9), (3, 52.3, 57.05)],
 }
 FB_EXTRA = {"v4": [(3, "perfume", 11.9, 16.0)]}
-SZ, X0, FB_Y, TYPE = 46, 40, 1130, 1.3
+FB_Y, TYPE = 1130, 1.3
+# (saiz font, jarak dari tepi kanan). V3 dah diluluskan user pada 46/40; yang lain masuk ke dalam.
+LAY = {"v3": (46, 40)}; LAY_DEF = (44, 105)
 
 
 def title_frames():
@@ -149,7 +151,7 @@ def title_frames():
 class Vid:
     def __init__(s, vid):
         s.vid, s.segs = vid, VIDS[vid]; s.items, s.ding, off, s.off = [], [], 0, []
-        s.title = None; f = fredoka(SZ); fd = fredoka(32, 500); used = set()
+        s.title = None; SZ, X0 = LAY.get(vid, LAY_DEF); f = fredoka(SZ); fd = fredoka(32, 500); used = set()
         for src, a, b in s.segs:
             s.off.append(off); P = RAWPLAN[src]
             def rng(t0, t1):  # raw -> output; sambung merentas potongan
