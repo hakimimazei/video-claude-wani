@@ -163,9 +163,10 @@ class Vid:
                 return o0, e
             if s.title is None and (r := rng(*P["title"])): s.title = r + (P["title_y"],); s.ding.append(r[0] + TYPE)
             for y, end, caps in P["G"]:
-                for t, tx, em in caps:
-                    im = text(tx, f, em)
-                    if r := rng(t, end): s.items.append((im, X0 - 24, y, *r, tx.replace("\n", " ").replace("*", "") + " " + (em or "")))
+                ims = [text(tx, f, em) for _, tx, em in caps]
+                x0 = W - X0 + 24 - max(i.width for i in ims)  # lajur kanan (raw kekal mirror, muka di kiri)
+                for (t, tx, em), im in zip(caps, ims):
+                    if r := rng(t, end): s.items.append((im, x0, y, *r, tx.replace("\n", " ").replace("*", "") + " " + (em or "")))
                     y += im.height - 34
             fbs = ([x for x in P["fb"]] + [x[1:] for x in FB_EXTRA.get(vid, []) if x[0] == src])
             for k, t0, t1 in fbs:
@@ -203,7 +204,7 @@ def tring(sr=SR):
 
 
 def frame(src, t):
-    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", f"{S}raw/v{src}.mov", "-frames:v", "1", "-vf", "hflip",
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", f"{S}raw/v{src}.mov", "-frames:v", "1",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
     return Image.frombytes("RGB", (W, H), r.stdout)
 
@@ -245,14 +246,14 @@ def render(vid, t0=0, t1=None):
     wf.writeframes((au * 32767).astype(np.int16).tobytes()); wf.close()
     out = f"{O}Bodymist_Elianto_{vid.upper()}.mp4"
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-i", f"{O}{vid}.wav", "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "22"),
+                            "-i", f"{O}{vid}.wav", "-c:v", "libx264", "-preset", "medium", "-crf", os.environ.get("CRF", "22"), "-maxrate", "4300k", "-bufsize", "8600k",
                             "-vf", "scale=out_color_matrix=bt709", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     n, N = round(t0 * FPS), round(t1 * FPS)
     for (src, a, b), off in zip(V.segs, V.off):
         e = min(N, round((off + b - a) * FPS))
         if n >= e: continue
-        dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{a + n/FPS - off:.3f}", "-i", f"{S}raw/v{src}.mov", "-vf", f"fps={FPS},hflip",
+        dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{a + n/FPS - off:.3f}", "-i", f"{S}raw/v{src}.mov", "-vf", f"fps={FPS}",
                                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
         while n < e:
             buf = dec.stdout.read(W * H * 3)
