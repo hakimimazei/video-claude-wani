@@ -83,9 +83,9 @@ for s,e in ranges:
 m=np.concatenate(seg)*.85
 for t,s,g in SFX: i=int(t*R); n=min(len(s),len(m)-i); m[i:i+n]+=(s[:n]*g)[:,None]
 w=wave.open(f"{W}/out/{v}.wav","wb"); w.setparams((2,2,R,0,"NONE","")); w.writeframes((np.clip(m,-.98,.98)*32767).astype("<i2").tobytes()); w.close()
-# video (hflip supaya tulisan kotak boleh dibaca)
+# video (orientasi asal, tanpa flip)
 sel="+".join(f"between(n,{s},{e-1})" for s,e in ranges)
-dec=subprocess.Popen(["ffmpeg","-v","error","-threads","2","-i",f"{W}/raw/{v}.mov","-an","-vf",f"fps=30,select='{sel}',setpts=N/30/TB,hflip,format=rgb24","-f","rawvideo","-"],stdout=subprocess.PIPE)
+dec=subprocess.Popen(["ffmpeg","-v","error","-threads","2","-i",f"{W}/raw/{v}.mov","-an","-vf",f"fps=30,select='{sel}',setpts=N/30/TB,format=rgb24","-f","rawvideo","-"],stdout=subprocess.PIPE)
 enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1080x1920","-r","30","-i","-","-i",f"{W}/out/{v}.wav","-vf","scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","fast","-crf","22","-maxrate","4500k","-bufsize","9000k","-threads","2","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",f"{W}/out/{v}.mp4"],stdin=subprocess.PIPE)
 k=0
 while True:
